@@ -1,25 +1,31 @@
 "use client";
 
-import React, { useCallback, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowRight,
-  Check,
   ChevronDown,
-  Code2,
+  Copy,
+  Download,
   FileArchive,
   FileText,
+  FileVideo,
   FolderOpen,
   HardDrive,
   History,
   Lock,
   Pin,
+  QrCode,
   Search,
+  Share2,
+  Shield,
   Shuffle,
   Smartphone,
+  Sparkles,
   Trash2,
   Upload,
+  Users,
   Zap,
 } from "lucide-react";
 
@@ -36,17 +42,9 @@ export interface LandingPageProps {
   defaultSlug: string;
 }
 
-interface QuickChip {
-  emoji: string;
+interface QuickPreset {
   label: string;
   slug: string;
-}
-
-interface ComparisonRow {
-  feature: string;
-  fileshare: string;
-  drive: string;
-  pastebin: string;
 }
 
 interface FaqItem {
@@ -54,77 +52,12 @@ interface FaqItem {
   answer: string;
 }
 
-interface FeatureItem {
-  icon: React.ComponentType<{ className?: string; "aria-hidden"?: boolean | "true" | "false" }>;
-  title: string;
-  description: string;
-}
-
-const QUICK_CHIPS: QuickChip[] = [
-  { emoji: "📝", label: "notes", slug: "meeting-notes" },
-  { emoji: "📁", label: "vault", slug: "file-vault" },
-  { emoji: "📱", label: "phone-transfer", slug: "phone-transfer" },
-  { emoji: "⚡", label: "scratchpad", slug: "scratchpad" },
-];
-
-const FEATURES: FeatureItem[] = [
-  {
-    icon: FileText,
-    title: "Live Markdown Notes",
-    description:
-      "Type together in real time. Full Markdown checklists, tables, code blocks, and live diagrams sync without page refreshes.",
-  },
-  {
-    icon: HardDrive,
-    title: "500MB File Sharing",
-    description:
-      "Bypass 25MB email attachment caps. Drop large videos, ZIPs, or PDFs with direct browser download links.",
-  },
-  {
-    icon: Smartphone,
-    title: "Phone to PC Transfer",
-    description:
-      "Scan the workspace QR code with your phone camera to transfer photos, documents, or links straight to your desktop.",
-  },
-  {
-    icon: Lock,
-    title: "Password Protection",
-    description:
-      "Lock private workspaces in one click with an optional password. Only visitors who enter the password can access your space.",
-  },
-];
-
-const COMPARISON_ROWS: ComparisonRow[] = [
-  {
-    feature: "Account Required",
-    fileshare: "None — 100% free & instant",
-    drive: "Must create/sign in to Google",
-    pastebin: "Required for large text",
-  },
-  {
-    feature: "Live Real-Time Sync",
-    fileshare: "Yes — instant updates as you type",
-    drive: "Yes, but slow on big documents",
-    pastebin: "No (static pages only)",
-  },
-  {
-    feature: "File Size Limit",
-    fileshare: "500 MB per file (Free)",
-    drive: "Uses up limited cloud storage",
-    pastebin: "Text only (no files)",
-  },
-  {
-    feature: "Phone to PC Transfer",
-    fileshare: "Scan QR code with camera (No app)",
-    drive: "Must download mobile app",
-    pastebin: "Manual copy-pasting",
-  },
-  {
-    feature: "Password Lock",
-    fileshare: "1-click optional password",
-    drive: "Complex permissions & sharing",
-    pastebin: "Paid Pro account only",
-  },
+const QUICK_PRESETS: QuickPreset[] = [
+  { label: "meeting-notes", slug: "meeting-notes" },
+  { label: "study-group", slug: "study-group" },
+  { label: "phone-transfer", slug: "phone-transfer" },
+  { label: "quick-notes", slug: "quick-notes" },
+  { label: "trip-photos", slug: "trip-photos" },
 ];
 
 // Verbatim match with Schema.org FAQPage JSON-LD in src/app/page.tsx
@@ -137,7 +70,7 @@ const FAQ_ITEMS: FaqItem[] = [
   {
     question: "What is the file size upload limit?",
     answer:
-      "You can upload files up to 500 MB each. FileShare supports multi-file uploads including videos, zip archives, images, PDFs, and code files.",
+      "You can upload files up to 500 MB each. FileShare supports multi-file uploads including videos, zip archives, images, PDFs, and documents.",
   },
   {
     question: "How does real-time synchronization work?",
@@ -158,12 +91,12 @@ const FAQ_ITEMS: FaqItem[] = [
     question:
       "How is FileShare different from Pastebin, Google Drive, or WeTransfer?",
     answer:
-      "Unlike Pastebin, FileShare syncs your typing live, renders rich Markdown diagrams, and supports 500MB file uploads. Unlike Google Drive or WeTransfer, there is no account to create, no email addresses needed, and workspaces open instantly with a link.",
+      "Unlike Pastebin, FileShare syncs your typing live, renders rich notes and diagrams, and supports 500MB file uploads. Unlike Google Drive or WeTransfer, there is no account to create, no email addresses needed, and workspaces open instantly with a link.",
   },
   {
     question: "Can I write Markdown and render Mermaid diagrams?",
     answer:
-      "Yes. FileShare supports GitHub Flavored Markdown (headings, task lists, tables, syntax-highlighted code blocks) and renders Mermaid flowcharts and diagrams automatically in real time.",
+      "Yes. FileShare supports formatted text (headings, task lists, tables) and renders flowcharts and visual diagrams automatically in real time.",
   },
 ];
 
@@ -190,9 +123,20 @@ function formatRelativeTime(timestamp: number, now: number): string {
   return new Date(timestamp).toLocaleDateString();
 }
 
-/** Interactive split window hero preview with simulated live sync */
-function WorkspacePreview({ previewSlug }: { previewSlug: string }) {
-  const [copiedFile, setCopiedFile] = useState(false);
+/** Friendly, tactile, interactive workspace simulator for normal users */
+function InteractiveWorkbench({ previewSlug }: { previewSlug: string }) {
+  const [activeTab, setActiveTab] = useState<"notes" | "vault" | "qr">("notes");
+  const [copiedLink, setCopiedLink] = useState(false);
+  const [completedTasks, setCompletedTasks] = useState<Record<number, boolean>>({
+    0: true,
+    1: true,
+    2: false,
+    3: false,
+  });
+
+  const toggleTask = (index: number) => {
+    setCompletedTasks((prev) => ({ ...prev, [index]: !prev[index] }));
+  };
 
   const handleCopySample = () => {
     try {
@@ -204,109 +148,294 @@ function WorkspacePreview({ previewSlug }: { previewSlug: string }) {
     } catch {
       // Ignore clipboard write failures in restricted contexts
     }
-    setCopiedFile(true);
-    setTimeout(() => setCopiedFile(false), 1500);
+    setCopiedLink(true);
+    setTimeout(() => setCopiedLink(false), 1500);
   };
 
   return (
-    <div className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-surface)] shadow-lg overflow-hidden text-left">
-      {/* Window Chrome */}
-      <div className="px-3.5 py-2 bg-[var(--header-bg)] border-b border-[var(--border-color)] flex items-center justify-between text-xs font-mono text-[var(--text-muted)]">
-        <div className="flex items-center gap-1.5">
-          <div className="w-2.5 h-2.5 rounded-full bg-red-500/80" />
-          <div className="w-2.5 h-2.5 rounded-full bg-amber-500/80" />
-          <div className="w-2.5 h-2.5 rounded-full bg-emerald-500/80" />
-        </div>
-        <div className="flex items-center gap-1 text-[11px]">
-          <Lock className="w-3 h-3 text-[var(--accent-text)]" aria-hidden="true" />
-          <span>filesp.pages.dev/projects/{previewSlug}</span>
-        </div>
-        <div className="flex items-center gap-1 text-[10px] text-[var(--status-success-text)] font-semibold">
-          <span className="w-1.5 h-1.5 rounded-full bg-[var(--status-success-text)]" />
-          Live Sync
-        </div>
-      </div>
+    <figure className="rounded-2xl border border-[var(--border-color)] bg-[var(--bg-surface)] shadow-xl overflow-hidden text-left m-0">
+      {/* Workbench Header Tab Bar */}
+      <header className="px-4 py-3 bg-[var(--header-bg)] border-b border-[var(--border-color)] flex flex-wrap items-center justify-between gap-3 text-xs">
+        {/* Simple User Tabs */}
+        <div className="flex items-center gap-1.5 bg-[var(--bg-main)] p-1 rounded-lg border border-[var(--border-color)]">
+          <button
+            type="button"
+            onClick={() => setActiveTab("notes")}
+            className={`px-3 py-1.5 rounded-md text-xs flex items-center gap-1.5 transition-colors cursor-pointer font-medium ${
+              activeTab === "notes"
+                ? "bg-[var(--bg-surface)] text-[var(--accent-text)] shadow-sm border border-[var(--border-color)]"
+                : "text-[var(--text-muted)] hover:text-[var(--text-main)]"
+            }`}
+          >
+            <FileText className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Shared Notes</span>
+          </button>
 
-      {/* Split Window Body */}
-      <div className="grid grid-cols-1 md:grid-cols-12 divide-y md:divide-y-0 md:divide-x divide-[var(--border-color)]">
-        {/* Left: Live Notes Pane (7 cols) */}
-        <div className="md:col-span-7 p-4 bg-[var(--bg-main)] space-y-2.5 text-xs font-mono">
-          <div className="flex items-center justify-between pb-1.5 border-b border-[var(--border-color)] text-[11px] text-[var(--text-muted)]">
-            <span className="font-semibold text-[var(--text-main)] flex items-center gap-1">
-              <Code2 className="w-3.5 h-3.5 text-[var(--accent-text)]" aria-hidden="true" />
-              meeting-notes.md
+          <button
+            type="button"
+            onClick={() => setActiveTab("vault")}
+            className={`px-3 py-1.5 rounded-md text-xs flex items-center gap-1.5 transition-colors cursor-pointer font-medium ${
+              activeTab === "vault"
+                ? "bg-[var(--bg-surface)] text-[var(--accent-text)] shadow-sm border border-[var(--border-color)]"
+                : "text-[var(--text-muted)] hover:text-[var(--text-main)]"
+            }`}
+          >
+            <Upload className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Files (500MB)</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab("qr")}
+            className={`px-3 py-1.5 rounded-md text-xs flex items-center gap-1.5 transition-colors cursor-pointer font-medium ${
+              activeTab === "qr"
+                ? "bg-[var(--bg-surface)] text-[var(--accent-text)] shadow-sm border border-[var(--border-color)]"
+                : "text-[var(--text-muted)] hover:text-[var(--text-main)]"
+            }`}
+          >
+            <Smartphone className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Send to Phone</span>
+          </button>
+        </div>
+
+        {/* Live Link and Indicator */}
+        <div className="flex items-center gap-2 text-xs">
+          <div className="flex items-center gap-1.5 text-[var(--text-muted)] bg-[var(--bg-main)] px-3 py-1.5 rounded-lg border border-[var(--border-color)] font-mono text-[11px]">
+            <Lock className="w-3 h-3 text-[var(--accent-text)]" aria-hidden="true" />
+            <span className="truncate max-w-[150px] sm:max-w-[200px]">
+              filesp.pages.dev/projects/{previewSlug}
             </span>
-            <span>Markdown</span>
           </div>
 
-          <div className="space-y-1.5 text-[var(--text-main)] font-sans">
-            <div className="font-bold text-sm">Sprint Highlights &amp; Tasks</div>
-            <div className="space-y-1 font-mono text-xs">
-              <div className="flex items-center gap-2 text-[var(--status-success-text)]">
-                <span>☑</span>
-                <span className="line-through text-[var(--text-muted)]">Fast real-time notes streaming</span>
-              </div>
-              <div className="flex items-center gap-2 text-[var(--status-success-text)]">
-                <span>☑</span>
-                <span className="line-through text-[var(--text-muted)]">500MB multi-file uploads</span>
-              </div>
-              <div className="flex items-center gap-2 text-[var(--accent-text)]">
-                <span>☐</span>
-                <span className="font-semibold text-[var(--text-main)]">Share link with teammates</span>
-                <span className="text-[10px] px-1 py-0.2 rounded bg-[var(--accent-primary)]/15">typing...</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="pt-2 text-[10px] text-[var(--text-muted)] flex items-center justify-between font-mono">
-            <span>Auto-saved live</span>
-            <span className="text-[var(--accent-text)]">● 2 collaborators typing</span>
+          <div className="flex items-center gap-1.5 text-[var(--status-success-text)] font-semibold bg-[var(--status-success-bg)] px-2.5 py-1.5 rounded-lg border border-[var(--status-success-border)] text-xs">
+            <span className="relative flex h-2 w-2 items-center justify-center">
+              <span className="animate-radar-ring absolute inline-flex h-full w-full rounded-full bg-[var(--status-success-text)]" />
+              <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-[var(--status-success-text)]" />
+            </span>
+            <span>Live Sync</span>
           </div>
         </div>
+      </header>
 
-        {/* Right: File Vault Pane (5 cols) */}
-        <div className="md:col-span-5 p-4 bg-[var(--bg-surface)] flex flex-col justify-between space-y-3">
-          <div className="space-y-2">
-            <div className="flex items-center justify-between pb-1.5 border-b border-[var(--border-color)] text-[11px] font-mono">
-              <span className="font-semibold text-[var(--text-main)] flex items-center gap-1">
-                <Upload className="w-3.5 h-3.5 text-[var(--accent-text)]" aria-hidden="true" />
-                File Vault
+      {/* Tab 1: Shared Notes Pane */}
+      {activeTab === "notes" && (
+        <div className="p-5 sm:p-6 bg-[var(--bg-main)] space-y-4 text-xs">
+          <div className="flex items-center justify-between border-b border-[var(--border-color)] pb-3 text-xs text-[var(--text-muted)]">
+            <div className="flex items-center gap-2">
+              <span className="font-bold text-sm text-[var(--text-main)]">Project Ideas &amp; Checklist</span>
+              <span className="px-2 py-0.5 rounded-full bg-[var(--badge-bg)] text-[var(--accent-text)] text-[10px] font-medium">
+                Auto-Saved
               </span>
-              <span className="text-[var(--text-muted)]">500MB limit</span>
             </div>
-
-            <div className="space-y-1.5">
-              <div className="p-2 rounded-lg bg-[var(--bg-main)] border border-[var(--border-color)] flex items-center justify-between text-xs">
-                <div className="flex items-center gap-2 min-w-0">
-                  <FileText className="w-4 h-4 text-red-400 shrink-0" aria-hidden="true" />
-                  <span className="truncate font-semibold text-[var(--text-main)] text-xs">report.pdf</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleCopySample}
-                  aria-label="Copy sample file link"
-                  className="text-[10px] font-mono px-2 py-1 rounded bg-[var(--badge-bg)] text-[var(--accent-text)] hover:opacity-80 cursor-pointer min-h-[28px]"
-                >
-                  {copiedFile ? "Copied!" : "Link"}
-                </button>
-              </div>
-
-              <div className="p-2 rounded-lg bg-[var(--bg-main)] border border-[var(--border-color)] flex items-center justify-between text-xs">
-                <div className="flex items-center gap-2 min-w-0">
-                  <FileArchive className="w-4 h-4 text-emerald-400 shrink-0" aria-hidden="true" />
-                  <span className="truncate font-semibold text-[var(--text-main)] text-xs">assets.zip</span>
-                </div>
-                <span className="text-[10px] font-mono text-[var(--text-muted)]">38MB</span>
-              </div>
+            <div className="flex items-center gap-1.5 text-[var(--accent-text)] font-medium">
+              <Users className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>2 people editing now</span>
             </div>
           </div>
 
-          <div className="text-[10px] text-center text-[var(--text-muted)]">
-            Drop any file to share instantly
+          <div className="space-y-3 text-sm">
+            <p className="text-xs text-[var(--text-muted)]">
+              Click any item below to check it off or see how it updates in real time:
+            </p>
+
+            <ul className="space-y-2 list-none p-0 m-0">
+              <li
+                onClick={() => toggleTask(0)}
+                className="flex items-center gap-3 p-2.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-color)] hover:border-[var(--accent-primary)] cursor-pointer transition-colors"
+              >
+                <input
+                  type="checkbox"
+                  checked={Boolean(completedTasks[0])}
+                  onChange={() => toggleTask(0)}
+                  aria-label="Upload video recording"
+                  className="w-4 h-4 rounded accent-[var(--accent-primary)] cursor-pointer"
+                />
+                <span className={completedTasks[0] ? "line-through text-[var(--text-muted)] text-xs sm:text-sm" : "text-[var(--text-main)] text-xs sm:text-sm font-medium"}>
+                  Upload vacation video recording (340 MB) to File Vault
+                </span>
+              </li>
+
+              <li
+                onClick={() => toggleTask(1)}
+                className="flex items-center gap-3 p-2.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-color)] hover:border-[var(--accent-primary)] cursor-pointer transition-colors"
+              >
+                <input
+                  type="checkbox"
+                  checked={Boolean(completedTasks[1])}
+                  onChange={() => toggleTask(1)}
+                  aria-label="Finalize presentation notes"
+                  className="w-4 h-4 rounded accent-[var(--accent-primary)] cursor-pointer"
+                />
+                <span className={completedTasks[1] ? "line-through text-[var(--text-muted)] text-xs sm:text-sm" : "text-[var(--text-main)] text-xs sm:text-sm font-medium"}>
+                  Finalize presentation slides and meeting points
+                </span>
+              </li>
+
+              <li
+                onClick={() => toggleTask(2)}
+                className="flex items-center gap-3 p-2.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-color)] hover:border-[var(--accent-primary)] cursor-pointer transition-colors"
+              >
+                <input
+                  type="checkbox"
+                  checked={Boolean(completedTasks[2])}
+                  onChange={() => toggleTask(2)}
+                  aria-label="Scan QR code to preview on phone"
+                  className="w-4 h-4 rounded accent-[var(--accent-primary)] cursor-pointer"
+                />
+                <span className={completedTasks[2] ? "line-through text-[var(--text-muted)] text-xs sm:text-sm" : "text-[var(--text-main)] text-xs sm:text-sm font-medium"}>
+                  Scan QR code with phone camera to preview notes on mobile
+                </span>
+              </li>
+
+              <li
+                onClick={() => toggleTask(3)}
+                className="flex items-center gap-3 p-2.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-color)] hover:border-[var(--accent-primary)] cursor-pointer transition-colors"
+              >
+                <input
+                  type="checkbox"
+                  checked={Boolean(completedTasks[3])}
+                  onChange={() => toggleTask(3)}
+                  aria-label="Share link with team members"
+                  className="w-4 h-4 rounded accent-[var(--accent-primary)] cursor-pointer"
+                />
+                <span className={completedTasks[3] ? "line-through text-[var(--text-muted)] text-xs sm:text-sm" : "text-[var(--text-main)] text-xs sm:text-sm font-medium"}>
+                  Send this link to friends and teammates
+                </span>
+              </li>
+            </ul>
+          </div>
+
+          {/* Friendly Animated Visual Line */}
+          <div className="p-3.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-color)] space-y-2">
+            <div className="flex items-center justify-between text-xs text-[var(--text-muted)]">
+              <span className="flex items-center gap-1.5 font-semibold text-[var(--text-main)]">
+                <Share2 className="w-3.5 h-3.5 text-[var(--accent-text)]" aria-hidden="true" />
+                Instant Device Synchronization
+              </span>
+              <span className="text-[var(--accent-text)] font-semibold">Updates immediately</span>
+            </div>
+            <svg viewBox="0 0 460 56" className="w-full h-auto overflow-visible select-none" fill="none" aria-hidden="true">
+              <rect x="6" y="10" width="105" height="36" rx="8" className="fill-[var(--bg-main)] stroke-[var(--border-color)]" strokeWidth="1" />
+              <text x="58" y="32" textAnchor="middle" className="fill-[var(--text-main)] text-[11px] font-semibold">Your Laptop</text>
+
+              <rect x="180" y="8" width="100" height="40" rx="10" className="fill-[var(--bg-main)] stroke-[var(--accent-primary)]" strokeWidth="1.5" />
+              <text x="230" y="27" textAnchor="middle" className="fill-[var(--accent-text)] text-[11px] font-bold">Instant Sync</text>
+              <text x="230" y="40" textAnchor="middle" className="fill-[var(--text-muted)] text-[9px]">Zero delays</text>
+
+              <rect x="349" y="10" width="105" height="36" rx="8" className="fill-[var(--bg-main)] stroke-[var(--border-color)]" strokeWidth="1" />
+              <text x="401" y="32" textAnchor="middle" className="fill-[var(--text-main)] text-[11px] font-semibold">Friend Phone</text>
+
+              {/* Animated stream dashes */}
+              <path d="M 111 28 L 180 28" stroke="var(--accent-primary)" strokeWidth="2.5" strokeDasharray="6 4" className="animate-stream-dash" />
+              <path d="M 280 28 L 349 28" stroke="var(--accent-primary)" strokeWidth="2.5" strokeDasharray="6 4" className="animate-stream-dash" />
+              <circle cx="145" cy="28" r="3.5" fill="var(--accent-text)" />
+              <circle cx="315" cy="28" r="3.5" fill="var(--accent-text)" />
+            </svg>
           </div>
         </div>
-      </div>
-    </div>
+      )}
+
+      {/* Tab 2: Files Vault Pane */}
+      {activeTab === "vault" && (
+        <div className="p-5 sm:p-6 bg-[var(--bg-main)] space-y-4 text-xs">
+          <div className="flex items-center justify-between border-b border-[var(--border-color)] pb-3 text-xs text-[var(--text-muted)]">
+            <span className="font-bold text-sm text-[var(--text-main)]">File Vault (Up to 500 MB per file)</span>
+            <span className="font-medium text-[var(--accent-text)]">No sign-up required</span>
+          </div>
+
+          <div className="space-y-3">
+            {/* Live Upload Progress Item */}
+            <div className="p-4 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-color)] space-y-2.5">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="p-2 rounded-lg bg-blue-500/10 text-blue-400 shrink-0">
+                    <FileVideo className="w-5 h-5" aria-hidden="true" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="truncate font-bold text-[var(--text-main)] text-xs sm:text-sm">
+                      Vacation-Video-4K.mp4
+                    </div>
+                    <div className="text-[11px] text-[var(--text-muted)]">
+                      340.2 MB · Direct high-speed upload
+                    </div>
+                  </div>
+                </div>
+                <span className="font-semibold text-xs text-[var(--accent-text)] shrink-0">
+                  84% · Fast
+                </span>
+              </div>
+              {/* Animated Progress Bar */}
+              <div className="w-full h-2 rounded-full bg-[var(--bg-main)] overflow-hidden">
+                <div className="h-full bg-[var(--accent-primary)] rounded-full w-[84%] animate-shimmer" />
+              </div>
+              <div className="flex items-center justify-between text-[11px] text-[var(--text-muted)]">
+                <span>285 MB of 340 MB uploaded</span>
+                <span className="text-[var(--accent-text)] font-medium">Ready in 3 seconds</span>
+              </div>
+            </div>
+
+            {/* Ready to Download File */}
+            <div className="p-3.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-color)] flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-400 shrink-0">
+                  <FileArchive className="w-5 h-5" aria-hidden="true" />
+                </div>
+                <div className="min-w-0">
+                  <div className="truncate font-bold text-[var(--text-main)] text-xs sm:text-sm">
+                    Study-Notes-And-Books.zip
+                  </div>
+                  <div className="text-[11px] text-[var(--text-muted)]">
+                    85.4 MB · Ready to download anytime
+                  </div>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={handleCopySample}
+                aria-label="Copy file download link"
+                className="px-3 py-1.5 rounded-lg bg-[var(--bg-main)] border border-[var(--border-color)] hover:border-[var(--accent-primary)] text-[var(--text-main)] text-xs font-semibold shrink-0 cursor-pointer transition-colors flex items-center gap-1.5"
+              >
+                <Download className="w-3.5 h-3.5 text-[var(--accent-text)]" aria-hidden="true" />
+                <span>{copiedLink ? "Copied" : "Copy Link"}</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="p-3.5 rounded-xl border border-dashed border-[var(--border-color)] text-center text-xs text-[var(--text-muted)] bg-[var(--bg-surface)]/50">
+            Drag and drop videos, photos, PDFs, or archives up to 500 MB to share with anyone
+          </div>
+        </div>
+      )}
+
+      {/* Tab 3: Device Bridge QR Pane with Animated Laser Scan */}
+      {activeTab === "qr" && (
+        <div className="p-6 sm:p-8 bg-[var(--bg-main)] flex flex-col sm:flex-row items-center justify-center gap-6 sm:gap-8 text-center sm:text-left">
+          <div className="relative p-3.5 rounded-2xl bg-white text-black shadow-lg shrink-0 overflow-hidden">
+            <QrCode className="w-28 h-28" aria-hidden="true" />
+            {/* Animated Laser Scanning Beam */}
+            <div className="absolute left-0 right-0 top-0 h-1 bg-emerald-500 shadow-sm animate-scanline" />
+          </div>
+          <div className="space-y-3 max-w-sm">
+            <div className="text-base font-bold text-[var(--text-main)]">
+              Send Anything Between Phone &amp; PC
+            </div>
+            <p className="text-xs text-[var(--text-muted)] leading-relaxed">
+              Open your phone camera to scan this code. Your phone and laptop connect to the exact same room instantly. No WhatsApp, no cables, no emailing yourself.
+            </p>
+            <div>
+              <button
+                type="button"
+                onClick={handleCopySample}
+                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-color)] hover:border-[var(--accent-primary)] text-xs font-semibold text-[var(--text-main)] cursor-pointer transition-colors"
+              >
+                <Copy className="w-3.5 h-3.5 text-[var(--accent-text)]" aria-hidden="true" />
+                <span>{copiedLink ? "Workspace Link Copied!" : "Copy Room Link"}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </figure>
   );
 }
 
@@ -349,7 +478,7 @@ function RecentSpacesModal({
     <Modal
       open={open}
       onClose={onClose}
-      title={`Recent Workspaces (${recentSpaces.length})`}
+      title={`Your Recent Spaces (${recentSpaces.length})`}
       footer={
         <div className="flex w-full items-center justify-between gap-2">
           <Button
@@ -362,7 +491,7 @@ function RecentSpacesModal({
               setQuery("");
             }}
           >
-            Clear
+            Clear History
           </Button>
           <Button size="sm" variant="secondary" onClick={onClose}>
             Close
@@ -378,8 +507,8 @@ function RecentSpacesModal({
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search..."
-              aria-label="Search recent spaces"
+              placeholder="Search your workspaces..."
+              aria-label="Search your workspaces"
               className="w-full bg-transparent text-xs text-[var(--text-main)] placeholder:text-[var(--text-muted)] focus:outline-none"
             />
           </div>
@@ -387,14 +516,14 @@ function RecentSpacesModal({
 
         {sorted.length === 0 ? (
           <div className="p-6 text-center text-xs text-[var(--text-muted)]">
-            No recent spaces found.
+            No recent workspaces found in this browser yet.
           </div>
         ) : (
-          <ul className="max-h-72 space-y-1.5 overflow-y-auto pr-1">
+          <ul className="max-h-72 space-y-2 overflow-y-auto pr-1 list-none p-0 m-0">
             {sorted.map((space) => (
               <li
                 key={space.slug}
-                className="flex items-center justify-between p-2 rounded-lg bg-[var(--bg-card)] border border-[var(--border-color)] text-xs"
+                className="flex items-center justify-between p-2.5 rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] text-xs"
               >
                 <div className="flex-1 min-w-0 pr-2">
                   <button
@@ -403,7 +532,7 @@ function RecentSpacesModal({
                       onClose();
                       onNavigate(space.slug);
                     }}
-                    className="w-full text-left truncate font-mono font-medium text-[var(--text-main)] cursor-pointer hover:underline"
+                    className="w-full text-left truncate font-semibold text-[var(--text-main)] cursor-pointer hover:underline"
                   >
                     /projects/{space.slug}
                   </button>
@@ -488,26 +617,68 @@ export function LandingPage({ defaultSlug }: LandingPageProps) {
     inputRef.current?.focus();
   }, []);
 
+  // Global keyboard shortcuts (N for new space, R for recent spaces)
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Skip if user is actively focused on an input or textarea
+      if (
+        document.activeElement instanceof HTMLInputElement ||
+        document.activeElement instanceof HTMLTextAreaElement
+      ) {
+        return;
+      }
+
+      if ((e.key === "n" || e.key === "N") && !e.metaKey && !e.ctrlKey) {
+        e.preventDefault();
+        handleRandomSpace();
+      } else if (
+        (e.key === "r" || e.key === "R") &&
+        !e.metaKey &&
+        !e.ctrlKey &&
+        recentSpaces.length > 0
+      ) {
+        e.preventDefault();
+        setIsRecentModalOpen(true);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [handleRandomSpace, recentSpaces.length]);
+
   return (
     <div className="min-h-screen bg-[var(--bg-main)] text-[var(--text-main)] flex flex-col selection:bg-[var(--badge-bg)] selection:text-[var(--accent-text)]">
-      {/* Header */}
-      <header className="sticky top-0 z-40 border-b border-[var(--border-color)] bg-[var(--header-bg)]/90 backdrop-blur-md">
-        <div className="mx-auto flex h-13 max-w-5xl items-center justify-between px-4 sm:px-6">
-          <Link
-            href="/"
-            className="flex items-center gap-2 text-sm font-bold tracking-tight text-[var(--text-main)]"
-          >
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--accent-primary)] text-white">
-              <FolderOpen className="h-4 w-4" aria-hidden="true" />
+      {/* Clean, Simple Navigation Bar */}
+      <header className="sticky top-0 z-40 border-b border-[var(--border-color)] bg-[var(--header-bg)]">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
+          <div className="flex items-center gap-3">
+            <Link
+              href="/"
+              className="flex items-center gap-2 text-sm font-bold tracking-tight text-[var(--text-main)]"
+            >
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--accent-primary)] text-white shrink-0 shadow-sm">
+                <FolderOpen className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <span className="text-base">FileShare</span>
+            </Link>
+            <span className="hidden sm:inline-block text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-[var(--badge-bg)] text-[var(--accent-text)] border border-[var(--badge-border)]">
+              100% Free • No Login
             </span>
-            <span>FileShare</span>
-          </Link>
+          </div>
 
-          <nav aria-label="Main" className="hidden sm:flex items-center gap-4 text-xs font-medium text-[var(--text-muted)]">
-            <a href="#features" className="hover:text-[var(--text-main)] transition-colors">Features</a>
-            <a href="#compare" className="hover:text-[var(--text-main)] transition-colors">Compare</a>
-            <Link href="/guide" className="hover:text-[var(--text-main)] transition-colors">Guide</Link>
-            <a href="#faq" className="hover:text-[var(--text-main)] transition-colors">FAQ</a>
+          <nav aria-label="Main Navigation" className="hidden md:flex items-center gap-6 text-xs font-medium text-[var(--text-muted)]">
+            <a href="#how-it-works" className="py-1 hover:text-[var(--text-main)] transition-colors">
+              How It Works
+            </a>
+            <a href="#features" className="py-1 hover:text-[var(--text-main)] transition-colors">
+              Features
+            </a>
+            <Link href="/guide" className="py-1 hover:text-[var(--text-main)] transition-colors">
+              Help Guide
+            </Link>
+            <a href="#faq" className="py-1 hover:text-[var(--text-main)] transition-colors">
+              FAQ
+            </a>
           </nav>
 
           <div className="flex items-center gap-2">
@@ -516,11 +687,12 @@ export function LandingPage({ defaultSlug }: LandingPageProps) {
                 type="button"
                 onClick={() => setIsRecentModalOpen(true)}
                 aria-label={`View ${recentSpaces.length} recent workspaces`}
+                title="View your recent workspaces"
                 className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-surface)] px-2.5 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-main)] cursor-pointer transition-colors"
               >
                 <History className="h-3.5 w-3.5" aria-hidden="true" />
                 <span className="hidden sm:inline">Recent</span>
-                <span className="rounded bg-[var(--badge-bg)] px-1.5 py-0.2 font-mono text-[10px] text-[var(--accent-text)]">
+                <span className="rounded-full bg-[var(--badge-bg)] px-1.5 py-0.2 text-[10px] text-[var(--accent-text)] font-semibold">
                   {recentSpaces.length}
                 </span>
               </button>
@@ -533,8 +705,9 @@ export function LandingPage({ defaultSlug }: LandingPageProps) {
               size="sm"
               icon={<Zap className="h-3.5 w-3.5" aria-hidden="true" />}
               onClick={handleRandomSpace}
+              title="Create a new workspace instantly"
             >
-              New Space
+              <span>New Space</span>
             </Button>
           </div>
         </div>
@@ -542,26 +715,25 @@ export function LandingPage({ defaultSlug }: LandingPageProps) {
 
       {/* Main Content */}
       <main className="flex-1">
-        {/* Debloated Hero Section */}
-        <section className="pt-10 pb-12 sm:pt-16 sm:pb-16 max-w-4xl mx-auto px-4 sm:px-6 text-center">
+        {/* Hero Section: Welcoming, Clear, Human */}
+        <section className="pt-12 pb-14 sm:pt-16 sm:pb-20 max-w-5xl mx-auto px-4 sm:px-6 text-center">
           {/* Main Headline */}
-          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[var(--text-main)] leading-[1.15] mb-3 text-balance">
-            Live notes &amp; 500MB vault. <br />
-            <span className="text-[var(--accent-text)]">No sign-up needed.</span>
+          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-[var(--text-main)] leading-[1.15] mb-4 text-balance">
+            Share notes and big files in seconds.
           </h1>
 
           {/* Subtitle */}
-          <p className="max-w-xl mx-auto text-sm sm:text-base text-[var(--text-muted)] leading-relaxed mb-6 text-pretty">
-            Write collaborative Markdown notes and share files up to 500MB instantly through a single link. Free, fast, and open to anyone.
+          <p className="max-w-xl mx-auto text-sm sm:text-base text-[var(--text-muted)] leading-relaxed mb-8 text-pretty">
+            No sign-up, no passwords, no apps. Just open a link, start typing, and drop files up to 500 MB.
           </p>
 
-          {/* Clean 1-Line URL Bar */}
+          {/* User-Friendly Room Launcher Bar */}
           <form
             onSubmit={handleHeroFormSubmit}
-            className="max-w-lg mx-auto p-1.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-color)] shadow-md focus-within:border-[var(--accent-primary)] transition-all flex flex-col sm:flex-row items-stretch sm:items-center gap-2 mb-3"
+            className="max-w-xl mx-auto p-1.5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-color)] shadow-md focus-within:border-[var(--accent-primary)] transition-colors flex flex-col sm:flex-row items-stretch sm:items-center gap-2 mb-3"
           >
-            <div className="flex-1 flex items-center px-3 min-h-[42px] bg-[var(--bg-main)] rounded-lg border border-[var(--border-color)] sm:border-transparent">
-              <span className="text-xs font-mono text-[var(--text-muted)] select-none shrink-0 pr-1">
+            <div className="flex-1 flex items-center px-3.5 min-h-[46px] bg-[var(--bg-main)] rounded-xl border border-[var(--border-color)] sm:border-transparent">
+              <span className="text-xs text-[var(--text-muted)] select-none shrink-0 pr-1 font-mono">
                 filesp.pages.dev/projects/
               </span>
               <input
@@ -570,15 +742,15 @@ export function LandingPage({ defaultSlug }: LandingPageProps) {
                 value={slugInput}
                 onChange={(e) => setSlugInput(e.target.value)}
                 placeholder={suggestedSlug}
-                aria-label="Workspace name"
-                className="w-full bg-transparent text-xs sm:text-sm font-mono text-[var(--text-main)] placeholder-[var(--text-muted)] focus:outline-none"
+                aria-label="Name your workspace"
+                className="w-full bg-transparent text-xs sm:text-sm text-[var(--text-main)] placeholder-[var(--text-muted)] focus:outline-none"
               />
               <button
                 type="button"
                 onClick={handleShufflePlaceholder}
-                title="Shuffle name"
-                aria-label="Shuffle workspace name"
-                className="text-[var(--text-muted)] hover:text-[var(--text-main)] p-2 min-w-[32px] min-h-[32px] flex items-center justify-center cursor-pointer rounded-md transition-colors"
+                title="Generate another name"
+                aria-label="Generate another name"
+                className="text-[var(--text-muted)] hover:text-[var(--text-main)] p-2 min-w-[32px] min-h-[32px] flex items-center justify-center cursor-pointer rounded-lg transition-colors"
               >
                 <Shuffle className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -589,7 +761,7 @@ export function LandingPage({ defaultSlug }: LandingPageProps) {
                 type="submit"
                 variant="primary"
                 size="md"
-                className="flex-1 sm:flex-initial !px-4 !py-2.5 min-h-[40px] !text-xs !font-semibold"
+                className="flex-1 sm:flex-initial !px-5 !py-2.5 min-h-[44px] !text-xs !font-bold rounded-xl"
                 iconRight={<ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />}
               >
                 Start Space
@@ -598,108 +770,181 @@ export function LandingPage({ defaultSlug }: LandingPageProps) {
                 type="button"
                 variant="secondary"
                 size="md"
-                className="!px-3 !py-2.5 min-h-[40px] !text-xs"
+                className="!px-3.5 !py-2.5 min-h-[44px] !text-xs rounded-xl"
                 onClick={handleRandomSpace}
-                title="Create random room"
-                aria-label="Create random room"
+                title="Open random space"
+                aria-label="Open random space"
               >
                 <Zap className="w-4 h-4 text-[var(--accent-text)]" aria-hidden="true" />
               </Button>
             </div>
           </form>
 
-          {/* Quick Idea Chips */}
-          <div className="flex flex-wrap items-center justify-center gap-1.5 text-xs text-[var(--text-muted)] mb-8">
-            <span className="text-[11px] uppercase tracking-wider">Try:</span>
-            {QUICK_CHIPS.map((chip) => (
+          {/* Quick Ideas */}
+          <div className="flex flex-wrap items-center justify-center gap-1.5 text-xs text-[var(--text-muted)] mb-10">
+            <span className="text-xs">Quick ideas:</span>
+            {QUICK_PRESETS.map((preset) => (
               <button
-                key={chip.slug}
+                key={preset.slug}
                 type="button"
-                onClick={() => navigateToSpace(chip.slug)}
-                className="px-2.5 py-1 min-h-[32px] inline-flex items-center rounded-md bg-[var(--bg-surface)] border border-[var(--border-color)] hover:border-[var(--accent-primary)] text-[var(--text-main)] hover:text-[var(--accent-text)] transition-colors cursor-pointer text-xs"
+                onClick={() => navigateToSpace(preset.slug)}
+                className="px-2.5 py-1 min-h-[28px] inline-flex items-center rounded-lg bg-[var(--bg-surface)] border border-[var(--border-color)] hover:border-[var(--accent-primary)] text-[var(--text-main)] hover:text-[var(--accent-text)] text-xs transition-colors cursor-pointer"
               >
-                <span className="mr-1">{chip.emoji}</span>
-                <span>{chip.label}</span>
+                {preset.label}
               </button>
             ))}
           </div>
 
-          {/* Clean, Lightweight Split Window Preview */}
-          <WorkspacePreview previewSlug={effectivePreviewSlug} />
+          {/* Interactive Workbench Simulator */}
+          <InteractiveWorkbench previewSlug={effectivePreviewSlug} />
         </section>
 
-        {/* 4 Clean Value Pillars */}
-        <section id="features" className="py-12 border-t border-b border-[var(--border-color)] bg-[var(--bg-surface)]">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {FEATURES.map((feat) => {
-                const Icon = feat.icon;
-                return (
-                  <div
-                    key={feat.title}
-                    className="p-4 sm:p-5 rounded-xl bg-[var(--bg-main)] border border-[var(--border-color)] space-y-2"
-                  >
-                    <div className="flex items-center gap-2 text-sm font-bold text-[var(--text-main)]">
-                      <Icon className="w-4 h-4 text-[var(--accent-text)]" aria-hidden="true" />
-                      {feat.title}
-                    </div>
-                    <p className="text-xs text-[var(--text-muted)] leading-relaxed">
-                      {feat.description}
-                    </p>
-                  </div>
-                );
-              })}
+        {/* Section 2: How It Works (Simple 3 Steps for Normal Users) */}
+        <section id="how-it-works" className="py-16 border-t border-b border-[var(--border-color)] bg-[var(--bg-surface)]">
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 space-y-10">
+            <header className="space-y-2 text-center max-w-xl mx-auto">
+              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-main)]">
+                Three simple steps. No friction.
+              </h2>
+              <p className="text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed">
+                Everything works right inside your web browser. Nothing to install, no sign-up screens.
+              </p>
+            </header>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <article className="p-6 rounded-2xl bg-[var(--bg-main)] border border-[var(--border-color)] space-y-2.5 text-left">
+                <h3 className="font-bold text-base text-[var(--text-main)] flex items-center gap-2">
+                  <span className="font-mono text-xs px-2 py-0.5 rounded bg-[var(--badge-bg)] text-[var(--accent-text)]">01</span>
+                  <span>Pick a Name or Click New</span>
+                </h3>
+                <p className="text-xs text-[var(--text-muted)] leading-relaxed">
+                  Type any name like <code className="font-mono text-[11px] text-[var(--text-main)]">/projects/trip-photos</code> or click New Space to get an instant link.
+                </p>
+              </article>
+
+              <article className="p-6 rounded-2xl bg-[var(--bg-main)] border border-[var(--border-color)] space-y-2.5 text-left">
+                <h3 className="font-bold text-base text-[var(--text-main)] flex items-center gap-2">
+                  <span className="font-mono text-xs px-2 py-0.5 rounded bg-[var(--badge-bg)] text-[var(--accent-text)]">02</span>
+                  <span>Type Notes &amp; Drop Files</span>
+                </h3>
+                <p className="text-xs text-[var(--text-muted)] leading-relaxed">
+                  Write checklists, notes, or ideas. Drag and drop photos, documents, videos, or archives up to 500 MB each.
+                </p>
+              </article>
+
+              <article className="p-6 rounded-2xl bg-[var(--bg-main)] border border-[var(--border-color)] space-y-2.5 text-left">
+                <h3 className="font-bold text-base text-[var(--text-main)] flex items-center gap-2">
+                  <span className="font-mono text-xs px-2 py-0.5 rounded bg-[var(--badge-bg)] text-[var(--accent-text)]">03</span>
+                  <span>Share the Link with Anyone</span>
+                </h3>
+                <p className="text-xs text-[var(--text-muted)] leading-relaxed">
+                  Send the link to friends, family, or classmates. They open the link and see everything live immediately.
+                </p>
+              </article>
             </div>
           </div>
         </section>
 
-        {/* Compact Comparison Table */}
-        <section id="compare" className="py-12 border-b border-[var(--border-color)] bg-[var(--bg-main)]">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6">
-            <h2 className="text-xl font-bold tracking-tight text-[var(--text-main)] mb-6 text-center">
-              Why Choose FileShare
+        {/* Section 3: What You Can Do (Real Everyday Use Cases) */}
+        <section id="features" className="py-16 border-b border-[var(--border-color)] bg-[var(--bg-main)]">
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 space-y-10">
+            <header className="space-y-2 text-center max-w-xl mx-auto">
+              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-main)]">
+                Simple tools for fast, private sharing.
+              </h2>
+              <p className="text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed">
+                Whether you need to send a video to your phone or take meeting notes with friends.
+              </p>
+            </header>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <article className="p-6 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-color)] space-y-3">
+                <div className="p-2.5 rounded-xl bg-emerald-500/10 text-[var(--accent-text)] w-fit">
+                  <Smartphone className="w-5 h-5" aria-hidden="true" />
+                </div>
+                <h3 className="font-bold text-base text-[var(--text-main)]">
+                  Phone to Computer Transfer
+                </h3>
+                <p className="text-xs text-[var(--text-muted)] leading-relaxed">
+                  Tired of emailing files to yourself or using WhatsApp Web? Just scan the room QR code with your phone camera to transfer videos, photos, or text straight to your PC.
+                </p>
+              </article>
+
+              <article className="p-6 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-color)] space-y-3">
+                <div className="p-2.5 rounded-xl bg-blue-500/10 text-blue-400 w-fit">
+                  <HardDrive className="w-5 h-5" aria-hidden="true" />
+                </div>
+                <h3 className="font-bold text-base text-[var(--text-main)]">
+                  Send Huge Files (500 MB)
+                </h3>
+                <p className="text-xs text-[var(--text-muted)] leading-relaxed">
+                  Email attachments stop at 25 MB. With FileShare, you can drop big video recordings, large ZIP files, high-res photos, and slide decks up to 500 MB with direct download links.
+                </p>
+              </article>
+
+              <article className="p-6 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-color)] space-y-3">
+                <div className="p-2.5 rounded-xl bg-amber-500/10 text-amber-400 w-fit">
+                  <Users className="w-5 h-5" aria-hidden="true" />
+                </div>
+                <h3 className="font-bold text-base text-[var(--text-main)]">
+                  Live Shared Notepad
+                </h3>
+                <p className="text-xs text-[var(--text-muted)] leading-relaxed">
+                  Take notes together in real time during phone calls, group study, or planning sessions. When one person types or edits, everyone sees it on their screen instantly.
+                </p>
+              </article>
+
+              <article className="p-6 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-color)] space-y-3">
+                <div className="p-2.5 rounded-xl bg-purple-500/10 text-purple-400 w-fit">
+                  <Lock className="w-5 h-5" aria-hidden="true" />
+                </div>
+                <h3 className="font-bold text-base text-[var(--text-main)]">
+                  Optional Password Lock
+                </h3>
+                <p className="text-xs text-[var(--text-muted)] leading-relaxed">
+                  Sharing sensitive documents or private notes? Click Lock Space in the top bar to protect your room with a password in one click. Only people with your password can view it.
+                </p>
+              </article>
+
+              <article className="p-6 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-color)] space-y-3">
+                <div className="p-2.5 rounded-xl bg-cyan-500/10 text-cyan-400 w-fit">
+                  <Sparkles className="w-5 h-5" aria-hidden="true" />
+                </div>
+                <h3 className="font-bold text-base text-[var(--text-main)]">
+                  One-Click Clean Up
+                </h3>
+                <p className="text-xs text-[var(--text-muted)] leading-relaxed">
+                  Paste messy text, lists, or notes. Press Cmd+Shift+F or click Format to tidy up bullet points, headings, checklists, and extra spaces automatically.
+                </p>
+              </article>
+
+              <article className="p-6 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-color)] space-y-3">
+                <div className="p-2.5 rounded-xl bg-rose-500/10 text-rose-400 w-fit">
+                  <Shield className="w-5 h-5" aria-hidden="true" />
+                </div>
+                <h3 className="font-bold text-base text-[var(--text-main)]">
+                  Zero Accounts or Tracking
+                </h3>
+                <p className="text-xs text-[var(--text-muted)] leading-relaxed">
+                  We don&apos;t ask for your email, we don&apos;t spam your inbox, and we don&apos;t track you across the web. When you&apos;re done, simply close the browser tab.
+                </p>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        {/* Section 4: Technical FAQ Accordion */}
+        <section id="faq" className="py-16 max-w-4xl mx-auto px-4 sm:px-6 space-y-8">
+          <header className="space-y-2 text-center max-w-xl mx-auto">
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-main)]">
+              Frequently Asked Questions
             </h2>
+            <p className="text-xs sm:text-sm text-[var(--text-muted)]">
+              Answers to common questions about notes, files, and privacy.
+            </p>
+          </header>
 
-            <div className="overflow-x-auto rounded-xl border border-[var(--border-color)] bg-[var(--bg-surface)]">
-              <table className="w-full min-w-[580px] text-left text-xs">
-                <caption className="sr-only">
-                  Feature comparison between FileShare, Google Drive, and Pastebin
-                </caption>
-                <thead>
-                  <tr className="border-b border-[var(--border-color)] bg-[var(--bg-card)]">
-                    <th scope="col" className="p-3 font-semibold text-[var(--text-main)]">Feature</th>
-                    <th scope="col" className="p-3 font-bold text-[var(--accent-text)]">FileShare</th>
-                    <th scope="col" className="p-3 text-[var(--text-muted)]">Google Drive</th>
-                    <th scope="col" className="p-3 text-[var(--text-muted)]">Pastebin</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[var(--border-color)] text-[var(--text-muted)]">
-                  {COMPARISON_ROWS.map((row) => (
-                    <tr key={row.feature} className="hover:bg-[var(--bg-card-hover)] transition-colors">
-                      <th scope="row" className="p-3 font-medium text-[var(--text-main)] text-left font-normal">{row.feature}</th>
-                      <td className="p-3 font-semibold text-[var(--status-success-text)]">
-                        <span className="flex items-center gap-1">
-                          <Check className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                          <span>{row.fileshare}</span>
-                        </span>
-                      </td>
-                      <td className="p-3">{row.drive}</td>
-                      <td className="p-3">{row.pastebin}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        {/* Compact FAQ Accordion */}
-        <section id="faq" className="py-12 max-w-3xl mx-auto px-4 sm:px-6">
-          <h2 className="text-xl font-bold tracking-tight text-[var(--text-main)] mb-6 text-center">
-            Frequently Asked Questions
-          </h2>
-
-          <div className="divide-y divide-[var(--border-color)] rounded-xl border border-[var(--border-color)] bg-[var(--bg-surface)] overflow-hidden">
+          <div className="divide-y divide-[var(--border-color)] rounded-2xl border border-[var(--border-color)] bg-[var(--bg-surface)] overflow-hidden shadow-sm">
             {FAQ_ITEMS.map((item, idx) => {
               const isOpen = openFaqIndex === idx;
               return (
@@ -710,11 +955,11 @@ export function LandingPage({ defaultSlug }: LandingPageProps) {
                     aria-expanded={isOpen}
                     aria-controls={`faq-panel-${idx}`}
                     onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
-                    className="w-full flex items-center justify-between p-3.5 text-left text-xs font-semibold text-[var(--text-main)] hover:bg-[var(--bg-card-hover)] cursor-pointer transition-colors"
+                    className="w-full flex items-center justify-between p-4 sm:p-5 text-left text-xs sm:text-sm font-semibold text-[var(--text-main)] hover:bg-[var(--bg-card-hover)] cursor-pointer transition-colors"
                   >
                     <span>{item.question}</span>
                     <ChevronDown
-                      className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
+                      className={`w-4 h-4 shrink-0 transition-transform duration-200 motion-reduce:transition-none ${
                         isOpen ? "rotate-180 text-[var(--accent-text)]" : "text-[var(--text-muted)]"
                       }`}
                       aria-hidden="true"
@@ -725,7 +970,7 @@ export function LandingPage({ defaultSlug }: LandingPageProps) {
                       id={`faq-panel-${idx}`}
                       role="region"
                       aria-labelledby={`faq-btn-${idx}`}
-                      className="px-3.5 pb-3.5 text-xs text-[var(--text-muted)] leading-relaxed"
+                      className="px-4 pb-4 sm:px-5 sm:pb-5 text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed"
                     >
                       {item.answer}
                     </div>
@@ -736,24 +981,30 @@ export function LandingPage({ defaultSlug }: LandingPageProps) {
           </div>
         </section>
 
-        {/* Clean Bottom Banner */}
-        <section className="py-12 border-t border-[var(--border-color)] bg-[var(--bg-surface)] text-center">
-          <div className="max-w-md mx-auto px-4 space-y-3">
-            <h2 className="text-xl sm:text-2xl font-bold text-[var(--text-main)]">
-              Ready to start?
+        {/* Section 5: Launch Colophon Banner */}
+        <section className="py-16 border-t border-[var(--border-color)] bg-[var(--bg-surface)] text-center">
+          <div className="max-w-lg mx-auto px-4 space-y-4">
+            <h2 className="text-2xl sm:text-3xl font-bold text-[var(--text-main)]">
+              Ready to share? Open a space now.
             </h2>
-            <p className="text-xs text-[var(--text-muted)]">
-              No forms, no passwords to create, no fees. Just click and collaborate.
+            <p className="text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed">
+              No forms, no passwords required, completely free. Start taking notes or sharing files in under 2 seconds.
             </p>
-            <div className="pt-2 flex items-center justify-center gap-2">
+            <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
               <Button
                 variant="primary"
                 size="md"
+                className="!px-6 !py-3 rounded-xl !text-xs font-bold"
                 icon={<Zap className="w-4 h-4" aria-hidden="true" />}
                 onClick={handleRandomSpace}
               >
-                Instant Space ⚡
+                Create Instant Space
               </Button>
+              <Link href="/projects">
+                <Button variant="secondary" size="md" className="!px-5 !py-3 rounded-xl !text-xs">
+                  Browse Workspaces
+                </Button>
+              </Link>
             </div>
           </div>
         </section>

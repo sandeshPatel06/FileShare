@@ -11,7 +11,6 @@ import {
   FileText,
   FileVideo,
   FolderOpen,
-  HardDrive,
   History,
   Pin,
   QrCode,
@@ -28,6 +27,11 @@ import {
 import dynamic from "next/dynamic";
 import { Button } from "@/components/ui/Button";
 import { Footer } from "@/components/Footer";
+import {
+  DeviceHandoffCreative,
+  FilesWorkspaceCreative,
+  NotesWorkspaceCreative,
+} from "@/components/HomepageCreatives";
 import { ThemeToggle } from "./ThemeToggle";
 import { useRecentSpaces, type RecentSpaceItem } from "@/hooks/useRecentSpaces";
 import { generateSlug } from "@/lib/slugGenerator";
@@ -819,31 +823,13 @@ export function LandingPage({
                   </button>
                 </div>
                 <div className="sm:col-span-7">
-                  <div className="rounded-lg border border-[var(--border-color)] bg-[var(--bg-surface)] p-4 font-mono text-xs leading-6 text-[var(--text-muted)]">
-                    <p className="text-[var(--text-main)]"># Meeting notes</p>
-                    <p className="mt-2">- Agenda and decisions</p>
-                    <p>- [ ] Add next steps</p>
-                    <p>- Share the workspace link</p>
-                    <p className="mt-3 border-t border-[var(--border-color)] pt-2 font-sans text-[11px]">Example Markdown · changes sync to open sessions</p>
-                  </div>
+                  <NotesWorkspaceCreative />
                 </div>
               </article>
 
               <article className="grid gap-5 py-6 sm:grid-cols-12 sm:items-center sm:gap-8">
                 <div className="order-2 sm:order-1 sm:col-span-7">
-                  <div className="rounded-lg border border-[var(--border-color)] bg-[var(--bg-surface)] p-4">
-                    <div className="flex items-center gap-3">
-                      <FileArchive className="h-5 w-5 shrink-0 text-[var(--accent-text)]" aria-hidden="true" />
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-medium text-[var(--text-main)]">workshop-materials.zip</p>
-                        <p className="mt-1 text-xs text-[var(--text-muted)]">Example file · up to 500 MB per upload</p>
-                      </div>
-                      <HardDrive className="h-4 w-4 text-[var(--text-muted)]" aria-hidden="true" />
-                    </div>
-                    <div className="mt-4 border-t border-[var(--border-color)] pt-3 text-[11px] text-[var(--text-muted)]">
-                      Notes and uploaded files stay together in the workspace.
-                    </div>
-                  </div>
+                  <FilesWorkspaceCreative />
                 </div>
                 <div className="order-1 sm:order-2 sm:col-span-5">
                   <div className="mb-3 flex items-center gap-2 text-[var(--accent-text)]">
@@ -875,12 +861,7 @@ export function LandingPage({
                   </Link>
                 </div>
                 <div className="sm:col-span-7">
-                  <div className="grid grid-cols-[auto_1fr_auto] items-center gap-3 rounded-lg border border-[var(--border-color)] bg-[var(--bg-surface)] p-4 text-xs">
-                    <span className="rounded-md border border-[var(--border-color)] bg-[var(--bg-main)] px-3 py-2 font-mono text-[var(--text-main)]">Computer</span>
-                    <span className="h-px bg-[var(--border-color)]" aria-hidden="true" />
-                    <span className="rounded-md border border-[var(--border-color)] bg-[var(--bg-main)] px-3 py-2 font-mono text-[var(--text-main)]">Phone</span>
-                    <p className="col-span-3 text-[11px] text-[var(--text-muted)]">One shared URL · use the actual QR code inside a workspace</p>
-                  </div>
+                  <DeviceHandoffCreative />
                 </div>
               </article>
             </div>

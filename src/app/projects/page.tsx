@@ -5,7 +5,7 @@ import { ProjectsClient } from "./ProjectsClient";
 export async function generateMetadata(): Promise<Metadata> {
   const appUrl = getAppUrl();
   return {
-    title: "Workspaces Hub & Projects | FileShare",
+    title: "Workspaces Hub",
     description: "Create an anonymous real-time Markdown workspace or revisit your recent spaces. 100% free, no registration required, with instant live sync and 500MB secure file vault.",
     keywords: [
       "online notepad no login",
@@ -17,6 +17,10 @@ export async function generateMetadata(): Promise<Metadata> {
     ],
     alternates: {
       canonical: `${appUrl}/projects`,
+    },
+    robots: {
+      index: false,
+      follow: true,
     },
     openGraph: {
       title: "Workspaces Hub & Projects | FileShare",

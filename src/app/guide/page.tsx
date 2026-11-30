@@ -29,7 +29,7 @@ const appUrl = getAppUrl();
 export const revalidate = 86400;
 
 export const metadata: Metadata = {
-  title: "User Guide & Documentation | FileShare",
+  title: "FileShare Guide: Notes, Files & QR Transfer",
   description: "Learn how to use FileShare: real-time notes, one-click formatting, simple diagrams, file sharing up to 500 MB, and password protection without creating an account.",
   keywords: [
     "FileShare user guide",
@@ -45,7 +45,7 @@ export const metadata: Metadata = {
     canonical: `${appUrl}/guide`,
   },
   openGraph: {
-    title: "User Guide & Documentation | FileShare",
+    title: "FileShare Guide: Notes, Files & QR Transfer",
     description: "Learn how to use FileShare: real-time notes, one-click formatting, simple diagrams, file sharing up to 500 MB, and password protection without creating an account.",
     url: `${appUrl}/guide`,
     siteName: "FileShare",
@@ -60,7 +60,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     site: "@SandeshPat007",
     creator: "@SandeshPat007",
-    title: "User Guide & Documentation | FileShare",
+    title: "FileShare Guide: Notes, Files & QR Transfer",
     description: "Learn how to use FileShare: real-time notes, one-click formatting, simple diagrams, file sharing up to 500 MB, and password protection without creating an account.",
     images: [`${appUrl}/og-image.png`],
   },
@@ -226,7 +226,7 @@ export default function GuidePage() {
             A simple, step-by-step guide to writing notes, sharing files up to 500&nbsp;MB, and working together in real time: no account or sign-up needed.
           </p>
           <div className="mt-4 flex flex-wrap gap-4 text-xs font-mono text-[var(--text-subtle)]">
-            <span>Updated 2026</span>
+            <span>Last updated 2026-11-30</span>
             <span className="hidden sm:inline">•</span>
             <span>~4 min read</span>
           </div>

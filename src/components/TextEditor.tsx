@@ -23,8 +23,11 @@ const MarkdownRenderer = dynamic(
   () => import("@/components/MarkdownRenderer").then((mod) => mod.MarkdownRenderer),
   {
     loading: () => (
-      <div className="p-4 text-xs text-[var(--text-muted)] flex items-center justify-center">
-        Loading preview...
+      <div className="mx-auto w-full max-w-3xl space-y-4 p-4 sm:p-6 md:p-8" aria-label="Preview loading">
+        <div className="h-8 w-2/3 rounded skeleton" />
+        <div className="h-4 w-full rounded skeleton" />
+        <div className="h-4 w-5/6 rounded skeleton" />
+        <div className="h-28 w-full rounded-md skeleton" />
       </div>
     ),
     ssr: false,
@@ -241,6 +244,7 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
     syncLocalContent,
     clientId,
     collaboratorCount,
+    connectionStatus,
     conflict,
     resolveConflictTakeMine,
     resolveConflictTakeRemote,
@@ -279,7 +283,8 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
   const slashMenuRef    = useRef<HTMLDivElement>(null);
   const lineNumbersRef  = useRef<HTMLDivElement>(null);
   const previewRef      = useRef<HTMLDivElement>(null);
-  const statusEl        = useRef<HTMLDivElement>(null);
+  const saveStatusRef   = useRef<"saving" | "saved" | "idle" | "error">("idle");
+  const [saveStatus, setSaveStatus] = useState<"saving" | "saved" | "idle" | "error">("idle");
   const exportMenuRef   = useRef<HTMLDivElement>(null);
   const lastPushedRef   = useRef<string>(initialContent);
   const debounceTimer   = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -300,7 +305,8 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
   }, []);
 
   const setStatus = useCallback((status: "saving" | "saved" | "idle" | "error") => {
-    if (statusEl.current) statusEl.current.setAttribute("data-status", status);
+    saveStatusRef.current = status;
+    setSaveStatus(status);
   }, []);
 
   // Shared content mutation push helper
@@ -321,7 +327,7 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
           lastPushedRef.current = val;
           setStatus("saved");
           setTimeout(() => {
-            if (statusEl.current?.getAttribute("data-status") === "saved") {
+            if (saveStatusRef.current === "saved") {
               setStatus("idle");
             }
           }, 2000);
@@ -1472,14 +1478,11 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
 
       {/* Bottom Status Bar (IDE Utility Style) */}
       <footer className="h-7 min-h-7 max-h-7 px-2.5 sm:px-3 bg-[var(--bg-surface)] border-t border-[var(--border-color)] text-[11px] leading-none text-[var(--text-muted)] flex items-center justify-between gap-2 font-mono select-none shrink-0 overflow-hidden">
-        <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 overflow-hidden whitespace-nowrap truncate">
-          <span>{readTime} min read</span>
-          <span className="text-[var(--border-color)]">·</span>
+        <div
+          className="flex items-center gap-1.5 sm:gap-2 min-w-0 overflow-hidden whitespace-nowrap truncate"
+          title={`${readTime} min read · ${charCount.toLocaleString()} characters · ${lineCount.toLocaleString()} lines`}
+        >
           <span>{wordCount.toLocaleString()} words</span>
-          <span className="hidden min-[400px]:inline text-[var(--border-color)]">·</span>
-          <span className="hidden min-[400px]:inline">{charCount.toLocaleString()} chars</span>
-          <span className="hidden sm:inline text-[var(--border-color)]">·</span>
-          <span className="hidden sm:inline">{lineCount.toLocaleString()} lines</span>
           {totalTasks > 0 && (
             <>
               <span className="hidden md:inline text-[var(--border-color)]">·</span>
@@ -1497,27 +1500,44 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
           )}
         </div>
 
-        <div ref={statusEl} data-status="idle" className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
           {/* Active Collaborators Presence Badge */}
           <div
-            className="flex items-center gap-1.5 px-1.5 py-0.5 rounded-full bg-[var(--status-success-bg)] border border-[var(--status-success-border)] text-[10px] text-[var(--status-success-text)] font-semibold"
-            title={`${collaboratorCount} active browser session${collaboratorCount === 1 ? "" : "s"} connected to this workspace`}
+            className="hidden sm:flex items-center gap-1.5 px-1.5 py-0.5 rounded-full bg-[var(--status-success-bg)] border border-[var(--status-success-border)] text-[10px] text-[var(--status-success-text)] font-semibold"
+            title={`${collaboratorCount} active browser session${collaboratorCount === 1 ? "" : "s"} connected to this workspace. Live updates are ${connectionStatus}.`}
           >
             <span className="w-1.5 h-1.5 rounded-full bg-[var(--status-success-text)] animate-pulse" />
-            <span>{collaboratorCount} live</span>
+            <span>{collaboratorCount} session{collaboratorCount === 1 ? "" : "s"}</span>
           </div>
 
-          <div className="[div[data-status='saving']_&]:flex hidden items-center gap-1 text-[10px] text-[var(--text-muted)] font-medium">
-            <Loader2 size={12} className="animate-spin text-[var(--accent-primary)]" />
-            <span className="hidden sm:inline">Saving…</span>
-          </div>
-          <div className="[div[data-status='saved']_&]:flex hidden items-center gap-1 text-[10px] text-[var(--status-success-text)] font-medium">
-            <CheckCircle2 size={12} />
-            <span className="hidden sm:inline">Saved</span>
-          </div>
-          <div className="[div[data-status='idle']_&]:flex hidden items-center gap-1 text-[10px] text-[var(--text-subtle)]">
-            <span className="w-1.5 h-1.5 rounded-full bg-[var(--border-color)]" />
-            <span className="hidden sm:inline">Synced</span>
+          <div
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+            data-status={saveStatus}
+            className={`flex w-[68px] items-center justify-end gap-1 text-[10px] font-medium ${
+              saveStatus === "saving"
+                ? "text-[var(--text-muted)]"
+                : saveStatus === "error"
+                  ? "text-[var(--status-danger-text)]"
+                  : saveStatus === "saved"
+                    ? "text-[var(--status-success-text)]"
+                    : "text-[var(--text-subtle)]"
+            }`}
+            title={connectionStatus === "disconnected" ? "Changes save when online; live updates are reconnecting." : "Changes are saved to this workspace."}
+          >
+            {saveStatus === "saving" ? (
+              <Loader2 size={12} className="animate-spin text-[var(--accent-primary)]" />
+            ) : saveStatus === "error" ? (
+              <AlertTriangle size={12} />
+            ) : saveStatus === "saved" ? (
+              <CheckCircle2 size={12} />
+            ) : (
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--border-color)]" />
+            )}
+            <span className="hidden sm:inline">
+              {saveStatus === "saving" ? "Saving" : saveStatus === "error" ? "Not saved" : "Saved"}
+            </span>
           </div>
         </div>
       </footer>

@@ -281,6 +281,22 @@ export default function AboutPage() {
                 sandeshpatel.sp.93@gmail.com
               </a>.
             </p>
+            <p className="flex flex-wrap gap-4 text-xs sm:text-sm">
+              <a
+                href="https://github.com/sandeshPatel06"
+                rel="me"
+                className="text-[var(--accent-primary)] hover:underline"
+              >
+                GitHub
+              </a>
+              <a
+                href="https://x.com/SandeshPat007"
+                rel="me"
+                className="text-[var(--accent-primary)] hover:underline"
+              >
+                X
+              </a>
+            </p>
           </section>
 
           {/* Call to action */}

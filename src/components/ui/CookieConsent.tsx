@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useSyncExternalStore } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Cookie, Settings, Check, X } from "lucide-react";
 
 export interface CookiePreferences {
@@ -53,6 +54,7 @@ function getConsentServerSnapshot(): string | null {
 }
 
 export function CookieConsent() {
+  const pathname = usePathname();
   const rawConsent = useSyncExternalStore(subscribeConsent, getConsentSnapshot, getConsentServerSnapshot);
   const [manualOpen, setManualOpen] = useState(false);
   const [isCustomizeOpen, setIsCustomizeOpen] = useState(false);
@@ -143,7 +145,7 @@ export function CookieConsent() {
   };
 
   // During SSR / hydrating, do not render modal
-  if (rawConsent === "") return null;
+  if (rawConsent === "" || (pathname && (/^\/s\/[^/]+/.test(pathname) || /^\/projects\/[^/]+/.test(pathname)))) return null;
 
   const isOpen = manualOpen || rawConsent === null;
   if (!isOpen) return null;
@@ -155,9 +157,9 @@ export function CookieConsent() {
         <aside
           role="region"
           aria-label="Cookie and Privacy Notice"
-          className="fixed bottom-0 inset-x-0 z-50 px-3 py-2.5 sm:px-6 sm:py-3.5 bg-[var(--header-bg)] border-t border-[var(--border-color)] shadow-xl animate-fade-in"
+          className="fixed bottom-0 inset-x-0 z-50 px-3 py-2 sm:px-6 sm:py-3.5 bg-[var(--header-bg)] border-t border-[var(--border-color)] shadow-xl animate-fade-in"
         >
-          <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-3 sm:gap-4 min-w-0">
+          <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-2 sm:gap-4 min-w-0">
             <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
               <div className="p-1.5 sm:p-2 rounded-lg bg-[var(--badge-bg)] text-[var(--accent-text)] shrink-0">
                 <Cookie className="w-4 h-4 sm:w-4.5 sm:h-4.5" aria-hidden="true" />
@@ -175,27 +177,30 @@ export function CookieConsent() {
               </div>
             </div>
 
-            <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2 shrink-0 w-full md:w-auto sm:justify-end">
+            <div className="flex flex-row sm:items-center gap-1.5 sm:gap-2 shrink-0 w-full md:w-auto sm:justify-end">
               <button
                 type="button"
                 onClick={() => setIsCustomizeOpen(true)}
-                className="px-3 py-2 sm:px-3.5 text-xs font-medium rounded-lg border border-[var(--border-color)] bg-[var(--bg-surface)] text-[var(--text-main)] hover:bg-[var(--bg-card-hover)] min-h-[44px] sm:min-h-[36px] w-full sm:w-auto whitespace-nowrap flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] cursor-pointer"
+                className="flex-1 px-2 py-2 sm:flex-none sm:px-3.5 text-[11px] sm:text-xs font-medium rounded-lg border border-[var(--border-color)] bg-[var(--bg-surface)] text-[var(--text-main)] hover:bg-[var(--bg-card-hover)] min-h-[44px] sm:min-h-[36px] sm:w-auto whitespace-nowrap flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] cursor-pointer"
               >
-                Customize
+                <span className="sm:hidden">Settings</span>
+                <span className="hidden sm:inline">Customize</span>
               </button>
               <button
                 type="button"
                 onClick={handleRejectNonEssential}
-                className="px-3 py-2 sm:px-3.5 text-xs font-medium rounded-lg border border-[var(--border-color)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-card-hover)] min-h-[44px] sm:min-h-[36px] w-full sm:w-auto whitespace-nowrap flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] cursor-pointer"
+                className="flex-1 px-2 py-2 sm:flex-none sm:px-3.5 text-[11px] sm:text-xs font-medium rounded-lg border border-[var(--border-color)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-card-hover)] min-h-[44px] sm:min-h-[36px] sm:w-auto whitespace-nowrap flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] cursor-pointer"
               >
-                Reject Optional
+                <span className="sm:hidden">Reject</span>
+                <span className="hidden sm:inline">Reject Optional</span>
               </button>
               <button
                 type="button"
                 onClick={handleAcceptAll}
-                className="px-4 py-2 sm:px-4.5 text-xs font-semibold rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-white min-h-[44px] sm:min-h-[36px] w-full sm:w-auto whitespace-nowrap flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] cursor-pointer"
+                className="flex-1 px-2 py-2 sm:flex-none sm:px-4.5 text-[11px] sm:text-xs font-semibold rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-white min-h-[44px] sm:min-h-[36px] sm:w-auto whitespace-nowrap flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] cursor-pointer"
               >
-                Accept All
+                <span className="sm:hidden">Accept</span>
+                <span className="hidden sm:inline">Accept All</span>
               </button>
             </div>
           </div>

@@ -159,12 +159,14 @@ export function MermaidRenderer({ chart }: MermaidRendererProps) {
 
   if (!svg) {
     return (
-      <div className="my-4 p-6 rounded-xl border border-[var(--border-color)] bg-[var(--bg-surface)] flex items-center justify-center">
-        <div className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
-          <span className="w-4 h-4 border-2 border-[var(--accent-indigo)] border-t-transparent rounded-full animate-spin" />
-          Loading diagram…
-        </div>
-      </div>
+      <figure className="my-4 rounded-xl border border-[var(--border-color)] bg-[var(--bg-surface)] p-4">
+        <figcaption className="mb-2 text-xs text-[var(--text-muted)]">
+          Mermaid diagram source (visual preview loads in a browser)
+        </figcaption>
+        <pre className="overflow-x-auto text-xs text-[var(--text-main)]">
+          <code>{chart}</code>
+        </pre>
+      </figure>
     );
   }
 

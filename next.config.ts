@@ -70,6 +70,14 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      {
+        source: "/s/:path*",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }],
+      },
+      {
+        source: "/projects/:path*",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }],
+      },
 
       {
         source: "/:path*(png|jpg|jpeg|gif|webp|svg|ico|woff|woff2)",

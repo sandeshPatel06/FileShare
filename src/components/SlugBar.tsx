@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { Pencil, Lock, Unlock, Copy, CheckCheck, QrCode, PanelRightClose, PanelRightOpen, MoreVertical } from "lucide-react";
+import { Pencil, Lock, Unlock, Copy, CheckCheck, QrCode, PanelRightClose, PanelRightOpen, MoreVertical, CircleHelp } from "lucide-react";
 import dynamic from "next/dynamic";
 import { showToast } from "@/components/ui/Toast";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -10,6 +10,31 @@ import { FloatingMenu } from "@/components/ui/FloatingMenu";
 
 const QRCodeModal = dynamic(() => import("@/components/QRCodeModal").then((m) => m.QRCodeModal), { ssr: false });
 const RenameSlugModal = dynamic(() => import("@/components/RenameSlugModal").then((m) => m.RenameSlugModal), { ssr: false });
+
+function HelpLinks({ onNavigate }: { onNavigate: () => void }) {
+  const links = [
+    { href: "/guide", label: "User Guide" },
+    { href: "/guide#section-10", label: "Keyboard shortcuts" },
+    { href: "/privacy", label: "Privacy" },
+    { href: "/terms", label: "Terms" },
+    { href: "mailto:sandeshpatel.sp.93@gmail.com?subject=Report%20abuse%20-%20FileShare", label: "Report abuse" },
+  ];
+
+  return (
+    <>
+      {links.map(({ href, label }) => (
+        <Link
+          key={label}
+          href={href}
+          onClick={onNavigate}
+          className="w-full px-3 py-2 rounded-lg hover:bg-[var(--bg-card-hover)] flex items-center text-[var(--text-main)] min-h-[40px] transition-colors"
+        >
+          {label}
+        </Link>
+      ))}
+    </>
+  );
+}
 
 interface SlugBarProps {
   slug:        string;
@@ -26,6 +51,7 @@ export function SlugBar({ slug, isProtected, token, onLockClick, onToggleFilePan
   const [showRenameModal, setShowRenameModal] = useState(false);
   const [showMoreMenu,    setShowMoreMenu]    = useState(false);
   const moreMenuButtonRef = useRef<HTMLButtonElement>(null);
+  const helpButtonRef = useRef<HTMLButtonElement>(null);
 
   // Dismiss the mobile More menu on Escape for keyboard users
   useEffect(() => {
@@ -37,9 +63,14 @@ export function SlugBar({ slug, isProtected, token, onLockClick, onToggleFilePan
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [showMoreMenu]);
 
+  useEffect(() => {
+    const handleOpenQR = () => setShowQR(true);
+    window.addEventListener("fileshare:open-qr", handleOpenQR);
+    return () => window.removeEventListener("fileshare:open-qr", handleOpenQR);
+  }, []);
+
   async function copyLink() {
-    const prefix = typeof window !== "undefined" && window.location.pathname.startsWith("/projects") ? "/projects" : "/s";
-    const url = `${window.location.origin}${prefix}/${slug}`;
+    const url = `${window.location.origin}/s/${slug}`;
     const ok = await copyToClipboard(url);
     if (ok) {
       setCopied(true);
@@ -135,8 +166,8 @@ export function SlugBar({ slug, isProtected, token, onLockClick, onToggleFilePan
         <button
           type="button"
           onClick={onLockClick}
-          title={isProtected ? "Workspace is password protected (click to manage)" : "Set workspace password"}
-          aria-label={isProtected ? "Workspace is password protected" : "Set workspace password"}
+          title={isProtected ? "This space is locked. Click to manage its password." : "Add a password. Only people who know it can open this space."}
+          aria-label={isProtected ? "Locked. Manage workspace password" : "Lock. Add a workspace password"}
           className={`
             h-9 w-9 sm:h-10 sm:w-auto px-0 sm:px-3 flex items-center justify-center gap-1.5 rounded-lg sm:rounded-xl text-xs sm:text-sm font-medium transition-colors border cursor-pointer shrink-0 min-h-[36px] min-w-[36px] sm:min-h-[40px] sm:min-w-[40px] touch-manipulation flex-nowrap
             ${isProtected
@@ -150,7 +181,7 @@ export function SlugBar({ slug, isProtected, token, onLockClick, onToggleFilePan
           ) : (
             <Unlock size={16} className="shrink-0" aria-hidden="true" />
           )}
-          <span className="hidden sm:inline whitespace-nowrap">{isProtected ? "Protected" : "Protect"}</span>
+          <span className="hidden sm:inline whitespace-nowrap">{isProtected ? "Locked" : "Lock"}</span>
         </button>
 
         {/* Desktop GitHub Link */}
@@ -170,6 +201,30 @@ export function SlugBar({ slug, isProtected, token, onLockClick, onToggleFilePan
         <div className="hidden sm:flex items-center shrink-0">
           <ThemeToggle />
         </div>
+
+        {/* Workspace help and legal links */}
+        <button
+          ref={helpButtonRef}
+          type="button"
+          onClick={() => setShowMoreMenu((prev) => !prev)}
+          aria-label="Help, keyboard shortcuts, and privacy"
+          aria-expanded={showMoreMenu}
+          title="Help and privacy"
+          className="hidden sm:flex h-9 w-9 items-center justify-center shrink-0 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-card-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]"
+        >
+          <CircleHelp size={17} aria-hidden="true" />
+        </button>
+
+        {showMoreMenu && (
+          <FloatingMenu
+            open={showMoreMenu}
+            anchorRef={helpButtonRef}
+            placement="bottom-end"
+            className="hidden sm:flex w-52 max-w-[calc(100vw-1rem)] rounded-xl bg-[var(--modal-bg)] border border-[var(--border-color)] p-1.5 flex-col gap-0.5 text-xs font-medium z-[62]"
+          >
+            <HelpLinks onNavigate={() => setShowMoreMenu(false)} />
+          </FloatingMenu>
+        )}
 
         {/* Mobile More Actions Menu */}
         <div className="relative sm:hidden flex items-center shrink-0">
@@ -223,6 +278,8 @@ export function SlugBar({ slug, isProtected, token, onLockClick, onToggleFilePan
                   <img src="/github-icon.svg" alt="" width={16} height={16} className="w-4 h-4 object-contain shrink-0" />
                   <span>GitHub Project</span>
                 </a>
+                <div className="border-t border-[var(--border-color)] my-1" />
+                <HelpLinks onNavigate={() => setShowMoreMenu(false)} />
               </FloatingMenu>
             </>
           )}
@@ -234,8 +291,8 @@ export function SlugBar({ slug, isProtected, token, onLockClick, onToggleFilePan
             type="button"
             onClick={onToggleFilePanel}
             aria-pressed={filePanelOpen}
-            title={filePanelOpen ? "Close file vault" : "Open file vault"}
-            aria-label={filePanelOpen ? "Close file vault" : "Open file vault"}
+            title={filePanelOpen ? "Close Files" : "Open Files"}
+            aria-label={filePanelOpen ? "Close Files" : "Open Files"}
             className={`
               h-9 w-9 sm:h-10 sm:w-10 flex items-center justify-center shrink-0 rounded-lg sm:rounded-xl border transition-colors cursor-pointer min-h-[36px] min-w-[36px] sm:min-h-[40px] sm:min-w-[40px] touch-manipulation flex-nowrap
               ${filePanelOpen

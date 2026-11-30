@@ -3,18 +3,22 @@ import { useState, useEffect, useSyncExternalStore, useRef } from "react";
 import dynamic from "next/dynamic";
 import { SlugBar } from "@/components/SlugBar";
 import { TextEditor } from "@/components/TextEditor";
-import Link from "next/link";
 
 const FilePanel = dynamic(() => import("@/components/FilePanel").then((m) => m.FilePanel), {
-  loading: () => <div className="p-4 text-xs text-[var(--text-muted)] flex items-center justify-center">Loading vault...</div>,
+  loading: () => (
+    <div className="flex flex-col gap-3 p-4" aria-label="Files panel loading">
+      <div className="h-5 w-24 rounded skeleton" />
+      <div className="h-32 rounded-lg border border-dashed border-[var(--border-color)] skeleton" />
+      <div className="h-10 rounded skeleton" />
+    </div>
+  ),
   ssr: false,
 });
 const PasswordGate = dynamic(() => import("@/components/PasswordGate").then((m) => m.PasswordGate), { ssr: false });
 const PasswordModal = dynamic(() => import("@/components/PasswordModal").then((m) => m.PasswordModal), { ssr: false });
-import { PanelRightClose, FolderOpen, ChevronUp, UploadCloud } from "lucide-react";
+import { PanelRightClose, FolderOpen, UploadCloud, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { useRecentSpaces } from "@/hooks/useRecentSpaces";
-import { FloatingMenu } from "@/components/ui/FloatingMenu";
 
 interface SharePageProps {
   pageData: {
@@ -25,6 +29,28 @@ interface SharePageProps {
 }
 
 const emptySubscribe = () => () => {};
+const WORKSPACE_HINT_KEY = "fileshare-workspace-hint-dismissed";
+
+function subscribeWorkspaceHint(callback: () => void) {
+  window.addEventListener("storage", callback);
+  window.addEventListener("fileshare:workspace-hint", callback);
+  return () => {
+    window.removeEventListener("storage", callback);
+    window.removeEventListener("fileshare:workspace-hint", callback);
+  };
+}
+
+function getWorkspaceHintSnapshot() {
+  try {
+    return localStorage.getItem(WORKSPACE_HINT_KEY) !== "true";
+  } catch {
+    return true;
+  }
+}
+
+function getWorkspaceHintServerSnapshot() {
+  return false;
+}
 
 const subscribeDesktop = (callback: () => void) => {
   if (typeof window === "undefined") return () => {};
@@ -56,8 +82,11 @@ export function SharePage({ pageData }: SharePageProps) {
   const [isProtected, setIsProtected]         = useState(initialProtected);
   const [isUnlockedState, setIsUnlockedState] = useState(false);
   const [showPwModal, setShowPwModal]         = useState(false);
-  const [showLegalMenu, setShowLegalMenu]     = useState(false);
-  const legalMenuButtonRef = useRef<HTMLButtonElement>(null);
+  const showWorkspaceHint = useSyncExternalStore(
+    subscribeWorkspaceHint,
+    getWorkspaceHintSnapshot,
+    getWorkspaceHintServerSnapshot
+  );
   const { addRecentSpace }                    = useRecentSpaces();
   const [globalDragging, setGlobalDragging]   = useState(false);
   const dragCounter                           = useRef(0);
@@ -102,11 +131,19 @@ export function SharePage({ pageData }: SharePageProps) {
     }
   }, [slug, addRecentSpace]);
 
-  // Close on Escape key on mobile (file panel + legal dropdown)
+  function dismissWorkspaceHint() {
+    try {
+      localStorage.setItem(WORKSPACE_HINT_KEY, "true");
+    } catch {
+      // The hint remains dismissed for this mounted workspace.
+    }
+    window.dispatchEvent(new Event("fileshare:workspace-hint"));
+  }
+
+  // Close the mobile file panel on Escape.
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
       if (e.key !== "Escape") return;
-      setShowLegalMenu(false);
       if (showFilePanel && typeof window !== "undefined" && window.innerWidth < 640) {
         setUserPanelToggle(false);
       }
@@ -202,6 +239,20 @@ export function SharePage({ pageData }: SharePageProps) {
         />
       </header>
 
+      {showWorkspaceHint && !isProtected && (
+        <aside className="flex items-center justify-between gap-3 border-b border-[var(--border-color)] bg-[var(--bg-surface)] px-3 py-2 text-xs text-[var(--text-muted)]">
+          <p>Anyone with this link can edit. Share it, or lock this space with a password.</p>
+          <button
+            type="button"
+            onClick={dismissWorkspaceHint}
+            aria-label="Dismiss workspace sharing hint"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[var(--text-muted)] hover:bg-[var(--bg-card-hover)] hover:text-[var(--text-main)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]"
+          >
+            <X size={14} aria-hidden="true" />
+          </button>
+        </aside>
+      )}
+
       {/* Main Workspace */}
       <main className="flex-1 min-h-0 flex flex-row min-w-0 w-full max-w-full relative overflow-hidden">
         {/* Left Editor Pane */}
@@ -209,10 +260,10 @@ export function SharePage({ pageData }: SharePageProps) {
           <TextEditor slug={slug} initialContent={pageData.content} token={effectiveToken} />
         </section>
 
-        {/* Right File Explorer Sidebar: inert when closed so keyboard/screen-reader
+        {/* Right Files sidebar: inert when closed so keyboard/screen-reader
             users cannot tab into the off-screen (mobile) or zero-width (desktop) panel */}
         <aside
-          aria-label="File explorer vault"
+          aria-label="Files"
           inert={!showFilePanel}
           className={`
             absolute sm:static inset-y-0 right-0 z-40 sm:z-auto
@@ -230,14 +281,14 @@ export function SharePage({ pageData }: SharePageProps) {
           <div className="flex items-center justify-between px-4 py-2.5 border-b border-[var(--border-color)] sm:hidden shrink-0 bg-[var(--header-bg)]">
             <div className="flex items-center gap-2 text-[var(--text-main)] font-semibold">
               <FolderOpen size={16} className="text-[var(--accent-primary)]" />
-              <span className="text-xs uppercase tracking-wider font-mono">Explorer</span>
+              <span className="text-xs uppercase tracking-wider font-mono">Files</span>
             </div>
             <Button
               size="sm"
               variant="ghost"
               onClick={() => setUserPanelToggle(false)}
               className="!p-2 !rounded-lg hover:bg-[var(--hover-overlay)] text-[var(--text-muted)] hover:text-[var(--text-main)] min-h-[44px] min-w-[44px]"
-              aria-label="Close file explorer"
+              aria-label="Close Files"
               icon={<PanelRightClose size={16} />}
             />
           </div>
@@ -263,52 +314,6 @@ export function SharePage({ pageData }: SharePageProps) {
         onSuccess={(protectedState) => setIsProtected(protectedState)}
       />
 
-      <footer className="border-t border-[var(--border-color)] bg-[var(--header-bg)] h-7 min-h-7 max-h-7 py-0 px-2 sm:px-3 shrink-0 text-[10px] sm:text-xs text-[var(--text-muted)] flex flex-nowrap items-center justify-center sm:justify-between gap-1.5 sm:gap-2 z-20 font-medium overflow-hidden w-full min-w-0 max-w-full select-none">
-        <div className="hidden sm:flex items-center gap-1.5 min-w-0 max-w-full flex-1 overflow-hidden">
-          <span className="truncate min-w-0">Workspace: <code className="font-mono font-semibold text-[var(--text-main)] truncate max-w-[45vw] sm:max-w-[280px] inline-block align-bottom">/{slug}</code></span>
-        </div>
-        <div className="flex items-center gap-1.5 sm:gap-2 flex-nowrap min-w-0 max-w-full whitespace-nowrap overflow-x-auto no-scrollbar">
-          <Link href="/guide" target="_blank" rel="noopener noreferrer" className="hover:text-[var(--text-main)] transition-colors py-0.5 shrink-0">User Guide</Link>
-          <span className="text-[var(--text-subtle)] shrink-0" aria-hidden="true">•</span>
-          <Link href="/resources" target="_blank" rel="noopener noreferrer" className="hover:text-[var(--text-main)] transition-colors py-0.5 shrink-0">Resources</Link>
-          <span className="text-[var(--text-subtle)] shrink-0" aria-hidden="true">•</span>
-          <Link href="/about" target="_blank" rel="noopener noreferrer" className="hover:text-[var(--text-main)] transition-colors py-0.5 shrink-0">About</Link>
-          <span className="text-[var(--text-subtle)] shrink-0" aria-hidden="true">•</span>
-          <Link href="/contact" target="_blank" rel="noopener noreferrer" className="hover:text-[var(--text-main)] transition-colors py-0.5 shrink-0">Contact</Link>
-
-          {/* Mobile Legal dropdown */}
-          <div className="relative sm:hidden shrink-0">
-            <button
-              ref={legalMenuButtonRef}
-              type="button"
-              onClick={() => setShowLegalMenu(!showLegalMenu)}
-              aria-expanded={showLegalMenu}
-              aria-label="Legal links"
-              className="hover:text-[var(--text-main)] transition-colors cursor-pointer inline-flex items-center gap-1 font-semibold py-0.5 px-1 min-h-7"
-            >
-              Legal <ChevronUp size={12} className={`transition-transform duration-200 ${showLegalMenu ? "rotate-180" : ""}`} />
-            </button>
-            {showLegalMenu && (
-              <FloatingMenu open={showLegalMenu} anchorRef={legalMenuButtonRef} placement="top-end" className="w-44 max-w-[calc(100vw-2rem)] rounded-xl bg-[var(--modal-bg)] border border-[var(--border-color)] shadow-xl p-1.5 flex flex-col gap-0.5 text-xs">
-                <Link href="/privacy" target="_blank" rel="noopener noreferrer" className="px-2.5 py-1.5 rounded-lg hover:bg-[var(--bg-card-hover)] text-[var(--text-main)] min-h-[36px] flex items-center transition-colors" onClick={() => setShowLegalMenu(false)}>Privacy Policy</Link>
-                <Link href="/terms" target="_blank" rel="noopener noreferrer" className="px-2.5 py-1.5 rounded-lg hover:bg-[var(--bg-card-hover)] text-[var(--text-main)] min-h-[36px] flex items-center transition-colors" onClick={() => setShowLegalMenu(false)}>Terms of Service</Link>
-                <Link href="/cookies" target="_blank" rel="noopener noreferrer" className="px-2.5 py-1.5 rounded-lg hover:bg-[var(--bg-card-hover)] text-[var(--text-main)] min-h-[36px] flex items-center transition-colors" onClick={() => setShowLegalMenu(false)}>Cookie Policy</Link>
-                <Link href="/refund" target="_blank" rel="noopener noreferrer" className="px-2.5 py-1.5 rounded-lg hover:bg-[var(--bg-card-hover)] text-[var(--text-main)] min-h-[36px] flex items-center transition-colors" onClick={() => setShowLegalMenu(false)}>Refund Policy</Link>
-              </FloatingMenu>
-            )}
-          </div>
-
-          {/* Desktop inline legal links */}
-          <span className="hidden sm:inline text-[var(--text-subtle)] shrink-0" aria-hidden="true">•</span>
-          <Link href="/privacy" target="_blank" rel="noopener noreferrer" className="hidden sm:inline hover:text-[var(--text-main)] transition-colors py-0.5 shrink-0">Privacy</Link>
-          <span className="hidden sm:inline text-[var(--text-subtle)] shrink-0" aria-hidden="true">•</span>
-          <Link href="/terms" target="_blank" rel="noopener noreferrer" className="hidden sm:inline hover:text-[var(--text-main)] transition-colors py-0.5 shrink-0">Terms</Link>
-          <span className="hidden sm:inline text-[var(--text-subtle)] shrink-0" aria-hidden="true">•</span>
-          <Link href="/cookies" target="_blank" rel="noopener noreferrer" className="hidden sm:inline hover:text-[var(--text-main)] transition-colors py-0.5 shrink-0">Cookies</Link>
-          <span className="hidden sm:inline text-[var(--text-subtle)] shrink-0" aria-hidden="true">•</span>
-          <Link href="/refund" target="_blank" rel="noopener noreferrer" className="hidden sm:inline hover:text-[var(--text-main)] transition-colors py-0.5 shrink-0">Refund</Link>
-        </div>
-      </footer>
     </div>
   );
 }

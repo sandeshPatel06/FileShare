@@ -14,6 +14,10 @@ export const metadata: Metadata = {
   alternates: {
     canonical: `${appUrl}/refund`,
   },
+  robots: {
+    index: false,
+    follow: true,
+  },
   openGraph: {
     title: "Refund Policy | FileShare",
     description: "Read the transparent Refund and Cancellation terms for FileShare.",

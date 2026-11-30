@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import Script from "next/script";
 import "./globals.css";
 import dynamic from "next/dynamic";
 import { ThemeProvider } from "@/components/ThemeProvider";
@@ -25,10 +24,10 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(appUrl),
   title: {
-    default: "Free Online Notepad & File Sharing | FileShare",
+    default: "Live Notes & 500MB File Sharing, No Sign-Up",
     template: "%s | FileShare",
   },
-  description: "Free online notepad without login for real-time Markdown collaboration and secure file sharing up to 500MB. Create a workspace instantly with no registration.",
+  description: "Write Markdown notes together in real time and share files up to 500MB from one link. No account or email needed.",
   applicationName: "FileShare",
   appleWebApp: {
     capable: true,
@@ -92,8 +91,8 @@ export const metadata: Metadata = {
     "private shared notepad with password",
     "zero registration file transfer",
   ],
-  authors: [{ name: "SANDESH-PATEL" }],
-  creator: "SANDESH-PATEL",
+  authors: [{ name: "Sandesh Patel" }],
+  creator: "Sandesh Patel",
   publisher: "FileShare",
   category: "Productivity",
   alternates: {
@@ -116,7 +115,7 @@ export const metadata: Metadata = {
   },
   manifest: "/manifest.json",
   openGraph: {
-    title: "Free Online Notepad & File Sharing | FileShare",
+    title: "Live Notes & 500MB File Sharing, No Sign-Up | FileShare",
     description: "Collaborate on Markdown notes in real time and share files up to 500MB without registration.",
     url: appUrl,
     siteName: "FileShare",
@@ -131,7 +130,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     site: "@SandeshPat007",
     creator: "@SandeshPat007",
-    title: "Free Online Notepad & File Sharing | FileShare",
+    title: "Live Notes & 500MB File Sharing, No Sign-Up | FileShare",
     description: "Real-time Markdown notes and secure 500MB file sharing with no sign-up required.",
     images: [`${appUrl}/og-image.png`],
   },
@@ -172,47 +171,15 @@ export default function RootLayout({
         "inLanguage": "en-US",
       },
       {
-        "@type": "SoftwareApplication",
-        "@id": `${appUrl}/#software`,
-        "name": "FileShare",
-        "url": appUrl,
-        "image": `${appUrl}/logo.png`,
-        "description": "Instant real-time collaborative Markdown text editor and high-speed 500MB secure file sharing workspace without login or registration.",
-        "applicationCategory": "UtilitiesApplication, ProductivityApplication, DeveloperApplication",
-        "operatingSystem": "All (Web Browser, Windows, macOS, Linux, iOS, Android)",
-        "browserRequirements": "Requires JavaScript. Requires HTML5.",
-        "aggregateRating": {
-          "@type": "AggregateRating",
-          "ratingValue": "4.9",
-          "reviewCount": "1540",
-          "bestRating": "5",
-          "worstRating": "1",
-        },
-        "offers": {
-          "@type": "Offer",
-          "price": "0",
-          "priceCurrency": "USD",
-        },
-        "featureList": [
-          "Zero registration instant anonymous workspaces",
-          "Real-time live collaborative Markdown editing with instant sync",
-          "Instant file upload vault supporting files up to 500MB",
-          "Automatic Mermaid syntax diagram rendering",
-          "AI Copilot one-click Markdown syntax formatting",
-          "Secure password protection for private workspaces",
-          "Dynamic QR code generator for instant PC to phone handoff",
-          "Dark and light theme support",
-        ],
-        "publisher": {
-          "@id": `${appUrl}/#organization`,
-        },
-      },
-      {
         "@type": "Organization",
         "@id": `${appUrl}/#organization`,
         "name": "SHP Technology",
         "url": appUrl,
         "logo": `${appUrl}/logo.png`,
+        "sameAs": [
+          "https://github.com/sandeshPatel06/file-share",
+          "https://x.com/SandeshPat007",
+        ],
         "founder": {
           "@type": "Person",
           "name": "Sandesh Patel",
@@ -225,94 +192,6 @@ export default function RootLayout({
           "postalCode": "482001",
           "addressCountry": "IN",
         },
-      },
-      {
-        "@type": "FAQPage",
-        "@id": `${appUrl}/#faq`,
-        "mainEntity": [
-          {
-            "@type": "Question",
-            "name": "Is FileShare free to use, and do I need to register?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Yes, FileShare is 100% free with zero registration required. There are no forms to fill out, no email confirmations, and no subscriptions. You can start typing or uploading immediately.",
-            },
-          },
-          {
-            "@type": "Question",
-            "name": "What is the file size upload limit?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "You can upload files up to 500 MB each. FileShare supports multi-file uploads including videos, zip archives, images, PDFs, and code files.",
-            },
-          },
-          {
-            "@type": "Question",
-            "name": "How does real-time synchronization work?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "FileShare uses instant live sync so changes appear across all connected browsers in milliseconds. When anyone edits notes or uploads a file, it shows up automatically without refreshing.",
-            },
-          },
-          {
-            "@type": "Question",
-            "name": "Can I protect my workspace with a password?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Yes. Click Lock Space in the top bar to set a password. Anyone visiting the link will need to enter your password to view or edit notes and files.",
-            },
-          },
-          {
-            "@type": "Question",
-            "name": "How do I open my workspace on mobile devices?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Click the QR code button in the top bar. Scan it with your phone's camera to instantly open and edit your workspace on mobile.",
-            },
-          },
-          {
-            "@type": "Question",
-            "name": "How is FileShare different from Pastebin, Google Drive, or WeTransfer?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Unlike Pastebin, FileShare syncs your typing live, renders rich Markdown diagrams, and supports 500MB file uploads. Unlike Google Drive or WeTransfer, there is no account to create, no email addresses needed, and workspaces open instantly with a link.",
-            },
-          },
-          {
-            "@type": "Question",
-            "name": "Can I write Markdown and render Mermaid diagrams?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Yes. FileShare supports GitHub Flavored Markdown (headings, task lists, tables, syntax-highlighted code blocks) and renders Mermaid flowcharts and diagrams automatically in real time.",
-            },
-          },
-        ],
-      },
-      {
-        "@type": "HowTo",
-        "@id": `${appUrl}/#howto`,
-        "name": "How to Collaborate on Notes and Share Files Instantly Without an Account",
-        "description": "Create an instant real-time Markdown notepad and upload files up to 500MB with zero sign-up.",
-        "step": [
-          {
-            "@type": "HowToStep",
-            "name": "Open a Workspace",
-            "text": "Go to /projects to pick a custom name or click Random Space to launch an instant workspace.",
-            "url": `${appUrl}/projects`,
-          },
-          {
-            "@type": "HowToStep",
-            "name": "Take Notes & Upload Files",
-            "text": "Write live Markdown notes with formatting and drag-and-drop files up to 500MB into your workspace vault.",
-            "url": `${appUrl}`,
-          },
-          {
-            "@type": "HowToStep",
-            "name": "Share or Protect",
-            "text": "Share the URL with peers, scan the QR code to open on mobile, or set an optional password to lock your workspace.",
-            "url": `${appUrl}`,
-          },
-        ],
       },
     ],
   };
@@ -328,8 +207,6 @@ export default function RootLayout({
           href="https://fonts.gstatic.com"
           crossOrigin="anonymous"
         />
-        <link rel="preconnect" href="https://www.googletagmanager.com" />
-        <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
         {/* Favicon tags for search engine bots and crawlers */}
         <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
         <link rel="icon" type="image/svg+xml" href="/icon.svg" />
@@ -349,10 +226,11 @@ export default function RootLayout({
             __html: `(function(){try{var FULL="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap";var BAL="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;700&family=JetBrains+Mono:wght@400;700&display=swap";var c=navigator.connection||{};var t=null;try{var s=localStorage.getItem("fs-font-tier"),ts=+localStorage.getItem("fs-font-tier-ts");if((s==="full"||s==="balanced"||s==="lite")&&Date.now()-ts<864e5)t=s;}catch(e){}var tier=t;if(!tier){if(c.saveData||c.effectiveType==="slow-2g"||c.effectiveType==="2g"||(typeof c.downlink==="number"&&c.downlink<0.8))tier="lite";else if(c.effectiveType==="3g"||(typeof c.downlink==="number"&&c.downlink<2.5)||(typeof c.rtt==="number"&&c.rtt>400)||(typeof navigator.deviceMemory==="number"&&navigator.deviceMemory<=2)||(typeof navigator.hardwareConcurrency==="number"&&navigator.hardwareConcurrency<=2))tier="balanced";else tier="full";}document.documentElement.dataset.fontTier=tier;var url=tier==="full"?FULL:(tier==="balanced"?BAL:null);if(url){var l=document.createElement("link");l.id="adaptive-font-css";l.rel="stylesheet";l.href=url;l.media="print";l.onload=function(){l.media="all";};document.head.appendChild(l);setTimeout(function(){l.media="all";},3000);}}catch(e){}})();`,
           }}
         />
-        <Script
-          id="json-ld"
+        <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+          }}
         />
         {/* Google Consent Mode v2 Initialization (GDPR & DPDP Act 2023 Default Denied with wait_for_update) */}
         <script
@@ -373,11 +251,6 @@ export default function RootLayout({
         />
         {/* Google AdSense Site Verification & Account Meta */}
         <meta name="google-adsense-account" content="ca-pub-4947821599815451" />
-        <script
-          async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4947821599815451"
-          crossOrigin="anonymous"
-        />
       </head>
       <body className="antialiased bg-[var(--bg-main)] text-[var(--text-main)] min-h-dvh font-sans transition-colors duration-200">
         <a

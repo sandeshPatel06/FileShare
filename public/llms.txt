@@ -1,0 +1,18 @@
+# FileShare
+
+FileShare is a free, zero-registration web workspace for real-time Markdown notes and file sharing up to 500 MB. Workspaces can be shared by link, opened by QR code, and optionally protected with a password. FileShare is not end-to-end encrypted.
+
+## Product
+
+- Home: https://filesp.pages.dev/
+- User guide: https://filesp.pages.dev/guide
+- About the project: https://filesp.pages.dev/about
+- Contact and support: https://filesp.pages.dev/contact
+
+## Resources
+
+- Resource library: https://filesp.pages.dev/resources
+- Privacy policy: https://filesp.pages.dev/privacy
+- Terms of service: https://filesp.pages.dev/terms
+
+Workspace URLs contain user-created content and should not be indexed.

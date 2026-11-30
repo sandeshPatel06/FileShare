@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "skills": {
+    "work-like-boss": {
+      "source": "sandeshPatel06/Skills",
+      "commit": "a4f2713848d330b6f24db3f814222d2483001c8d",
+      "sourceType": "github",
+      "skillPath": "work-like-boss/SKILL.md",
+      "computedHash": "5e0a5419fe15d008a454681cb514f5e3cf9bd0aaefc78ea5472ac8f4dd7f1be3",
+      "installMode": "copy"
+    }
+  }
+}

@@ -21,10 +21,12 @@ import { Button } from "@/components/ui/Button";
 import { Footer } from "@/components/Footer";
 import { useRecentSpaces } from "@/hooks/useRecentSpaces";
 import { generateSlug } from "@/lib/slugGenerator";
+import { slugSchema } from "@/lib/validators";
 
 export function ProjectsClient() {
   const router = useRouter();
   const [customSlug, setCustomSlug] = useState("");
+  const [customSlugError, setCustomSlugError] = useState<string | null>(null);
   const [loadingState, setLoadingState] = useState<string | null>(null);
   const { recentSpaces, removeRecentSpace, togglePin, clearRecentSpaces } = useRecentSpaces();
 
@@ -39,7 +41,7 @@ export function ProjectsClient() {
       if (res.ok) {
         const data = await res.json();
         if (data.slug) {
-          router.push(`/projects/${data.slug}`);
+          router.push(`/s/${data.slug}`);
           return;
         }
       }
@@ -47,7 +49,7 @@ export function ProjectsClient() {
       // Fallback to client-generated slug
     }
     const fallback = generateSlug(prefix);
-    router.push(`/projects/${fallback}`);
+    router.push(`/s/${fallback}`);
   };
 
   const handleCustomSubmit = (e: React.FormEvent) => {
@@ -57,16 +59,22 @@ export function ProjectsClient() {
       void handleCreateSpace();
       return;
     }
-    const target = trimmed.toLowerCase().replace(/[^a-z0-9-]/g, "-");
+    const target = trimmed.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "");
+    const parsed = slugSchema.safeParse(target);
+    if (!parsed.success) {
+      setCustomSlugError(parsed.error.issues[0]?.message ?? "Enter a valid workspace name.");
+      return;
+    }
+    setCustomSlugError(null);
     setLoadingState(target);
-    router.push(`/projects/${target}`);
+    router.push(`/s/${parsed.data}`);
   };
 
   const starters = [
-    { prefix: "general", title: "General Workspace", icon: "💬" },
-    { prefix: "notes", title: "Live Notes", icon: "📝" },
-    { prefix: "code", title: "Code Vault", icon: "⚡" },
-    { prefix: "docs", title: "Sandbox Docs", icon: "🚀" },
+    { prefix: "general", title: "General Workspace", icon: FolderOpen, preview: "# Shared space\nNotes and files\nAnyone with the link can edit" },
+    { prefix: "notes", title: "Live Notes", icon: FileText, preview: "# Meeting notes\n- Decisions\n- Next steps" },
+    { prefix: "code", title: "Code Vault", icon: Sparkles, preview: "# Debug notes\nPaste logs and snippets\nShare a link with your pair" },
+    { prefix: "docs", title: "Sandbox Docs", icon: ArrowRight, preview: "# Draft document\nWrite together live\nAttach files up to 500 MB" },
   ];
 
   return (
@@ -156,17 +164,27 @@ export function ProjectsClient() {
             <form onSubmit={handleCustomSubmit} className="space-y-2.5">
               <div className="relative">
                 <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-mono text-[var(--text-muted)] select-none">
-                  /projects/
+                  /s/
                 </span>
                 <input
                   type="text"
                   value={customSlug}
-                  onChange={(e) => setCustomSlug(e.target.value)}
+                  onChange={(e) => {
+                    setCustomSlug(e.target.value);
+                    setCustomSlugError(null);
+                  }}
                   placeholder="my-workspace"
                   aria-label="Enter custom workspace name"
+                  aria-invalid={Boolean(customSlugError)}
+                  aria-describedby={customSlugError ? "custom-workspace-error" : undefined}
                   className="w-full pl-22 pr-3 py-2 min-h-[42px] text-xs sm:text-sm rounded-lg bg-[var(--input-bg)] border border-[var(--border-color)] text-[var(--text-main)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--accent-primary)] font-mono transition-colors"
                 />
               </div>
+              {customSlugError && (
+                <p id="custom-workspace-error" role="alert" className="text-xs text-[var(--status-danger-text)]">
+                  {customSlugError}
+                </p>
+              )}
               <Button
                 type="submit"
                 disabled={Boolean(loadingState)}
@@ -192,9 +210,12 @@ export function ProjectsClient() {
                     onClick={() => handleCreateSpace(item.prefix)}
                     className="p-2.5 rounded-lg bg-[var(--bg-main)] border border-[var(--border-color)] hover:border-[var(--accent-primary)] text-left transition-colors cursor-pointer disabled:opacity-50"
                   >
-                    <div className="text-base mb-0.5">{item.icon}</div>
+                    <item.icon className="w-4 h-4 mb-1 text-[var(--accent-text)]" aria-hidden="true" />
                     <div className="text-xs font-semibold text-[var(--text-main)]">{item.title}</div>
                     <div className="text-[10px] font-mono text-[var(--text-muted)] truncate">/{item.prefix}-...</div>
+                    <p className="mt-1 whitespace-pre-line text-[10px] leading-relaxed text-[var(--text-muted)]">
+                      {item.preview}
+                    </p>
                   </button>
                 ))}
               </div>
@@ -240,6 +261,17 @@ export function ProjectsClient() {
                       Create a new workspace using the options on the left to start collaborating.
                     </p>
                   </div>
+                  <div className="flex flex-wrap justify-center gap-2">
+                    {["team-notes", "study-group", "phone-transfer"].map((slug) => (
+                      <Link
+                        key={slug}
+                        href={`/s/${slug}`}
+                        className="rounded-md border border-[var(--border-color)] px-2.5 py-1.5 font-mono text-xs text-[var(--accent-text)] hover:border-[var(--accent-primary)]"
+                      >
+                        /{slug}
+                      </Link>
+                    ))}
+                  </div>
                 </div>
               ) : (
                 recentSpaces.map((item) => {
@@ -277,11 +309,11 @@ export function ProjectsClient() {
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2 flex-wrap">
                             <Link
-                              href={`/projects/${item.slug}`}
+                              href={`/s/${item.slug}`}
                               className="font-mono font-semibold text-xs sm:text-sm text-[var(--text-main)] hover:text-[var(--accent-text)] transition-colors truncate"
-                              title={`Open /projects/${item.slug}`}
+                              title={`Open /s/${item.slug}`}
                             >
-                              /projects/{item.slug}
+                              /s/{item.slug}
                             </Link>
                             {item.pinned && (
                               <span className="text-[10px] px-1.5 py-0.5 rounded bg-[var(--accent-primary)]/15 text-[var(--accent-text)] font-medium shrink-0">
@@ -299,7 +331,7 @@ export function ProjectsClient() {
                       {/* Right: Actions */}
                       <div className="flex items-center gap-2 shrink-0">
                         <Link
-                          href={`/projects/${item.slug}`}
+                          href={`/s/${item.slug}`}
                           className="px-3 py-1.5 text-xs font-semibold rounded-md bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-white inline-flex items-center gap-1.5 transition-colors"
                         >
                           Open

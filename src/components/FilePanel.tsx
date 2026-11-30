@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { UploadCloud, FolderOpen, FileUp, Search, LayoutGrid, LayoutList, X, Download, Loader2 } from "lucide-react";
+import { UploadCloud, FolderOpen, FileUp, Search, LayoutGrid, LayoutList, X, Download, Loader2, QrCode } from "lucide-react";
 import { useFileList, FileItem } from "@/hooks/useFileList";
 import { FileCard } from "@/components/FileCard";
 import { showToast } from "@/components/ui/Toast";
@@ -324,7 +324,7 @@ export function FilePanel({ slug, token }: FilePanelProps) {
 
   return (
     <aside
-      aria-label="Vault files manager"
+      aria-label="Files manager"
       onDragEnter={handleDragEnter}
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
@@ -354,7 +354,7 @@ export function FilePanel({ slug, token }: FilePanelProps) {
             <UploadCloud size={22} className="animate-pulse" />
           </div>
           <p className="text-xs font-semibold text-[var(--accent-primary)]">
-            Drop files to upload to vault
+            Drop files to upload
           </p>
           <p className="text-[11px] font-mono text-[var(--text-muted)]">
             ≤ 500 MB per file · Streamed direct
@@ -367,13 +367,14 @@ export function FilePanel({ slug, token }: FilePanelProps) {
         <div className="flex items-center gap-1.5 text-[var(--text-main)] min-w-0 flex-1 truncate">
           <FolderOpen size={15} className="text-[var(--accent-primary)] shrink-0" />
           <h2 className="text-xs uppercase tracking-wider font-mono font-bold text-[var(--text-main)]">
-            Vault
+            Files
           </h2>
-          {files.length > 0 && (
-            <span className="px-1.5 py-0.5 rounded text-[11px] font-mono font-bold bg-[var(--badge-bg)] border border-[var(--badge-border)] text-[var(--badge-text)] ml-1 shrink-0 whitespace-nowrap">
-              {files.length}
-            </span>
-          )}
+          <span className="px-1.5 py-0.5 rounded text-[11px] font-mono font-bold bg-[var(--badge-bg)] border border-[var(--badge-border)] text-[var(--badge-text)] ml-1 shrink-0 whitespace-nowrap">
+            {files.length}
+          </span>
+          <span className="hidden sm:inline text-[10px] text-[var(--text-muted)] truncate">
+            · 500 MB per file
+          </span>
         </div>
 
         {/* Actions: Download All as ZIP & View Layout */}
@@ -571,11 +572,6 @@ export function FilePanel({ slug, token }: FilePanelProps) {
           files.length === 0 ? (
             /* Single unified empty-state upload dropzone */
             <div
-              role="button"
-              tabIndex={0}
-              onClick={() => inputRef.current?.click()}
-              onKeyDown={handleKeyDownBrowse}
-              aria-label="Upload files (drag and drop here or click to browse)"
               className={`
                 text-center p-6 sm:p-8 rounded-lg border border-dashed transition-colors cursor-pointer
                 ${dragging
@@ -597,12 +593,24 @@ export function FilePanel({ slug, token }: FilePanelProps) {
                 {dragging ? "Release to drop files" : "Drop files to upload"}
               </p>
               <p className="text-xs text-[var(--text-muted)] mt-1 font-mono">
-                Max 500 MB per file · Streamed direct to vault
+                Max 500 MB per file · Streamed direct
               </p>
-              <div className="mt-4">
-                <span className="inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] px-4 py-2 rounded-md text-xs font-semibold bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-white transition-colors">
+              <div className="mt-4 flex flex-col items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => inputRef.current?.click()}
+                  className="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-md text-xs font-semibold bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-white transition-colors"
+                >
                   Browse Files
-                </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => window.dispatchEvent(new Event("fileshare:open-qr"))}
+                  className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 text-xs font-medium text-[var(--accent-text)] hover:text-[var(--text-main)] transition-colors"
+                >
+                  <QrCode size={14} aria-hidden="true" />
+                  Scan QR to upload from phone
+                </button>
               </div>
             </div>
           ) : (

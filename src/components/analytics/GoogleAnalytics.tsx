@@ -1,53 +1,72 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 
 const GA_ID = "G-QJ7L4HP72G";
+const CONSENT_KEY = "fileshare_cookie_consent";
+
+function isWorkspacePath(pathname: string | null): boolean {
+  return Boolean(pathname && (/^\/s\/[^/]+/.test(pathname) || /^\/projects\/[^/]+/.test(pathname)));
+}
+
+function hasAnalyticsConsent(): boolean {
+  try {
+    const raw = localStorage.getItem(CONSENT_KEY);
+    return raw !== null && JSON.parse(raw).analytics === true;
+  } catch {
+    return false;
+  }
+}
 
 export function GoogleAnalytics() {
+  const pathname = usePathname();
+  const lastTrackedPath = useRef<string | null>(null);
+
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    if (isWorkspacePath(pathname)) {
+      lastTrackedPath.current = null;
+      return;
+    }
 
-    let loaded = false;
     function loadGA() {
-      if (loaded) return;
-      loaded = true;
-      cleanup();
+      if (!hasAnalyticsConsent()) return;
 
-      const script = document.createElement("script");
-      script.async = true;
-      script.src = `https://www.googletagmanager.com/gtag/js?id=${GA_ID}`;
-      document.head.appendChild(script);
+      const win = window as unknown as {
+        dataLayer: unknown[];
+        gtag: (...args: unknown[]) => void;
+      };
+      if (!document.getElementById("google-analytics-script")) {
+        const script = document.createElement("script");
+        script.id = "google-analytics-script";
+        script.async = true;
+        script.src = `https://www.googletagmanager.com/gtag/js?id=${GA_ID}`;
+        document.head.appendChild(script);
 
-      const win = window as unknown as { dataLayer: unknown[]; gtag: (...args: unknown[]) => void };
-      win.dataLayer = win.dataLayer || [];
-      function gtag(...args: unknown[]) {
-        win.dataLayer.push(args);
+        win.dataLayer = win.dataLayer || [];
+        function gtag(...args: unknown[]) {
+          win.dataLayer.push(args);
+        }
+        win.gtag = gtag;
+        gtag("js", new Date());
+        gtag("config", GA_ID, {
+          anonymize_ip: true,
+          send_page_view: false,
+          allow_google_signals: false,
+          allow_ad_personalization_signals: false,
+        });
       }
-      win.gtag = gtag;
-      gtag("js", new Date());
-      gtag("config", GA_ID, { anonymize_ip: true });
+
+      if (lastTrackedPath.current !== pathname) {
+        win.gtag("event", "page_view", { page_path: pathname });
+        lastTrackedPath.current = pathname;
+      }
     }
 
-    const events = ["pointerdown", "scroll", "keydown", "touchstart"];
-    const trigger = () => loadGA();
-
-    function cleanup() {
-      events.forEach((ev) => window.removeEventListener(ev, trigger, { capture: true } as EventListenerOptions));
-    }
-
-    events.forEach((ev) =>
-      window.addEventListener(ev, trigger, { capture: true, once: true, passive: true } as AddEventListenerOptions)
-    );
-
-    // Fallback timer: load after 5s when page is idle
-    const timer = setTimeout(loadGA, 5000);
-
-    return () => {
-      clearTimeout(timer);
-      cleanup();
-    };
-  }, []);
+    window.addEventListener("cookie_preferences_changed", loadGA);
+    loadGA();
+    return () => window.removeEventListener("cookie_preferences_changed", loadGA);
+  }, [pathname]);
 
   return null;
 }

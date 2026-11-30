@@ -26,7 +26,6 @@ export default function ContactPage() {
   const [category, setCategory] = useState("support");
   const [message, setMessage] = useState("");
   const [copiedEmail, setCopiedEmail] = useState(false);
-
   const handleCopyEmail = async () => {
     const ok = await copyToClipboard("sandeshpatel.sp.93@gmail.com");
     if (ok) {

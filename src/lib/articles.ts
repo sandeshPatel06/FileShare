@@ -1,6 +1,7 @@
 export interface Article {
   slug: string;
   title: string;
+  seoTitle: string;
   description: string;
   date: string;
   readTime: string;
@@ -14,11 +15,12 @@ export const ARTICLES: Article[] = [
   {
     slug: "best-practices-collaborative-note-taking",
     title: "Best Practices for Real-Time Collaborative Note-Taking in Remote Teams",
+    seoTitle: "Remote Team Note-Taking: 5 Rules",
     description: "Discover proven strategies to eliminate documentation debt, prevent editing collisions, and foster effective asynchronous communication across distributed software engineering teams.",
     date: "September 24, 2026",
     readTime: "7 min read",
     category: "Collaboration",
-    author: "FileShare Editorial Team",
+    author: "Sandesh Patel",
     wordCount: 1280,
     content: `
 ## The Reality of Collaborative Documentation in Remote Work
@@ -111,11 +113,12 @@ By pairing frictionless, instant workspaces with disciplined structural conventi
   {
     slug: "secure-file-sharing-without-email",
     title: "How to Securely Share Large Files Without Clunky Email Attachments",
+    seoTitle: "Share Large Files Securely Without Email",
     description: "Learn why email attachments fail modern security and performance requirements, and explore zero-friction, encrypted file vault strategies for moving up to 500MB securely.",
     date: "September 20, 2026",
     readTime: "6 min read",
     category: "Security",
-    author: "FileShare Security Team",
+    author: "Sandesh Patel",
     wordCount: 1150,
     content: `
 ## The Crisis of Email Attachments in Modern Workflows
@@ -184,11 +187,12 @@ By transitioning routine file exchanges from bloated email attachments to secure
   {
     slug: "markdown-guide-developers",
     title: "The Developer's Modern Markdown Handbook: From Syntax to Live Diagrams",
+    seoTitle: "Markdown Guide: Syntax & Mermaid",
     description: "Master modern GitHub Flavored Markdown, syntax-highlighted code blocks, and interactive Mermaid.js architecture diagrams in real-time workspaces.",
     date: "September 18, 2026",
     readTime: "8 min read",
     category: "Developer Tools",
-    author: "FileShare Developer Relations",
+    author: "Sandesh Patel",
     wordCount: 1350,
     content: `
 ## Why Markdown Continues to Dominate Developer Workflows
@@ -326,11 +330,12 @@ Mastering these syntax conventions turns your shared notes into living engineeri
   {
     slug: "privacy-first-file-sharing-2026",
     title: "Privacy-First File Sharing in 2026: Ephemeral Storage and Zero-Trace Collaboration",
+    seoTitle: "Privacy-First File Sharing in 2026",
     description: "Explore the modern privacy paradigm: why persistent cloud accounts introduce risk, how ephemeral scratchpads protect user anonymity, and the mechanics of zero-trace file vaults.",
     date: "September 15, 2026",
     readTime: "7 min read",
     category: "Security",
-    author: "FileShare Privacy Working Group",
+    author: "Sandesh Patel",
     wordCount: 1220,
     content: `
 ## The Shift Toward Ephemeral Privacy in 2026
@@ -407,11 +412,12 @@ By understanding and adopting privacy-first file sharing, individuals and teams 
   {
     slug: "organize-temporary-workspaces",
     title: "How to Organize Temporary Workspaces Productively for Fast Sprints & Hackathons",
+    seoTitle: "Hackathon & Sprint War Room Setup",
     description: "A battle-tested blueprint for setting up, organizing, and executing fast-paced 48-hour sprints, hackathons, and incident war rooms using instant collaborative scratchpads.",
     date: "September 12, 2026",
     readTime: "7 min read",
     category: "Productivity",
-    author: "FileShare Community",
+    author: "Sandesh Patel",
     wordCount: 1180,
     content: `
 ## The Velocity Paradox in Fast-Paced Sprints
@@ -501,11 +507,12 @@ By standardizing on a lightweight, instant workspace pattern, teams can spend le
   {
     slug: "collaborative-tools-comparison",
     title: "Comparing Modern Collaboration Tools: Disposable Workspaces vs. Heavy Enterprise Suites",
+    seoTitle: "Disposable Workspaces vs. Notion & Confluence",
     description: "An honest, architectural comparison of instant disposable workspaces, traditional office suites, and heavyweight enterprise knowledge bases. Find the right tool for your use case.",
     date: "September 8, 2026",
     readTime: "8 min read",
     category: "Collaboration",
-    author: "FileShare Research Group",
+    author: "Sandesh Patel",
     wordCount: 1420,
     content: `
 ## The Collaboration Tool Spectrum in 2026
@@ -601,11 +608,12 @@ By pairing the right tool with the appropriate document lifecycle, teams maximiz
   {
     slug: "temporary-links-security-guide",
     title: "How to Use Ephemeral Links and Temporary File Drops Safely: A Security Checklist",
+    seoTitle: "Temporary File Links: Security Checklist",
     description: "Essential security practices for utilizing temporary URL links and disposable file vaults without exposing sensitive credentials, confidential source code, or personal data.",
     date: "September 5, 2026",
     readTime: "6 min read",
     category: "Security",
-    author: "FileShare Security Team",
+    author: "Sandesh Patel",
     wordCount: 1120,
     content: `
 ## The Balance of Speed and Security
@@ -690,11 +698,12 @@ By incorporating these simple precautions into your daily workflow, you can enjo
   {
     slug: "productivity-workflows-shared-docs",
     title: "7 High-Impact Productivity Workflows Powered by Live Shared Workspaces",
+    seoTitle: "7 Workflows for Live Shared Markdown Notes",
     description: "Practical, real-world workflows that leverage instant real-time collaborative Markdown notes and multi-file vaults to accelerate developer sprints, meetings, and content creation.",
     date: "September 1, 2026",
     readTime: "7 min read",
     category: "Productivity",
-    author: "FileShare Solutions Group",
+    author: "Sandesh Patel",
     wordCount: 1240,
     content: `
 ## Beyond Simple Text Editing: The Power of Dynamic Scratchpads

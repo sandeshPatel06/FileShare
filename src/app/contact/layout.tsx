@@ -36,5 +36,34 @@ export default function ContactLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <>{children}</>;
+  const contactSchema = {
+    "@context": "https://schema.org",
+    "@type": "ContactPage",
+    "@id": `${appUrl}/contact#contact`,
+    url: `${appUrl}/contact`,
+    mainEntity: {
+      "@type": "Organization",
+      name: "SHP Technology",
+      url: appUrl,
+      contactPoint: {
+        "@type": "ContactPoint",
+        contactType: "customer support",
+        email: "sandeshpatel.sp.93@gmail.com",
+        availableLanguage: "English",
+        url: `${appUrl}/contact`,
+      },
+    },
+  };
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(contactSchema).replace(/</g, "\\u003c"),
+        }}
+      />
+      {children}
+    </>
+  );
 }

@@ -16,7 +16,7 @@ import { MarkdownRenderer } from "@/components/MarkdownRenderer";
 import { AdSenseScript } from "@/components/ads/AdSenseScript";
 import { AdBanner } from "@/components/ads/AdBanner";
 import { Footer } from "@/components/Footer";
-import { getAppUrl, getDefaultOgImages } from "@/lib/seo";
+import { getAppUrl } from "@/lib/seo";
 import { ADSENSE_SLOTS } from "@/lib/ads";
 
 interface Props {
@@ -48,19 +48,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const canonicalUrl = `${appUrl}/resources/${slug}`;
 
-  const displayTitle = article.title.length > 60 ? `${article.title.slice(0, 57)}...` : article.title;
-  const serpHrefTitle = article.title.length <= 48 ? `${article.title} | FileShare` : `${article.title.slice(0, 47)}... | FileShare`;
-
   return {
     title: {
-      absolute: serpHrefTitle,
+      absolute: `${article.seoTitle} | FileShare`,
     },
     description: article.description,
     alternates: {
       canonical: canonicalUrl,
     },
     openGraph: {
-      title: displayTitle,
+      title: article.seoTitle,
       description: article.description,
       url: canonicalUrl,
       siteName: "FileShare",
@@ -76,15 +73,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         "File Sharing",
         "Engineering",
       ],
-      images: getDefaultOgImages(appUrl, article.title),
     },
     twitter: {
       card: "summary_large_image",
       site: "@SandeshPat007",
       creator: "@SandeshPat007",
-      title: displayTitle,
+      title: article.seoTitle,
       description: article.description,
-      images: [`${appUrl}/og-image.png`],
     },
   };
 }
@@ -101,6 +96,13 @@ export default async function ArticlePage({ params }: Props) {
   const relatedArticles = allArticles
     .filter((a) => a.slug !== article.slug)
     .slice(0, 3);
+  const guideSectionByCategory = {
+    Collaboration: "section-5",
+    Security: "section-7",
+    Productivity: "section-1",
+    "Developer Tools": "section-4",
+  } as const;
+  const guideHref = `/guide#${guideSectionByCategory[article.category]}`;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -118,9 +120,13 @@ export default async function ArticlePage({ params }: Props) {
       "Engineering",
     ].join(", "),
     author: {
-      "@type": "Organization",
+      "@type": "Person",
       name: article.author,
-      url: appUrl,
+      url: `${appUrl}/about`,
+      sameAs: [
+        "https://github.com/sandeshPatel06",
+        "https://x.com/SandeshPat007",
+      ],
     },
     publisher: {
       "@type": "Organization",
@@ -131,7 +137,7 @@ export default async function ArticlePage({ params }: Props) {
         url: `${appUrl}/logo.png`,
       },
     },
-    datePublished: article.date,
+    datePublished: new Date(article.date).toISOString(),
     wordCount: article.wordCount,
     image: `${appUrl}/logo.png`,
   };
@@ -187,11 +193,15 @@ export default async function ArticlePage({ params }: Props) {
       {/* JSON-LD Schemas */}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(breadcrumbJsonLd).replace(/</g, "\\u003c"),
+        }}
       />
 
       {/* Header */}
@@ -281,6 +291,14 @@ export default async function ArticlePage({ params }: Props) {
           </article>
         )}
 
+        <p className="mt-8 rounded-xl border border-[var(--border-color)] bg-[var(--bg-surface)] p-4 text-sm text-[var(--text-muted)]">
+          Want to try these workflows?{" "}
+          <Link href={guideHref} className="font-semibold text-[var(--accent-primary)] hover:underline">
+            Read the relevant section of the FileShare guide
+          </Link>
+          .
+        </p>
+
         {/* Author / Editorial Box */}
         <div className="my-10 p-6 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-color)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
@@ -288,10 +306,14 @@ export default async function ArticlePage({ params }: Props) {
               <Sparkles className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-[var(--text-main)]">About FileShare Knowledge Hub</h3>
+              <h3 className="text-sm font-bold text-[var(--text-main)]">About Sandesh Patel</h3>
               <p className="text-xs text-[var(--text-muted)] mt-1 max-w-lg leading-relaxed">
-                FileShare publishes original engineering guides, collaborative architecture analyses, and productivity frameworks for distributed teams and independent creators.
+                Sandesh Patel builds FileShare at SHP Technology in Jabalpur, India, and writes about collaborative tools, privacy, and software engineering.
               </p>
+              <div className="mt-2 flex gap-3 text-xs">
+                <Link href="/about" className="text-[var(--accent-primary)] hover:underline">About the author</Link>
+                <a href="https://x.com/SandeshPat007" rel="me" className="text-[var(--accent-primary)] hover:underline">X profile</a>
+              </div>
             </div>
           </div>
           <Link

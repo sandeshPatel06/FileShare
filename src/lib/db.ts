@@ -34,11 +34,21 @@ interface SqliteDbClient {
 let pgPool: PgPoolClient | null = null;
 let sqliteDb: SqliteDbClient | null = null;
 
-const memoryStore = {
-  pages: new Map<string, Record<string, unknown>>(),
-  files: new Map<string, Record<string, unknown>>(),
-  redirects: new Map<string, Record<string, unknown>>(),
+const globalForDb = globalThis as unknown as {
+  __fileshareMemoryStore?: {
+    pages: Map<string, Record<string, unknown>>;
+    files: Map<string, Record<string, unknown>>;
+    redirects: Map<string, Record<string, unknown>>;
+  };
 };
+
+const memoryStore =
+  globalForDb.__fileshareMemoryStore ??
+  (globalForDb.__fileshareMemoryStore = {
+    pages: new Map<string, Record<string, unknown>>(),
+    files: new Map<string, Record<string, unknown>>(),
+    redirects: new Map<string, Record<string, unknown>>(),
+  });
 
 const hasPg = Boolean(process.env.DATABASE_URL);
 
@@ -250,15 +260,18 @@ function normalizeRow(row: Record<string, unknown> | null | undefined): Record<s
 }
 
 function memoryRun(sql: string, params: unknown[]) {
-  const lower = sql.toLowerCase();
+  const lower = sql.toLowerCase().replace(/\s+/g, " ").trim();
   if (lower.includes("insert into pages") || lower.includes("insert or ignore into pages")) {
-    const [slug, content, isProtected, passwordHash] = params as [string, string?, number?, string?];
+    const slug = params[0] as string;
+    const content = (params[1] as string | undefined) ?? "";
+    const isProtected = (params[2] as number | undefined) ?? 0;
+    const passwordHash = (params[3] as string | undefined) ?? null;
     if (!memoryStore.pages.has(slug)) {
       memoryStore.pages.set(slug, {
         slug,
-        content: content || "",
-        isProtected: isProtected || 0,
-        passwordHash: passwordHash || null,
+        content,
+        isProtected,
+        passwordHash,
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
       });
@@ -270,27 +283,52 @@ function memoryRun(sql: string, params: unknown[]) {
       page.content = content;
       page.updatedAt = new Date().toISOString();
       memoryStore.pages.set(slug, page);
+    } else if (lower.includes("isprotected = 0") || lower.includes("passwordhash = null")) {
+      const [slug] = params as [string];
+      const page = memoryStore.pages.get(slug) || { slug };
+      page.isProtected = 0;
+      page.passwordHash = null;
+      page.updatedAt = new Date().toISOString();
+      memoryStore.pages.set(slug, page);
+    } else if (lower.includes("isprotected = 1")) {
+      const [passwordHash, slug] = params as [string, string];
+      const page = memoryStore.pages.get(slug) || { slug };
+      page.isProtected = 1;
+      page.passwordHash = passwordHash;
+      page.updatedAt = new Date().toISOString();
+      memoryStore.pages.set(slug, page);
     } else if (lower.includes("isprotected =") && lower.includes("passwordhash =")) {
       if (params.length === 3) {
-        const [isProtected, passwordHash, slug] = params as [number, string, string];
+        const [isProtected, passwordHash, slug] = params as [number, string | null, string];
         const page = memoryStore.pages.get(slug) || { slug };
         page.isProtected = isProtected;
         page.passwordHash = passwordHash;
+        page.updatedAt = new Date().toISOString();
         memoryStore.pages.set(slug, page);
       } else {
         const [slug] = params as [string];
         const page = memoryStore.pages.get(slug) || { slug };
         page.isProtected = 0;
         page.passwordHash = null;
+        page.updatedAt = new Date().toISOString();
         memoryStore.pages.set(slug, page);
       }
-    } else if (lower.includes("slug =")) {
+    } else if (lower.includes("set slug =")) {
       const [newSlug, oldSlug] = params as [string, string];
       const page = memoryStore.pages.get(oldSlug);
       if (page) {
         memoryStore.pages.delete(oldSlug);
         page.slug = newSlug;
+        page.updatedAt = new Date().toISOString();
         memoryStore.pages.set(newSlug, page);
+      }
+    }
+  } else if (lower.includes("delete from pages")) {
+    const [slug] = params as [string];
+    memoryStore.pages.delete(slug);
+    for (const [id, file] of memoryStore.files.entries()) {
+      if (file.slug === slug) {
+        memoryStore.files.delete(id);
       }
     }
   } else if (lower.includes("insert into files")) {
@@ -305,9 +343,31 @@ function memoryRun(sql: string, params: unknown[]) {
       downloadURL,
       uploadedAt: new Date().toISOString(),
     });
+  } else if (lower.includes("update files") && lower.includes("set slug =")) {
+    const [newSlug, oldSlug] = params as [string, string];
+    for (const file of memoryStore.files.values()) {
+      if (file.slug === oldSlug) {
+        file.slug = newSlug;
+      }
+    }
   } else if (lower.includes("delete from files")) {
-    const [fileId] = params as [string];
-    memoryStore.files.delete(fileId);
+    if (lower.includes("where fileid = ? and slug = ?")) {
+      const [fileId, slug] = params as [string, string];
+      const existing = memoryStore.files.get(fileId);
+      if (existing && existing.slug === slug) {
+        memoryStore.files.delete(fileId);
+      }
+    } else if (lower.includes("where slug = ?")) {
+      const [slug] = params as [string];
+      for (const [id, file] of memoryStore.files.entries()) {
+        if (file.slug === slug) {
+          memoryStore.files.delete(id);
+        }
+      }
+    } else {
+      const [fileId] = params as [string];
+      memoryStore.files.delete(fileId);
+    }
   } else if (lower.includes("insert into redirects") || lower.includes("insert or replace into redirects")) {
     const [oldSlug, newSlug] = params as [string, string];
     memoryStore.redirects.set(oldSlug, { oldSlug, newSlug, createdAt: new Date().toISOString() });
@@ -316,11 +376,25 @@ function memoryRun(sql: string, params: unknown[]) {
 }
 
 function memoryGet(sql: string, params: unknown[]) {
-  const lower = sql.toLowerCase();
+  const lower = sql.toLowerCase().replace(/\s+/g, " ").trim();
   if (lower.includes("from pages")) {
     const [slug] = params as [string];
     return memoryStore.pages.get(slug) || undefined;
   } else if (lower.includes("from files")) {
+    if (lower.includes("where storedname = ?")) {
+      const [storedName] = params as [string];
+      for (const file of memoryStore.files.values()) {
+        if (file.storedName === storedName) {
+          return file;
+        }
+      }
+      return undefined;
+    }
+    if (lower.includes("where fileid = ? and slug = ?")) {
+      const [fileId, slug] = params as [string, string];
+      const file = memoryStore.files.get(fileId);
+      return file && file.slug === slug ? file : undefined;
+    }
     const [fileId] = params as [string];
     if (fileId) {
       return memoryStore.files.get(fileId) || undefined;
@@ -333,10 +407,12 @@ function memoryGet(sql: string, params: unknown[]) {
 }
 
 function memoryAll(sql: string, params: unknown[]) {
-  const lower = sql.toLowerCase();
+  const lower = sql.toLowerCase().replace(/\s+/g, " ").trim();
   if (lower.includes("from files")) {
     const [slug] = params as [string];
-    return Array.from(memoryStore.files.values()).filter((f) => f.slug === slug);
+    return Array.from(memoryStore.files.values())
+      .filter((f) => f.slug === slug)
+      .sort((a, b) => String(b.uploadedAt ?? "").localeCompare(String(a.uploadedAt ?? "")));
   }
   return [];
 }

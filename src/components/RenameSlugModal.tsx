@@ -125,8 +125,8 @@ export function RenameSlugModal({ open, onClose, slug, token }: RenameSlugModalP
       title="Rename Workspace URL"
       maxWidth="max-w-sm sm:max-w-md"
       footer={
-        <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 w-full">
-          <Button variant="secondary" size="md" onClick={onClose} className="font-bold w-full sm:w-auto min-h-[44px]">
+        <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2 w-full">
+          <Button variant="secondary" size="md" onClick={onClose} className="font-bold w-full sm:w-auto min-h-12 sm:min-h-10">
             Cancel
           </Button>
           <Button
@@ -135,29 +135,29 @@ export function RenameSlugModal({ open, onClose, slug, token }: RenameSlugModalP
             disabled={!!slugError || !newSlug || newSlug === slug || checking}
             loading={saving}
             onClick={handleSave}
-            icon={available === false ? <ArrowRight size={15} /> : <Check size={15} />}
-            className="font-bold w-full sm:w-auto min-h-[44px]"
+            icon={available === false ? <ArrowRight size={16} /> : <Check size={16} />}
+            className="font-bold w-full sm:w-auto min-h-12 sm:min-h-10"
           >
             {available === false ? "Open Existing Space" : "Save New URL"}
           </Button>
         </div>
       }
     >
-      <div className="flex flex-col gap-3.5 pt-0.5 min-w-0 max-w-full overflow-x-hidden">
+      <div className="flex flex-col gap-4 pt-2 min-w-0 max-w-full overflow-x-hidden">
         {/* Current URL Card */}
-        <div className="flex items-center gap-3 p-3 rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] min-w-0 max-w-full overflow-hidden">
-          <div className="w-9 h-9 rounded-lg bg-[var(--badge-bg)] border border-[var(--badge-border)] flex items-center justify-center text-[var(--accent-indigo)] shrink-0 shadow-sm">
+        <div className="glass-layer-2 flex items-center gap-4 p-4 rounded-xl min-w-0 max-w-full overflow-hidden">
+          <div className="w-10 h-10 rounded-lg bg-[var(--badge-bg)] border border-[var(--badge-border)] flex items-center justify-center text-[var(--accent-indigo)] shrink-0 shadow-sm">
             <Globe size={18} />
           </div>
           <div className="min-w-0 max-w-full flex-1">
             <p className="text-xs font-bold text-[var(--text-subtle)] dark:text-[var(--text-muted)] uppercase tracking-wider font-mono">Current Workspace</p>
-            <p className="text-sm sm:text-base font-extrabold text-[var(--text-main)] font-mono truncate max-w-full">/s/{slug}</p>
+            <p className="text-sm font-extrabold text-[var(--text-main)] font-mono truncate max-w-full">/s/{slug}</p>
           </div>
         </div>
 
         {/* New Slug Input */}
         <div>
-          <label htmlFor="new-slug-input" className="block text-xs font-bold text-[var(--text-muted)] mb-1 font-mono">
+          <label htmlFor="new-slug-input" className="block text-xs font-bold text-[var(--text-muted)] mb-2 font-mono">
             New Workspace URL
           </label>
           <div className="relative flex items-center">
@@ -181,13 +181,13 @@ export function RenameSlugModal({ open, onClose, slug, token }: RenameSlugModalP
               }}
               placeholder="my-custom-space"
               className={`
-                w-full min-w-0 max-w-full pl-9 pr-24 py-2.5 bg-[var(--input-bg)] border rounded-xl text-base sm:text-sm text-[var(--text-main)] placeholder-[var(--text-subtle)] dark:placeholder-[var(--text-muted)] font-mono min-h-[44px] sm:min-h-[40px]
-                outline-none transition-all shadow-inner font-bold
+                glass-input w-full min-w-0 max-w-full pl-9 pr-24 py-2 rounded-xl text-sm text-[var(--text-main)] placeholder-[var(--text-subtle)] dark:placeholder-[var(--text-muted)] font-mono min-h-12 sm:min-h-10
+                outline-none shadow-inner font-bold
                 ${slugError
                   ? "border-[var(--status-danger-border)] focus:ring-2 focus:ring-[var(--status-danger-border)]"
                   : available === false ? "border-[var(--accent-primary)] focus:ring-2 focus:ring-[var(--border-glow)]"
                   : available === true  ? "border-[var(--status-success-border)] focus:ring-2 focus:ring-[var(--status-success-border)]"
-                  : "border-[var(--border-color)] focus:border-[var(--accent-primary)] focus:ring-2 focus:ring-[var(--border-glow)]"
+                  : ""
                 }
               `}
             />
@@ -200,37 +200,37 @@ export function RenameSlugModal({ open, onClose, slug, token }: RenameSlugModalP
             )}
           </div>
           {slugError && (
-            <p className="text-xs text-[var(--status-danger-text)] mt-1 font-semibold px-1 break-words min-w-0 max-w-full">
+            <p className="text-xs text-[var(--status-danger-text)] mt-2 font-semibold px-1 break-words min-w-0 max-w-full">
               {slugError}
             </p>
           )}
           {available === false && !slugError && (
-            <p className="text-xs text-[var(--accent-primary)] mt-1 font-medium px-1 break-words min-w-0 max-w-full">
+            <p className="text-xs text-[var(--accent-primary)] mt-2 font-medium px-1 break-words min-w-0 max-w-full">
               This space already exists. Renaming will navigate to the existing workspace.
             </p>
           )}
         </div>
 
         {/* Retention Policy Notice */}
-        <div className="flex items-start gap-2 p-2.5 rounded-xl bg-[var(--badge-bg)] border border-[var(--badge-border)] text-xs text-[var(--text-muted)] min-w-0 max-w-full overflow-hidden">
+        <div className="flex items-start gap-2 p-3 rounded-xl bg-[var(--badge-bg)] border border-[var(--badge-border)] text-xs text-[var(--text-muted)] min-w-0 max-w-full overflow-hidden">
           <Clock size={16} className="text-[var(--accent-indigo)] shrink-0 mt-0.5" />
-          <p className="leading-relaxed text-xs min-w-0 break-words">
+          <p className="min-w-0 break-words">
             <strong className="text-[var(--text-main)]">Data Retention:</strong> Inactive spaces may be pruned after 30 days of inactivity. Please export important notes and files to keep offline copies.
           </p>
         </div>
 
         {/* Danger Zone: Permanent Deletion */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-3 rounded-xl bg-[var(--status-danger-bg)] border border-[var(--status-danger-border)] text-xs min-w-0 max-w-full overflow-hidden">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-4 rounded-xl bg-[var(--status-danger-bg)] border border-[var(--status-danger-border)] text-xs min-w-0 max-w-full overflow-hidden">
           <div className="min-w-0 max-w-full">
             <p className="font-bold text-[var(--status-danger-text)] text-sm">Delete Workspace</p>
-            <p className="text-xs text-[var(--text-muted)] mt-0.5">Permanently erase notes and all files.</p>
+            <p className="text-xs text-[var(--text-muted)] mt-1">Permanently erase notes and all files.</p>
           </div>
           <Button
             variant="danger"
             size="md"
             onClick={() => setShowDeleteConfirm(true)}
-            icon={<Trash2 size={15} />}
-            className="w-full sm:w-auto min-h-[44px] shrink-0"
+            icon={<Trash2 size={16} />}
+            className="w-full sm:w-auto min-h-12 sm:min-h-10 shrink-0"
           >
             Delete
           </Button>

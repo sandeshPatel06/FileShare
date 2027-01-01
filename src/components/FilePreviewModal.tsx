@@ -121,26 +121,26 @@ export function FilePreviewModal({ file, token, open, onClose }: FilePreviewModa
       title={file.originalName}
       maxWidth="max-w-lg sm:max-w-xl md:max-w-2xl"
       footer={
-        <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center sm:justify-end gap-2.5 w-full">
-          <Button variant="secondary" size="md" onClick={onClose} className="font-bold w-full sm:w-auto min-h-[44px]">
+        <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center sm:justify-end gap-2 w-full">
+          <Button variant="secondary" size="md" onClick={onClose} className="font-bold w-full sm:w-auto min-h-12 sm:min-h-10">
             Close
           </Button>
           <a href={fullDownloadUrl} target="_blank" rel="noopener noreferrer" className="w-full sm:w-auto block">
-            <Button variant="outline" size="md" icon={<ExternalLink size={15} />} className="font-bold w-full min-h-[44px]">
+            <Button variant="outline" size="md" icon={<ExternalLink size={16} />} className="font-bold w-full min-h-12 sm:min-h-10">
               Open<span className="hidden sm:inline"> in New Tab</span>
             </Button>
           </a>
           <a href={fullDownloadUrl} download={file.originalName} target="_blank" rel="noopener noreferrer" className="w-full sm:w-auto sm:flex-1 block">
-            <Button variant="primary" size="md" icon={<Download size={15} />} className="w-full font-extrabold min-h-[44px]">
+            <Button variant="primary" size="md" icon={<Download size={16} />} className="w-full font-extrabold min-h-12 sm:min-h-10">
               Download<span className="hidden sm:inline"> File</span>
             </Button>
           </a>
         </div>
       }
     >
-      <div className="flex flex-col items-center gap-3.5 text-center pt-0.5 w-full min-w-0 max-w-full overflow-x-hidden">
+      <div className="flex flex-col items-center gap-4 text-center pt-2 w-full min-w-0 max-w-full overflow-x-hidden">
         {/* Preview Frame — single bounded media area */}
-        <div className="w-full min-w-0 max-w-full min-h-[160px] max-h-[45dvh] sm:max-h-[50vh] rounded-xl bg-[var(--bg-main)] border border-[var(--border-color)] flex items-center justify-center overflow-hidden p-3 relative shadow-inner shrink-0">
+        <div className="glass-layer-1 w-full min-w-0 max-w-full min-h-[160px] max-h-[45dvh] sm:max-h-[50vh] rounded-xl flex items-center justify-center overflow-hidden p-4 relative shadow-inner shrink-0">
           {isImage ? (
             /* eslint-disable-next-line @next/next/no-img-element */
             <img
@@ -158,34 +158,34 @@ export function FilePreviewModal({ file, token, open, onClose }: FilePreviewModa
               className="max-h-[40dvh] sm:max-h-[46vh] w-full h-auto max-w-full rounded-lg"
             />
           ) : isAudio ? (
-            <div className="w-full min-w-0 p-3 sm:p-6 flex flex-col items-center justify-center gap-3 bg-[var(--bg-card)] rounded-lg">
+            <div className="glass-layer-2 w-full min-w-0 p-4 sm:p-6 flex flex-col items-center justify-center gap-4 rounded-lg">
               <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-[var(--badge-bg)] border border-[var(--badge-border)] flex items-center justify-center text-[var(--accent-indigo)] animate-pulse">
-                <FileCode size={28} />
+                <FileCode size={24} />
               </div>
-              <p className="text-xs sm:text-sm font-bold text-[var(--text-main)] font-mono w-full max-w-full truncate text-center min-w-0">{file.originalName}</p>
+              <p className="text-sm font-bold text-[var(--text-main)] font-mono w-full max-w-full truncate text-center min-w-0">{file.originalName}</p>
               <audio src={previewUrl} controls className="w-full max-w-md" />
             </div>
           ) : isPDF ? (
-            <div className="w-full min-w-0 p-3 sm:p-6 flex flex-col items-center justify-center gap-2.5 bg-[var(--bg-card)] rounded-lg border border-[var(--border-color)]">
+            <div className="glass-layer-2 w-full min-w-0 p-4 sm:p-6 flex flex-col items-center justify-center gap-4 rounded-lg">
               <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-500 dark:text-amber-400 shadow-sm">
-                <FileText size={30} />
+                <FileText size={28} />
               </div>
               <div className="w-full min-w-0">
-                <p className="text-xs sm:text-sm font-bold text-[var(--text-main)] w-full max-w-full truncate text-center min-w-0">{file.originalName}</p>
-                <p className="text-xs font-mono text-[var(--text-muted)] mt-0.5 font-semibold">
+                <p className="text-sm font-bold text-[var(--text-main)] w-full max-w-full truncate text-center min-w-0">{file.originalName}</p>
+                <p className="text-xs font-mono text-[var(--text-muted)] mt-1 font-semibold">
                   PDF Document · {formatBytes(file.size)}
                 </p>
               </div>
-              <div className="w-full flex items-center justify-center gap-2 mt-1">
+              <div className="w-full flex items-center justify-center gap-2 mt-2">
                 <a href={fullDownloadUrl} target="_blank" rel="noopener noreferrer" className="flex-1 max-w-xs">
-                  <Button variant="primary" size="md" icon={<ExternalLink size={15} />} className="w-full font-extrabold min-h-[44px]">
+                  <Button variant="primary" size="md" icon={<ExternalLink size={16} />} className="w-full font-extrabold min-h-12 sm:min-h-10">
                     Open PDF Document
                   </Button>
                 </a>
               </div>
             </div>
           ) : isTextLike ? (
-            <div className="w-full min-w-0 max-w-full h-[36vh] min-h-[160px] max-h-[280px] overflow-y-auto overflow-x-hidden overscroll-contain p-3 sm:p-4 font-mono text-xs text-[var(--text-main)] bg-[var(--bg-card)] rounded-lg border border-[var(--border-color)] text-left leading-relaxed select-text">
+            <div className="glass-layer-2 w-full min-w-0 max-w-full h-[36vh] min-h-[160px] max-h-[280px] overflow-y-auto overflow-x-hidden overscroll-contain p-4 font-mono text-xs text-[var(--text-main)] rounded-lg text-left select-text">
               {loadingText ? (
                 <div className="h-full flex flex-col items-center justify-center text-[var(--text-muted)] gap-2">
                   <Loader2 size={20} className="animate-spin text-[var(--accent-indigo)]" />
@@ -196,12 +196,12 @@ export function FilePreviewModal({ file, token, open, onClose }: FilePreviewModa
               )}
             </div>
           ) : (
-            <div className="w-full min-w-0 text-center p-3 sm:p-6 flex flex-col items-center justify-center">
-              <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] flex items-center justify-center text-[var(--accent-indigo)] mb-2 shadow-inner">
-                <FileText size={28} />
+            <div className="w-full min-w-0 text-center p-4 sm:p-6 flex flex-col items-center justify-center">
+              <div className="glass-layer-2 w-12 h-12 sm:w-14 sm:h-14 rounded-xl flex items-center justify-center text-[var(--accent-indigo)] mb-2 shadow-inner">
+                <FileText size={24} />
               </div>
-              <p className="text-xs sm:text-sm font-bold text-[var(--text-main)] w-full max-w-full truncate text-center min-w-0">{file.originalName}</p>
-              <p className="text-xs font-mono text-[var(--text-muted)] mt-1 px-3 py-1 rounded-full bg-[var(--bg-card)] border border-[var(--border-color)] max-w-full truncate text-center">
+              <p className="text-sm font-bold text-[var(--text-main)] w-full max-w-full truncate text-center min-w-0">{file.originalName}</p>
+              <p className="glass-layer-2 text-xs font-mono text-[var(--text-muted)] mt-2 px-4 py-1 rounded-full max-w-full truncate text-center">
                 {file.mimetype || "Binary File"} · {formatBytes(file.size)}
               </p>
             </div>
@@ -209,26 +209,26 @@ export function FilePreviewModal({ file, token, open, onClose }: FilePreviewModa
         </div>
 
         {/* Direct Link Input Bar */}
-        <div className="w-full min-w-0 max-w-full flex items-center bg-[var(--input-bg)] border border-[var(--border-color)] rounded-xl p-1 shrink-0">
+        <div className="glass-input w-full min-w-0 max-w-full flex items-center rounded-xl p-1 shrink-0">
           <input
             readOnly
             value={fullDownloadUrl}
             aria-label="Direct file download link"
-            className="flex-1 min-w-0 w-full px-3 py-2 text-xs sm:text-sm text-[var(--text-main)] bg-transparent outline-none font-mono truncate select-all font-bold"
+            className="flex-1 min-w-0 w-full px-3 py-2 text-xs text-[var(--text-main)] bg-transparent outline-none font-mono truncate select-all font-bold"
           />
           <Button
             size="md"
             variant={copied ? "success" : "secondary"}
             icon={copied ? <CheckCheck size={15} className="text-white" /> : <Copy size={15} />}
             onClick={handleCopyLink}
-            className="font-bold shrink-0 whitespace-nowrap min-h-[40px] px-3 text-xs sm:text-sm"
+            className="font-bold shrink-0 whitespace-nowrap min-h-10 px-4 text-xs"
           >
             {copied ? "Copied!" : "Copy Link"}
           </Button>
         </div>
 
         {file.uploadedAt && (
-          <div className="text-[11px] font-mono text-[var(--text-muted)] flex flex-wrap items-center justify-between gap-1 w-full px-1">
+          <div className="text-xs font-mono text-[var(--text-muted)] flex flex-wrap items-center justify-between gap-2 w-full px-2">
             <span>Size: {formatBytes(file.size)}</span>
             <span title="Converted to your local browser timezone">
               Uploaded: {formatUserLocalDateTime(file.uploadedAt.seconds)}

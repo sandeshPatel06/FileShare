@@ -42,12 +42,12 @@ export const metadata: Metadata = {
 
 export default function RefundPolicyPage() {
   return (
-    <div className="min-h-dvh bg-[var(--bg-main)] text-[var(--text-main)] flex flex-col transition-colors duration-200">
+    <div className="min-h-dvh bg-transparent text-[var(--text-main)] flex flex-col transition-colors duration-200">
       {/* Header */}
-      <header className="sticky top-0 z-40 bg-[var(--header-bg)] border-b border-[var(--border-color)]">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2 font-bold text-base tracking-tight">
-            <div className="w-7 h-7 rounded-md bg-[var(--accent-primary)] flex items-center justify-center text-white">
+      <header className="glass-layer-1 sticky top-0 z-40 border-x-0 border-t-0">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+          <Link href="/" className="flex items-center gap-2 font-bold text-sm tracking-tight">
+            <div className="w-8 h-8 rounded-lg bg-[var(--accent-primary)] flex items-center justify-center text-white">
               <CreditCard className="w-4 h-4" />
             </div>
             <span>FileShare</span>
@@ -61,26 +61,26 @@ export default function RefundPolicyPage() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-4xl mx-auto px-4 sm:px-6 py-10 w-full">
+      <main className="flex-1 max-w-4xl mx-auto px-4 sm:px-6 py-12 w-full">
         <div className="mb-6">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs text-[var(--text-muted)] hover:text-[var(--text-main)] transition-colors font-mono"
+            className="inline-flex items-center gap-2 text-xs text-[var(--text-muted)] hover:text-[var(--text-main)] transition-colors font-mono"
           >
-            <ArrowLeft className="w-3.5 h-3.5" />
+            <ArrowLeft className="w-4 h-4" />
             Back to Home
           </Link>
         </div>
 
-        <div className="mb-10 border-b border-[var(--border-color)] pb-8">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-mono bg-[var(--bg-surface)] border border-[var(--border-color)] text-[var(--text-muted)] mb-3">
-            <RefreshCcw className="w-3.5 h-3.5 text-[var(--accent-primary)]" />
+        <div className="mb-12 border-b border-[var(--border-color)] pb-8">
+          <div className="glass-layer-1 inline-flex items-center gap-2 px-4 py-1 rounded-md text-xs font-mono text-[var(--text-muted)] mb-4">
+            <RefreshCcw className="w-4 h-4 text-[var(--accent-primary)]" />
             <span>Commercial Terms & Policies</span>
           </div>
-          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight mb-3">
+          <h1 className="text-4xl font-bold tracking-tight mb-4">
             Refund &amp; Cancellation Policy
           </h1>
-          <p className="text-sm sm:text-base text-[var(--text-muted)] leading-relaxed max-w-2xl">
+          <p className="text-sm text-[var(--text-muted)] max-w-2xl">
             FileShare is a 100% free web utility operated by SHP Technology. Here is how our refund and cancellation policies work.
           </p>
           <p className="text-xs text-[var(--text-subtle)] mt-2 font-mono">
@@ -88,10 +88,10 @@ export default function RefundPolicyPage() {
           </p>
         </div>
 
-        <div className="space-y-6 text-sm leading-relaxed">
+        <div className="space-y-6 text-sm">
           {/* Section 1: Free Service Tier */}
-          <section className="bg-[var(--bg-surface)] p-4 sm:p-6 rounded-xl border border-[var(--border-color)] space-y-3">
-            <h2 className="text-lg font-bold text-[var(--text-main)] flex items-center gap-2">
+          <section className="glass-layer-2 p-6 rounded-2xl space-y-4">
+            <h2 className="text-xl font-bold text-[var(--text-main)] flex items-center gap-2">
               <CheckCircle2 className="w-5 h-5 shrink-0 text-[var(--status-success-text)]" />
               1. 100% Free Utility (No Paid Tiers)
             </h2>
@@ -104,15 +104,15 @@ export default function RefundPolicyPage() {
           </section>
 
           {/* Section 2: Cancellation Terms */}
-          <section className="bg-[var(--bg-surface)] p-4 sm:p-6 rounded-xl border border-[var(--border-color)] space-y-3">
-            <h2 className="text-lg font-bold text-[var(--text-main)] flex items-center gap-2">
+          <section className="glass-layer-2 p-6 rounded-2xl space-y-4">
+            <h2 className="text-xl font-bold text-[var(--text-main)] flex items-center gap-2">
               <RefreshCcw className="w-5 h-5 shrink-0 text-[var(--accent-primary)]" />
               2. No Accounts to Cancel
             </h2>
             <p className="text-[var(--text-muted)]">
               FileShare uses a zero-registration model. There are no member accounts, subscriptions, or recurring commitments to cancel:
             </p>
-            <ul className="list-disc pl-5 space-y-1.5 text-xs text-[var(--text-muted)]">
+            <ul className="list-disc pl-6 space-y-2 text-xs text-[var(--text-muted)]">
               <li>To stop using FileShare, simply close your browser tab.</li>
               <li>You can delete your uploaded files at any time via the file panel.</li>
               <li>You can edit or clear your notes whenever you like.</li>
@@ -121,15 +121,15 @@ export default function RefundPolicyPage() {
           </section>
 
           {/* Section 3: Future Paid Features & Commercial Terms */}
-          <section className="bg-[var(--bg-surface)] p-4 sm:p-6 rounded-xl border border-[var(--border-color)] space-y-3">
-            <h2 className="text-lg font-bold text-[var(--text-main)] flex items-center gap-2">
+          <section className="glass-layer-2 p-6 rounded-2xl space-y-4">
+            <h2 className="text-xl font-bold text-[var(--text-main)] flex items-center gap-2">
               <ShieldAlert className="w-5 h-5 shrink-0 text-[var(--accent-primary)]" />
               3. Future Paid Features &amp; Commercial Terms
             </h2>
             <p className="text-[var(--text-muted)]">
               If FileShare introduces optional paid features, enterprise hosting, or dedicated support in the future:
             </p>
-            <ul className="list-disc pl-5 space-y-1.5 text-xs text-[var(--text-muted)]">
+            <ul className="list-disc pl-6 space-y-2 text-xs text-[var(--text-muted)]">
               <li><strong>Clear Pricing:</strong> All fees, billing terms, and renewal cycles will be stated upfront before payment.</li>
               <li><strong>Refund Window:</strong> For any future paid plans, refund requests submitted within 14 calendar days of initial purchase or billing error will be reviewed and refunded to the original payment method.</li>
               <li><strong>Voluntary Donations:</strong> Voluntary tips or sponsorships to support server costs are non-refundable, except in verified cases of technical error or accidental duplicate charges.</li>
@@ -138,15 +138,15 @@ export default function RefundPolicyPage() {
           </section>
 
           {/* Section 4: Contact & Billing Support */}
-          <section className="bg-[var(--bg-surface)] p-4 sm:p-6 rounded-xl border border-[var(--border-color)] space-y-3">
-            <h2 className="text-lg font-bold text-[var(--text-main)] flex items-center gap-2">
+          <section className="glass-layer-2 p-6 rounded-2xl space-y-4">
+            <h2 className="text-xl font-bold text-[var(--text-main)] flex items-center gap-2">
               <Mail className="w-5 h-5 shrink-0 text-[var(--accent-primary)]" />
               4. Questions &amp; Support
             </h2>
             <p className="text-[var(--text-muted)]">
               If you have any questions about this policy, voluntary contributions, or future services, please get in touch:
             </p>
-            <div className="p-4 rounded-lg bg-[var(--bg-main)] border border-[var(--border-color)] text-xs font-mono space-y-1 break-all">
+            <div className="glass-layer-1 p-4 rounded-xl text-xs font-mono space-y-1 break-all">
               <div>Entity: SHP Technology (FileShare)</div>
               <div>Email: sandeshpatel.sp.93@gmail.com</div>
               <div>Address: 1st floor, SHP Technology, Near Underground Bridge, Madan Mahal Station, Jabalpur, Madhya Pradesh 482001, India</div>

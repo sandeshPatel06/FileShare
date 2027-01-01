@@ -38,12 +38,12 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <div className="min-h-dvh bg-[var(--bg-main)] text-[var(--text-main)] flex flex-col transition-colors duration-200">
+    <div className="min-h-dvh bg-transparent text-[var(--text-main)] flex flex-col transition-colors duration-200">
       {/* Header */}
-      <header className="sticky top-0 z-40 bg-[var(--header-bg)] border-b border-[var(--border-color)]">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2 font-bold text-base tracking-tight">
-            <div className="w-7 h-7 rounded-md bg-[var(--accent-primary)] flex items-center justify-center text-white">
+      <header className="glass-layer-1 sticky top-0 z-40 border-x-0 border-t-0">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+          <Link href="/" className="flex items-center gap-2 font-bold text-sm tracking-tight">
+            <div className="w-8 h-8 rounded-lg bg-[var(--accent-primary)] flex items-center justify-center text-white">
               <FileText className="w-4 h-4" />
             </div>
             <span>FileShare</span>
@@ -58,31 +58,31 @@ export default function TermsPage() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-4xl mx-auto px-4 sm:px-6 py-10 w-full">
+      <main className="flex-1 max-w-4xl mx-auto px-4 sm:px-6 py-12 w-full">
         <div className="mb-8 border-b border-[var(--border-color)] pb-6">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-mono bg-[var(--bg-surface)] border border-[var(--border-color)] text-[var(--text-muted)] mb-3">
-            <Scale className="w-3.5 h-3.5 text-[var(--accent-primary)]" />
+          <div className="glass-layer-1 inline-flex items-center gap-2 px-4 py-1 rounded-md text-xs font-mono text-[var(--text-muted)] mb-4">
+            <Scale className="w-4 h-4 text-[var(--accent-primary)]" />
             <span>Plain-Language Terms &amp; Intermediary Guidelines</span>
           </div>
-          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight mb-2">
+          <h1 className="text-4xl font-bold tracking-tight mb-2">
             Terms &amp; Conditions of Service
           </h1>
-          <p className="text-xs sm:text-sm text-[var(--text-muted)]">
+          <p className="text-xs text-[var(--text-muted)]">
             Last Updated: September 29, 2026 | Effective Date: September 29, 2026
           </p>
         </div>
 
-        <div className="text-sm leading-relaxed space-y-8">
+        <div className="text-sm space-y-8">
           {/* Section 1: Agreement to Terms */}
-          <section className="bg-[var(--bg-surface)] p-4 sm:p-6 rounded-xl border border-[var(--border-color)] space-y-3">
-            <h2 className="text-lg font-bold flex items-center gap-2 text-[var(--text-main)]">
+          <section className="glass-layer-2 p-6 rounded-2xl space-y-4">
+            <h2 className="text-xl font-bold flex items-center gap-2 text-[var(--text-main)]">
               <CheckCircle2 className="w-5 h-5 shrink-0 text-[var(--status-success-text)]" />
               1. Acceptance of Terms &amp; Entity Information
             </h2>
             <p className="text-[var(--text-muted)]">
               Welcome to FileShare. FileShare is a free, zero-registration notepad and file sharing tool. By opening this site, creating or viewing a workspace, or uploading files, you agree to these Terms and Conditions (&quot;Terms&quot;), our Privacy Policy, and our Cookie Policy. If you do not agree, please do not use the service. You never need an account or email to use FileShare.
             </p>
-            <div className="p-4 rounded-lg bg-[var(--bg-main)] border border-[var(--border-color)] text-xs font-mono space-y-1">
+            <div className="glass-layer-1 p-4 rounded-xl text-xs font-mono space-y-1">
               <div><strong>Operating Entity:</strong> SHP Technology</div>
               <div><strong>Operator:</strong> Sandesh Patel</div>
               <div><strong>Registered Office:</strong> 1st floor, SHP Technology, Near Underground Bridge, Madan Mahal Station, Jabalpur, Madhya Pradesh 482001, India</div>
@@ -92,8 +92,8 @@ export default function TermsPage() {
           </section>
 
           {/* Section 2: Platform Role & Intermediary Status */}
-          <section className="bg-[var(--bg-surface)] p-4 sm:p-6 rounded-xl border border-[var(--border-color)] space-y-3">
-            <h2 className="text-lg font-bold flex items-center gap-2 text-[var(--text-main)]">
+          <section className="glass-layer-2 p-6 rounded-2xl space-y-4">
+            <h2 className="text-xl font-bold flex items-center gap-2 text-[var(--text-main)]">
               <Globe className="w-5 h-5 shrink-0 text-[var(--accent-primary)]" />
               2. Our Role as a Platform (You own what you write and upload; we provide the tool)
             </h2>
@@ -103,7 +103,7 @@ export default function TermsPage() {
             <p className="text-[var(--text-muted)]">
               Under Section 79 safe harbor provisions, here is what that means in plain English:
             </p>
-            <ul className="list-disc pl-5 space-y-1 text-xs sm:text-sm text-[var(--text-muted)]">
+            <ul className="list-disc pl-6 space-y-2 text-sm text-[var(--text-muted)]">
               <li><strong>You own your content:</strong> You keep full ownership of all notes, markdown documents, and files you create or upload.</li>
               <li><strong>We provide the tool:</strong> We do not review, endorse, edit, or curate your content, and we do not choose who receives your workspace links.</li>
               <li><strong>You are responsible:</strong> Because you choose what to write and upload, you are solely responsible for what you share.</li>
@@ -111,52 +111,52 @@ export default function TermsPage() {
           </section>
 
           {/* Section 3: Acceptable Use Policy */}
-          <section className="bg-[var(--bg-surface)] p-4 sm:p-6 rounded-xl border border-[var(--border-color)] space-y-4">
-            <div className="flex items-center gap-2 text-lg font-bold text-[var(--text-main)]">
+          <section className="glass-layer-2 p-6 rounded-2xl space-y-4">
+            <div className="flex items-center gap-2 text-xl font-bold text-[var(--text-main)]">
               <AlertTriangle className="w-5 h-5 shrink-0 text-[var(--status-danger-text)]" />
               3. Clear Rules for Acceptable Use
             </div>
             <p className="text-[var(--text-muted)]">
               To keep FileShare safe and legal for everyone (and in compliance with Rule 3(1)(b) of the IT Intermediary Rules, 2021), you agree <strong>NOT</strong> to upload, paste, store, or share any content that falls into these categories:
             </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-              <div className="p-3.5 rounded-lg bg-[var(--bg-main)] border border-[var(--border-color)] space-y-1">
-                <div className="font-bold text-[var(--status-danger-text)]">Malware &amp; Exploits</div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+              <div className="glass-layer-1 p-4 rounded-xl space-y-2">
+                <div className="font-bold text-sm text-[var(--status-danger-text)]">Malware &amp; Exploits</div>
                 <p className="text-[var(--text-muted)]">
                   Viruses, trojans, ransomware, spyware, keyloggers, or any software designed to hack, harm, or disrupt computers, devices, or networks.
                 </p>
               </div>
 
-              <div className="p-3.5 rounded-lg bg-[var(--bg-main)] border border-[var(--border-color)] space-y-1">
-                <div className="font-bold text-[var(--status-danger-text)]">Copyright &amp; Piracy</div>
+              <div className="glass-layer-1 p-4 rounded-xl space-y-2">
+                <div className="font-bold text-sm text-[var(--status-danger-text)]">Copyright &amp; Piracy</div>
                 <p className="text-[var(--text-muted)]">
                   Files, books, music, movies, or proprietary software that you do not own or have written legal permission to distribute.
                 </p>
               </div>
 
-              <div className="p-3.5 rounded-lg bg-[var(--bg-main)] border border-[var(--border-color)] space-y-1">
-                <div className="font-bold text-[var(--status-danger-text)]">Child Harm (CSAM): Zero Tolerance</div>
+              <div className="glass-layer-1 p-4 rounded-xl space-y-2">
+                <div className="font-bold text-sm text-[var(--status-danger-text)]">Child Harm (CSAM): Zero Tolerance</div>
                 <p className="text-[var(--text-muted)]">
                   Any child sexual abuse material, child exploitation, or content endangering minors. We enforce zero tolerance and report violations to law enforcement immediately.
                 </p>
               </div>
 
-              <div className="p-3.5 rounded-lg bg-[var(--bg-main)] border border-[var(--border-color)] space-y-1">
-                <div className="font-bold text-[var(--status-danger-text)]">Phishing &amp; Scams</div>
+              <div className="glass-layer-1 p-4 rounded-xl space-y-2">
+                <div className="font-bold text-sm text-[var(--status-danger-text)]">Phishing &amp; Scams</div>
                 <p className="text-[var(--text-muted)]">
                   Fake login pages, credential harvesting, financial fraud, impersonating people or brands, or misleading links.
                 </p>
               </div>
 
-              <div className="p-3.5 rounded-lg bg-[var(--bg-main)] border border-[var(--border-color)] space-y-1">
-                <div className="font-bold text-[var(--status-danger-text)]">National Security &amp; Violence</div>
+              <div className="glass-layer-1 p-4 rounded-xl space-y-2">
+                <div className="font-bold text-sm text-[var(--status-danger-text)]">National Security &amp; Violence</div>
                 <p className="text-[var(--text-muted)]">
                   Material that threatens the sovereignty, defense, or integrity of India or friendly nations, incites violence, or disrupts public order.
                 </p>
               </div>
 
-              <div className="p-3.5 rounded-lg bg-[var(--bg-main)] border border-[var(--border-color)] space-y-1">
-                <div className="font-bold text-[var(--status-danger-text)]">Abuse &amp; Doxxing</div>
+              <div className="glass-layer-1 p-4 rounded-xl space-y-2">
+                <div className="font-bold text-sm text-[var(--status-danger-text)]">Abuse &amp; Doxxing</div>
                 <p className="text-[var(--text-muted)]">
                   Hate speech, defamation, non-consensual intimate imagery, harassment, or publishing someone else&apos;s private personal data without consent.
                 </p>
@@ -168,34 +168,34 @@ export default function TermsPage() {
           </section>
 
           {/* Section 4: Notice and Takedown Procedure */}
-          <section className="bg-[var(--bg-surface)] p-4 sm:p-6 rounded-xl border border-[var(--border-color)] space-y-3">
-            <h2 className="text-lg font-bold flex items-center gap-2 text-[var(--text-main)]">
+          <section className="glass-layer-2 p-6 rounded-2xl space-y-4">
+            <h2 className="text-xl font-bold flex items-center gap-2 text-[var(--text-main)]">
               <ShieldAlert className="w-5 h-5 shrink-0 text-[var(--accent-primary)]" />
               4. Notice, Takedown &amp; Grievance Redressal (24–36h SLA)
             </h2>
             <p className="text-[var(--text-muted)]">
               If you discover unlawful material, copyright infringement, or a violation of your legal rights on FileShare, send an email to our Grievance Officer with the exact workspace link and a short description:
             </p>
-            <div className="p-3.5 rounded-lg bg-[var(--bg-main)] border border-[var(--border-color)] text-xs font-mono space-y-1 break-all">
+            <div className="glass-layer-1 p-4 rounded-xl text-xs font-mono space-y-1 break-all">
               <div><strong>Grievance &amp; Abuse Officer:</strong> Sandesh Patel</div>
               <div><strong>Email:</strong> sandeshpatel.sp.93@gmail.com</div>
               <div><strong>Address:</strong> 1st floor, SHP Technology, Near Underground Bridge, Madan Mahal Station, Jabalpur, Madhya Pradesh 482001, India</div>
             </div>
-            <p className="text-xs sm:text-sm text-[var(--text-muted)]">
+            <p className="text-sm text-[var(--text-muted)]">
               Under Rule 3(1)(d) of the IT Intermediary Rules, 2021, we act within <strong>24 to 36 hours</strong> to remove or disable access to verified unlawful or infringing content upon receiving a valid report or court/government order.
             </p>
           </section>
 
           {/* Section 5: Storage Caps & Ephemeral Nature */}
-          <section className="bg-[var(--bg-surface)] p-4 sm:p-6 rounded-xl border border-[var(--border-color)] space-y-3">
-            <h2 className="text-lg font-bold flex items-center gap-2 text-[var(--text-main)]">
+          <section className="glass-layer-2 p-6 rounded-2xl space-y-4">
+            <h2 className="text-xl font-bold flex items-center gap-2 text-[var(--text-main)]">
               <HardDrive className="w-5 h-5 shrink-0 text-[var(--accent-primary)]" />
               5. Storage Limits &amp; Temporary Workspaces
             </h2>
             <p className="text-[var(--text-muted)]">
               FileShare is designed for quick collaboration, live Markdown editing, and fast file sharing, not permanent cloud storage or long-term archiving.
             </p>
-            <ul className="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-[var(--text-muted)]">
+            <ul className="list-disc pl-6 space-y-2 text-sm text-[var(--text-muted)]">
               <li><strong>500 MB per file limit:</strong> You can upload individual files up to 500 MB. Larger files are rejected automatically.</li>
               <li><strong>Temporary workspaces:</strong> Workspaces and uploaded files that remain inactive (typically untouched for 30 to 90 days) may be automatically deleted to free up server resources.</li>
               <li><strong>Keep your own backups:</strong> Please save copies of important notes and files on your own device. We cannot recover deleted or expired workspaces.</li>
@@ -203,15 +203,15 @@ export default function TermsPage() {
           </section>
 
           {/* Section 6: Disclaimers and Limitation of Liability */}
-          <section className="bg-[var(--bg-surface)] p-4 sm:p-6 rounded-xl border border-[var(--border-color)] space-y-3">
-            <h2 className="text-lg font-bold flex items-center gap-2 text-[var(--text-main)]">
+          <section className="glass-layer-2 p-6 rounded-2xl space-y-4">
+            <h2 className="text-xl font-bold flex items-center gap-2 text-[var(--text-main)]">
               <Shield className="w-5 h-5 shrink-0 text-[var(--accent-primary)]" />
               6. Service Provided As-Is (No Warranties &amp; Limitation of Liability)
             </h2>
             <p className="text-[var(--text-muted)]">
               FileShare is provided completely free of charge on an <strong>&quot;as is&quot;</strong> and <strong>&quot;as available&quot;</strong> basis, without warranties of any kind.
             </p>
-            <div className="p-4 rounded-lg bg-[var(--bg-main)] border border-[var(--border-color)] text-xs space-y-2 text-[var(--text-muted)] leading-relaxed">
+            <div className="glass-layer-1 p-4 rounded-xl text-xs space-y-2 text-[var(--text-muted)]">
               <p>
                 <strong>No uptime guarantees:</strong> While we aim for high reliability, we do not promise that FileShare will always be online, uninterrupted, bug-free, or secure against unauthorized attacks.
               </p>
@@ -222,8 +222,8 @@ export default function TermsPage() {
           </section>
 
           {/* Section 7: User Responsibility */}
-          <section className="bg-[var(--bg-surface)] p-4 sm:p-6 rounded-xl border border-[var(--border-color)] space-y-3">
-            <h2 className="text-lg font-bold text-[var(--text-main)]">
+          <section className="glass-layer-2 p-6 rounded-2xl space-y-4">
+            <h2 className="text-xl font-bold text-[var(--text-main)]">
               7. User Responsibility
             </h2>
             <p className="text-[var(--text-muted)]">
@@ -235,8 +235,8 @@ export default function TermsPage() {
           </section>
 
           {/* Section 8: Dispute Resolution & Jurisdiction */}
-          <section className="bg-[var(--bg-surface)] p-4 sm:p-6 rounded-xl border border-[var(--border-color)] space-y-3">
-            <h2 className="text-lg font-bold flex items-center gap-2 text-[var(--text-main)]">
+          <section className="glass-layer-2 p-6 rounded-2xl space-y-4">
+            <h2 className="text-xl font-bold flex items-center gap-2 text-[var(--text-main)]">
               <Building2 className="w-5 h-5 shrink-0 text-[var(--accent-primary)]" />
               8. Governing Law &amp; Jurisdiction
             </h2>

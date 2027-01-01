@@ -39,12 +39,12 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <div className="min-h-dvh bg-[var(--bg-main)] text-[var(--text-main)] flex flex-col transition-colors duration-200">
+    <div className="min-h-dvh bg-transparent text-[var(--text-main)] flex flex-col transition-colors duration-200">
       {/* Header */}
-      <header className="sticky top-0 z-40 bg-[var(--header-bg)] border-b border-[var(--border-color)]">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2 font-bold text-base tracking-tight">
-            <div className="w-7 h-7 rounded-md bg-[var(--accent-primary)] flex items-center justify-center text-white">
+      <header className="glass-layer-1 sticky top-0 z-40 border-x-0 border-t-0">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+          <Link href="/" className="flex items-center gap-2 font-bold text-sm tracking-tight">
+            <div className="w-8 h-8 rounded-lg bg-[var(--accent-primary)] flex items-center justify-center text-white">
               <FileText className="w-4 h-4" />
             </div>
             <span>FileShare</span>
@@ -59,42 +59,42 @@ export default function PrivacyPage() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-4xl mx-auto px-4 sm:px-6 py-10 w-full">
+      <main className="flex-1 max-w-4xl mx-auto px-4 sm:px-6 py-12 w-full">
         {/* Title & Badge */}
         <div className="mb-8 border-b border-[var(--border-color)] pb-6">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-mono bg-[var(--bg-surface)] border border-[var(--border-color)] text-[var(--text-muted)] mb-3">
-            <Shield className="w-3.5 h-3.5 text-[var(--status-success-text)]" />
+          <div className="glass-layer-1 inline-flex items-center gap-2 px-4 py-1 rounded-md text-xs font-mono text-[var(--text-muted)] mb-4">
+            <Shield className="w-4 h-4 text-[var(--status-success-text)]" />
             <span>GDPR (EU) &amp; DPDP Act 2023 (India) Compliant</span>
           </div>
-          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight mb-2">
+          <h1 className="text-4xl font-bold tracking-tight mb-2">
             Privacy Policy
           </h1>
-          <p className="text-xs sm:text-sm text-[var(--text-muted)]">
+          <p className="text-xs text-[var(--text-muted)]">
             Last updated: September 29, 2026 · Effective date: September 29, 2026
           </p>
         </div>
 
         {/* Quick Summary Card */}
-        <div className="mb-8 p-4 sm:p-5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-surface)] text-xs sm:text-sm space-y-2">
-          <h2 className="font-semibold text-[var(--text-main)] text-sm sm:text-base">
+        <div className="glass-layer-2 mb-8 p-6 rounded-2xl text-sm space-y-2">
+          <h2 className="font-semibold text-[var(--text-main)] text-xl">
             The short version
           </h2>
-          <p className="text-[var(--text-muted)] leading-relaxed">
+          <p className="text-[var(--text-muted)]">
             You do not need to register, sign in, or share your email, phone number, or name to use FileShare. We collect only what is strictly required to run your live notes and file transfers, we never sell your data, and you can delete your uploaded files at any time.
           </p>
         </div>
 
-        <div className="text-sm leading-relaxed space-y-8">
+        <div className="text-sm space-y-8">
           {/* Section 1: Who We Are */}
-          <section className="bg-[var(--bg-surface)] p-4 sm:p-6 rounded-xl border border-[var(--border-color)] space-y-3">
-            <h2 className="text-lg font-bold flex items-center gap-2 text-[var(--text-main)]">
+          <section className="glass-layer-2 p-6 rounded-2xl space-y-4">
+            <h2 className="text-xl font-bold flex items-center gap-2 text-[var(--text-main)]">
               <Globe className="w-5 h-5 shrink-0 text-[var(--accent-primary)]" />
               1. Who We Are (Data Fiduciary)
             </h2>
             <p className="text-[var(--text-muted)]">
               This notice outlines how <strong>SHP Technology</strong> (&quot;FileShare&quot;, &quot;we&quot;, &quot;our&quot;) handles your data in compliance with the <strong>EU General Data Protection Regulation (GDPR)</strong> and <strong>India&apos;s Digital Personal Data Protection Act, 2023 (DPDP Act)</strong>. Under these laws, SHP Technology acts as the Data Fiduciary (or Data Controller).
             </p>
-            <div className="p-4 rounded-lg bg-[var(--bg-main)] border border-[var(--border-color)] text-xs font-mono space-y-1.5 break-all">
+            <div className="glass-layer-1 p-4 rounded-xl text-xs font-mono space-y-2 break-all">
               <div><strong>Entity:</strong> SHP Technology (Operating &quot;FileShare&quot;)</div>
               <div><strong>Address:</strong> 1st floor, SHP Technology, Near Underground Bridge, Madan Mahal Station, Jabalpur, Madhya Pradesh 482001, India</div>
               <div><strong>Contact Email:</strong> sandeshpatel.sp.93@gmail.com</div>
@@ -106,38 +106,38 @@ export default function PrivacyPage() {
           </section>
 
           {/* Section 2: What We Collect */}
-          <section className="bg-[var(--bg-surface)] p-4 sm:p-6 rounded-xl border border-[var(--border-color)] space-y-3">
-            <h2 className="text-lg font-bold flex items-center gap-2 text-[var(--text-main)]">
+          <section className="glass-layer-2 p-6 rounded-2xl space-y-4">
+            <h2 className="text-xl font-bold flex items-center gap-2 text-[var(--text-main)]">
               <Database className="w-5 h-5 shrink-0 text-[var(--accent-primary)]" />
               2. What We Collect and Store
             </h2>
             <p className="text-[var(--text-muted)]">
               Because FileShare requires no account registration, we only process the technical items needed to make your shared spaces function:
             </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-              <div className="p-3.5 rounded-lg bg-[var(--bg-main)] border border-[var(--border-color)] space-y-1.5">
-                <div className="font-bold text-[var(--text-main)]">Workspace Notes &amp; Text</div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+              <div className="glass-layer-1 p-4 rounded-xl space-y-2">
+                <div className="font-bold text-sm text-[var(--text-main)]">Workspace Notes &amp; Text</div>
                 <p className="text-[var(--text-muted)]">
                   The Markdown notes and diagrams you edit in a workspace (<code className="font-mono text-[var(--accent-primary)]">/s/[slug]</code>). Notes update live for anyone with the workspace link.
                 </p>
               </div>
 
-              <div className="p-3.5 rounded-lg bg-[var(--bg-main)] border border-[var(--border-color)] space-y-1.5">
-                <div className="font-bold text-[var(--text-main)]">Uploaded Files (Vault)</div>
+              <div className="glass-layer-1 p-4 rounded-xl space-y-2">
+                <div className="font-bold text-sm text-[var(--text-main)]">Uploaded Files (Vault)</div>
                 <p className="text-[var(--text-muted)]">
                   Files you upload (up to 500 MB per file). Stored with encryption on Backblaze B2 cloud storage. Any participant with access can download or delete them.
                 </p>
               </div>
 
-              <div className="p-3.5 rounded-lg bg-[var(--bg-main)] border border-[var(--border-color)] space-y-1.5">
-                <div className="font-bold text-[var(--text-main)]">Workspace Passwords</div>
+              <div className="glass-layer-1 p-4 rounded-xl space-y-2">
+                <div className="font-bold text-sm text-[var(--text-main)]">Workspace Passwords</div>
                 <p className="text-[var(--text-muted)]">
                   If you protect a space, we store only a safely scrambled version of your password. We can never read, access, or recover your original password.
                 </p>
               </div>
 
-              <div className="p-3.5 rounded-lg bg-[var(--bg-main)] border border-[var(--border-color)] space-y-1.5">
-                <div className="font-bold text-[var(--text-main)]">Local &amp; Session Storage</div>
+              <div className="glass-layer-1 p-4 rounded-xl space-y-2">
+                <div className="font-bold text-sm text-[var(--text-main)]">Local &amp; Session Storage</div>
                 <p className="text-[var(--text-muted)]">
                   Session storage keeps short-lived tokens to keep protected workspaces unlocked during your browser session (cleared on tab close). Local storage remembers your theme and cookie choices.
                 </p>
@@ -149,15 +149,15 @@ export default function PrivacyPage() {
           </section>
 
           {/* Section 3: Legal Grounds */}
-          <section className="bg-[var(--bg-surface)] p-4 sm:p-6 rounded-xl border border-[var(--border-color)] space-y-3">
-            <h2 className="text-lg font-bold flex items-center gap-2 text-[var(--text-main)]">
+          <section className="glass-layer-2 p-6 rounded-2xl space-y-4">
+            <h2 className="text-xl font-bold flex items-center gap-2 text-[var(--text-main)]">
               <Scale className="w-5 h-5 shrink-0 text-[var(--accent-primary)]" />
               3. Legal Bases for Processing
             </h2>
             <p className="text-[var(--text-muted)]">
               Under Section 4 and 6 of the India DPDP Act 2023 and Article 6 of the EU GDPR, we process data only for defined, lawful purposes:
             </p>
-            <ul className="list-disc pl-5 space-y-2 text-xs sm:text-sm text-[var(--text-muted)]">
+            <ul className="list-disc pl-6 space-y-2 text-sm text-[var(--text-muted)]">
               <li>
                 <strong>Delivering the Workspace Service (Contract / Consent):</strong> Sending your Markdown notes, diagrams, and files to your active collaborators in real time so everyone sees changes instantly.
               </li>
@@ -174,32 +174,32 @@ export default function PrivacyPage() {
           </section>
 
           {/* Section 4: Your Rights */}
-          <section className="bg-[var(--bg-surface)] p-4 sm:p-6 rounded-xl border border-[var(--border-color)] space-y-4">
-            <h2 className="text-lg font-bold flex items-center gap-2 text-[var(--text-main)]">
+          <section className="glass-layer-2 p-6 rounded-2xl space-y-4">
+            <h2 className="text-xl font-bold flex items-center gap-2 text-[var(--text-main)]">
               <UserCheck className="w-5 h-5 shrink-0 text-[var(--accent-primary)]" />
               4. Your Privacy Rights
             </h2>
             <p className="text-[var(--text-muted)]">
               Whether you are in the European Economic Area or India, you have enforceable statutory rights under GDPR (Chapter III) and the DPDP Act 2023 (Sections 11–14):
             </p>
-            <div className="space-y-2.5 text-xs text-[var(--text-muted)]">
-              <div className="p-3 rounded-lg bg-[var(--bg-main)] border border-[var(--border-color)]">
+            <div className="space-y-2 text-xs text-[var(--text-muted)]">
+              <div className="glass-layer-1 p-4 rounded-xl">
                 <strong className="text-[var(--text-main)] block mb-1">Right to Access &amp; Summary (DPDP Sec. 11 / GDPR Art. 15):</strong>
                 You can ask what personal data we process and the categories of service providers involved.
               </div>
-              <div className="p-3 rounded-lg bg-[var(--bg-main)] border border-[var(--border-color)]">
+              <div className="glass-layer-1 p-4 rounded-xl">
                 <strong className="text-[var(--text-main)] block mb-1">Right to Correction &amp; Erasure (DPDP Sec. 12 / GDPR Art. 16 &amp; 17):</strong>
                 You can delete any uploaded file immediately using the trash icon in the file panel, or clear text in your workspace. You may also contact us to request the permanent deletion of unreferenced workspace records.
               </div>
-              <div className="p-3 rounded-lg bg-[var(--bg-main)] border border-[var(--border-color)]">
+              <div className="glass-layer-1 p-4 rounded-xl">
                 <strong className="text-[var(--text-main)] block mb-1">Right to Grievance Redressal (DPDP Sec. 13):</strong>
                 You are entitled to have data protection queries or complaints resolved by our Grievance Officer within 30 days.
               </div>
-              <div className="p-3 rounded-lg bg-[var(--bg-main)] border border-[var(--border-color)]">
+              <div className="glass-layer-1 p-4 rounded-xl">
                 <strong className="text-[var(--text-main)] block mb-1">Right to Nominate (DPDP Sec. 14):</strong>
                 Under Indian law, you may nominate an individual to manage your personal data rights in the event of death or incapacity.
               </div>
-              <div className="p-3 rounded-lg bg-[var(--bg-main)] border border-[var(--border-color)]">
+              <div className="glass-layer-1 p-4 rounded-xl">
                 <strong className="text-[var(--text-main)] block mb-1">Right to Withdraw Consent (DPDP Sec. 6[4] / GDPR Art. 7):</strong>
                 You can withdraw your consent for non-essential cookies and analytics at any time via the Cookie Settings button below.
               </div>
@@ -207,15 +207,15 @@ export default function PrivacyPage() {
           </section>
 
           {/* Section 5: Grievance Officer & Complaints */}
-          <section className="bg-[var(--bg-surface)] p-4 sm:p-6 rounded-xl border border-[var(--accent-primary)] space-y-3">
-            <h2 className="text-lg font-bold flex items-center gap-2 text-[var(--text-main)]">
+          <section className="glass-layer-2 p-6 rounded-2xl border-[var(--accent-primary)] space-y-4">
+            <h2 className="text-xl font-bold flex items-center gap-2 text-[var(--text-main)]">
               <AlertCircle className="w-5 h-5 shrink-0 text-[var(--accent-primary)]" />
               5. Grievance Redressal Officer (DPDP Act Disclosure)
             </h2>
             <p className="text-[var(--text-muted)]">
               If you have any questions, concerns, or requests regarding your personal data, reach out directly to our Grievance Redressal Officer:
             </p>
-            <div className="p-4 rounded-lg bg-[var(--bg-main)] border border-[var(--border-color)] text-xs font-mono space-y-1.5 break-all">
+            <div className="glass-layer-1 p-4 rounded-xl text-xs font-mono space-y-2 break-all">
               <div><strong>Officer Name:</strong> Sandesh Patel</div>
               <div><strong>Role:</strong> Data Protection &amp; Grievance Redressal Officer</div>
               <div><strong>Organization:</strong> SHP Technology</div>
@@ -230,15 +230,15 @@ export default function PrivacyPage() {
           </section>
 
           {/* Section 6: Children's Privacy */}
-          <section className="bg-[var(--bg-surface)] p-4 sm:p-6 rounded-xl border border-[var(--border-color)] space-y-3">
-            <h2 className="text-lg font-bold flex items-center gap-2 text-[var(--text-main)]">
+          <section className="glass-layer-2 p-6 rounded-2xl space-y-4">
+            <h2 className="text-xl font-bold flex items-center gap-2 text-[var(--text-main)]">
               <Lock className="w-5 h-5 shrink-0 text-[var(--accent-primary)]" />
               6. Protection of Children (DPDP Sec. 9 &amp; GDPR Art. 8)
             </h2>
             <p className="text-[var(--text-muted)]">
               FileShare does not target or knowingly collect data from children under 18 years of age:
             </p>
-            <ul className="list-disc pl-5 space-y-1.5 text-xs text-[var(--text-muted)]">
+            <ul className="list-disc pl-6 space-y-2 text-xs text-[var(--text-muted)]">
               <li>We do not track, profile, or serve targeted advertising to children.</li>
               <li>We do not process data in any manner likely to harm a minor&apos;s well-being.</li>
               <li>If you believe a minor has uploaded personal files or content to a workspace without parental consent, contact <code className="font-mono text-xs break-all">sandeshpatel.sp.93@gmail.com</code> for immediate removal.</li>
@@ -246,15 +246,15 @@ export default function PrivacyPage() {
           </section>
 
           {/* Section 7: Infrastructure & Transfers */}
-          <section className="bg-[var(--bg-surface)] p-4 sm:p-6 rounded-xl border border-[var(--border-color)] space-y-3">
-            <h2 className="text-lg font-bold flex items-center gap-2 text-[var(--text-main)]">
+          <section className="glass-layer-2 p-6 rounded-2xl space-y-4">
+            <h2 className="text-xl font-bold flex items-center gap-2 text-[var(--text-main)]">
               <Globe className="w-5 h-5 shrink-0 text-[var(--accent-primary)]" />
               7. Cloud Infrastructure &amp; Cross-Border Transfers
             </h2>
             <p className="text-[var(--text-muted)]">
               To provide fast and reliable real-time collaboration across regions, we use trusted infrastructure partners:
             </p>
-            <ul className="list-disc pl-5 space-y-1.5 text-xs text-[var(--text-muted)]">
+            <ul className="list-disc pl-6 space-y-2 text-xs text-[var(--text-muted)]">
               <li>
                 <strong>Encrypted Cloud Storage (Backblaze B2 / AWS S3):</strong> Vault files are stored in SOC 2 / ISO 27001 certified data centers with encryption at rest and transport-layer protection (TLS 1.3).
               </li>
@@ -268,8 +268,8 @@ export default function PrivacyPage() {
           </section>
 
           {/* Section 8: Cookies */}
-          <section className="bg-[var(--bg-surface)] p-4 sm:p-6 rounded-xl border border-[var(--border-color)] space-y-3">
-            <h2 className="text-lg font-bold flex items-center gap-2 text-[var(--text-main)]">
+          <section className="glass-layer-2 p-6 rounded-2xl space-y-4">
+            <h2 className="text-xl font-bold flex items-center gap-2 text-[var(--text-main)]">
               <Cookie className="w-5 h-5 shrink-0 text-[var(--accent-primary)]" />
               8. Cookie Preferences
             </h2>

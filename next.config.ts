@@ -1,5 +1,12 @@
 import type { NextConfig } from "next";
 import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const configDir =
+  typeof __dirname !== "undefined"
+    ? __dirname
+    : path.dirname(fileURLToPath(import.meta.url));
 
 const isProduction = process.env.NODE_ENV === "production";
 
@@ -31,7 +38,7 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   turbopack: {
-    root: __dirname,
+    root: configDir,
   },
   // Allow all dev origins from environment variable & default LAN subnets to prevent HMR cross-origin reloads
   allowedDevOrigins: Array.from(new Set([

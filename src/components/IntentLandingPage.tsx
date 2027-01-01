@@ -82,15 +82,15 @@ export function IntentLandingPage({ page }: { page: IntentLanding }) {
   );
 
   return (
-    <div className="min-h-dvh bg-[var(--bg-main)] text-[var(--text-main)] flex flex-col">
+    <div className="min-h-dvh bg-transparent text-[var(--text-main)] flex flex-col">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLd }}
       />
-      <header className="sticky top-0 z-40 border-b border-[var(--border-color)] bg-[var(--header-bg)]">
-        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4 sm:px-6">
-          <Link href="/" className="flex items-center gap-2 font-bold">
-            <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[var(--accent-primary)] text-white">
+      <header className="glass-layer-1 sticky top-0 z-40 border-x-0 border-t-0">
+        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
+          <Link href="/" className="flex items-center gap-2 text-sm font-bold">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--accent-primary)] text-white">
               <FileText className="h-4 w-4" aria-hidden="true" />
             </span>
             FileShare
@@ -103,41 +103,41 @@ export function IntentLandingPage({ page }: { page: IntentLanding }) {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-10 sm:px-6">
+      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-12 sm:px-6">
         <nav aria-label="Breadcrumb" className="mb-6 text-xs text-[var(--text-muted)]">
           <Link href="/" className="hover:underline">Home</Link>
           <span aria-hidden="true"> / </span>
           <span>{page.title}</span>
         </nav>
 
-        <section className="mb-10 border-b border-[var(--border-color)] pb-8">
-          <p className="mb-3 text-xs font-mono uppercase tracking-wide text-[var(--accent-primary)]">
+        <section className="mb-12 border-b border-[var(--border-color)] pb-8">
+          <p className="mb-4 text-xs font-mono uppercase tracking-wider text-[var(--accent-primary)]">
             FileShare use case
           </p>
-          <h1 className="mb-4 text-3xl font-bold tracking-tight sm:text-5xl">
+          <h1 className="mb-4 text-4xl font-bold tracking-tight">
             {page.title}
           </h1>
-          <p className="mb-4 max-w-3xl text-base leading-relaxed text-[var(--text-muted)]">
+          <p className="mb-4 max-w-3xl text-sm text-[var(--text-muted)]">
             {page.intro[0]}
           </p>
-          <p className="max-w-3xl text-sm leading-relaxed text-[var(--text-muted)]">
+          <p className="max-w-3xl text-sm text-[var(--text-muted)]">
             {page.intro[1]}
           </p>
           <Link
             href="/#workspace-launcher"
-            className="mt-6 inline-flex min-h-11 items-center justify-center rounded-lg bg-[var(--accent-primary)] px-5 py-2.5 text-sm font-semibold text-white hover:opacity-90"
+            className="mt-6 inline-flex min-h-12 items-center justify-center rounded-xl bg-[var(--accent-primary)] px-6 py-2 text-sm font-semibold text-white hover:opacity-90"
           >
             Try a workspace
           </Link>
         </section>
 
         {page.sections.map((section) => (
-          <section key={section.heading} className="mb-9 space-y-3">
-            <h2 className="text-xl font-bold sm:text-2xl">{section.heading}</h2>
+          <section key={section.heading} className="mb-8 space-y-4">
+            <h2 className="text-xl font-bold">{section.heading}</h2>
             {section.paragraphs.map((paragraph) => (
               <p
                 key={paragraph}
-                className="text-sm leading-7 text-[var(--text-muted)] sm:text-base"
+                className="text-sm text-[var(--text-muted)]"
               >
                 {paragraph}
               </p>
@@ -145,17 +145,17 @@ export function IntentLandingPage({ page }: { page: IntentLanding }) {
           </section>
         ))}
 
-        <section className="my-10 rounded-2xl border border-[var(--border-color)] bg-[var(--bg-surface)] p-5 sm:p-7">
-          <h2 className="mb-5 text-xl font-bold">How it works</h2>
+        <section className="glass-layer-2 my-12 rounded-2xl p-6 sm:p-8">
+          <h2 className="mb-6 text-xl font-bold">How it works</h2>
           <ol className="space-y-4">
             {page.steps.map((step, index) => (
-              <li key={step.title} className="flex gap-3">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--accent-primary)] text-xs font-bold text-white">
+              <li key={step.title} className="flex gap-4">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--accent-primary)] text-xs font-bold text-white">
                   {index + 1}
                 </span>
                 <div>
-                  <h3 className="font-semibold">{step.title}</h3>
-                  <p className="mt-1 text-sm leading-6 text-[var(--text-muted)]">
+                  <h3 className="text-sm font-semibold">{step.title}</h3>
+                  <p className="mt-2 text-sm text-[var(--text-muted)]">
                     {step.description}
                   </p>
                 </div>
@@ -164,23 +164,23 @@ export function IntentLandingPage({ page }: { page: IntentLanding }) {
           </ol>
         </section>
 
-        <section className="my-10">
+        <section className="my-12">
           <h2 className="mb-4 text-xl font-bold">{page.comparisonTitle}</h2>
-          <div className="overflow-x-auto rounded-xl border border-[var(--border-color)]">
+          <div className="glass-layer-2 overflow-x-auto rounded-2xl">
             <table className="w-full min-w-[35rem] border-collapse text-left text-sm">
-              <thead className="bg-[var(--bg-surface)]">
+              <thead className="border-b border-[var(--border-color)]">
                 <tr>
-                  <th scope="col" className="p-3 font-semibold">Feature</th>
-                  <th scope="col" className="p-3 font-semibold">FileShare</th>
-                  <th scope="col" className="p-3 font-semibold">{page.alternativeLabel}</th>
+                  <th scope="col" className="p-4 text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">Feature</th>
+                  <th scope="col" className="p-4 text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">FileShare</th>
+                  <th scope="col" className="p-4 text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">{page.alternativeLabel}</th>
                 </tr>
               </thead>
               <tbody>
                 {page.comparisonRows.map((row) => (
                   <tr key={row.feature} className="border-t border-[var(--border-color)]">
-                    <th scope="row" className="p-3 font-medium">{row.feature}</th>
-                    <td className="p-3 text-[var(--text-muted)]">{row.fileShare}</td>
-                    <td className="p-3 text-[var(--text-muted)]">{row.alternative}</td>
+                    <th scope="row" className="p-4 font-medium">{row.feature}</th>
+                    <td className="p-4 text-[var(--text-muted)]">{row.fileShare}</td>
+                    <td className="p-4 text-[var(--text-muted)]">{row.alternative}</td>
                   </tr>
                 ))}
               </tbody>
@@ -188,15 +188,15 @@ export function IntentLandingPage({ page }: { page: IntentLanding }) {
           </div>
         </section>
 
-        <section className="my-10">
+        <section className="my-12">
           <h2 className="mb-4 text-xl font-bold">Frequently asked questions</h2>
-          <div className="divide-y divide-[var(--border-color)] rounded-xl border border-[var(--border-color)] bg-[var(--bg-surface)]">
+          <div className="glass-layer-2 divide-y divide-[var(--border-color)] rounded-2xl">
             {page.faq.map((item) => (
               <details key={item.question} className="group p-4">
-                <summary className="cursor-pointer font-semibold">
+                <summary className="cursor-pointer text-sm font-semibold">
                   {item.question}
                 </summary>
-                <p className="mt-3 text-sm leading-6 text-[var(--text-muted)]">
+                <p className="mt-4 text-sm text-[var(--text-muted)]">
                   {item.answer}
                 </p>
               </details>
@@ -204,9 +204,9 @@ export function IntentLandingPage({ page }: { page: IntentLanding }) {
           </div>
         </section>
 
-        <section className="my-10 rounded-xl border border-[var(--border-color)] p-5">
-          <h2 className="mb-2 text-lg font-bold">Keep learning</h2>
-          <p className="mb-3 text-sm text-[var(--text-muted)]">
+        <section className="glass-layer-1 my-12 rounded-2xl p-6">
+          <h2 className="mb-2 text-xl font-bold">Keep learning</h2>
+          <p className="mb-4 text-sm text-[var(--text-muted)]">
             See the{" "}
             <Link
               href={`/guide#${page.guideSection}`}
@@ -230,14 +230,14 @@ export function IntentLandingPage({ page }: { page: IntentLanding }) {
           </ul>
         </section>
 
-        <section className="my-10 rounded-2xl bg-[var(--bg-surface)] p-6 text-center">
+        <section className="glass-layer-2 my-12 rounded-2xl p-6 text-center sm:p-8">
           <h2 className="text-xl font-bold">Open a workspace in your browser</h2>
-          <p className="mx-auto my-3 max-w-xl text-sm text-[var(--text-muted)]">
+          <p className="mx-auto my-4 max-w-xl text-sm text-[var(--text-muted)]">
             Start with a link, write or upload what you need, and share the workspace with your collaborators.
           </p>
           <Link
             href="/#workspace-launcher"
-            className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[var(--accent-primary)] px-5 py-2.5 text-sm font-semibold text-white hover:opacity-90"
+            className="inline-flex min-h-12 items-center justify-center rounded-xl bg-[var(--accent-primary)] px-6 py-2 text-sm font-semibold text-white hover:opacity-90"
           >
             Create a free workspace
           </Link>

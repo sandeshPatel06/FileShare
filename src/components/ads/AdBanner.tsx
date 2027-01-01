@@ -104,16 +104,16 @@ export function AdBanner({
       aria-label="Advertisement"
       role="complementary"
       data-nosnippet="true"
-      className={`w-full max-w-3xl mx-auto clear-both select-none transition-all duration-200 my-8 sm:my-12 ${className}`}
+      className={`w-full max-w-3xl mx-auto clear-both select-none transition-all duration-200 my-8 ${className}`}
     >
       <div className="ad-surface w-full mx-auto p-4 sm:p-6 rounded-2xl border-2 border-dashed border-[var(--border-color)] text-center relative overflow-hidden">
         {/* Unambiguous advertisement badge */}
         <div
-          className="flex items-center justify-center gap-3 mb-3 select-none"
+          className="flex items-center justify-center gap-4 mb-4 select-none"
           aria-hidden="true"
         >
           <span className="h-px flex-1 max-w-[40px] sm:max-w-[80px] bg-[var(--border-color)]" />
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded text-xs font-mono font-bold uppercase tracking-wider text-[var(--text-muted)] bg-[var(--bg-main)] border border-[var(--border-color)]">
+          <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-mono font-bold uppercase tracking-wider text-[var(--text-muted)] bg-[var(--bg-main)] border border-[var(--border-color)]">
             Advertisement
           </span>
           <span className="h-px flex-1 max-w-[40px] sm:max-w-[80px] bg-[var(--border-color)]" />

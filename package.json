@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev -H 0.0.0.0",
+    "dev": "node -e \"const {spawnSync}=require('child_process');const args=['dev','-H','0.0.0.0',...(process.platform==='android'?['--webpack']:[])];process.exit(spawnSync(process.execPath,[require.resolve('next/dist/bin/next'),...args],{stdio:'inherit'}).status??1)\"",
     "build": "next build --turbopack",
     "start": "next start",
     "lint": "eslint .",

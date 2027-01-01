@@ -159,7 +159,7 @@ export function MermaidRenderer({ chart }: MermaidRendererProps) {
 
   if (!svg) {
     return (
-      <figure className="my-4 rounded-xl border border-[var(--border-color)] bg-[var(--bg-surface)] p-4">
+      <figure className="glass-layer-2 my-4 rounded-xl p-4">
         <figcaption className="mb-2 text-xs text-[var(--text-muted)]">
           Mermaid diagram source (visual preview loads in a browser)
         </figcaption>
@@ -173,7 +173,7 @@ export function MermaidRenderer({ chart }: MermaidRendererProps) {
   return (
     <div
       ref={containerRef}
-      className="my-2.5 p-3 rounded-xl border border-[var(--border-color)] bg-[var(--bg-surface)] overflow-x-auto max-w-full min-w-0 block text-center [&_svg]:max-w-full [&_svg]:h-auto [&_svg]:mx-auto"
+      className="glass-layer-2 my-4 p-4 rounded-xl overflow-x-auto max-w-full min-w-0 block text-center [&_svg]:max-w-full [&_svg]:h-auto [&_svg]:mx-auto"
       dangerouslySetInnerHTML={{ __html: svg }}
     />
   );

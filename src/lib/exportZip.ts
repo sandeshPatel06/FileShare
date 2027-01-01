@@ -94,8 +94,9 @@ export async function exportFilesOnlyAsZip(options: {
   files: { originalName: string; downloadURL: string }[];
   token?: string | null;
   onProgress?: (status: string) => void;
+  onPercent?: (percent: number) => void;
 }) {
-  const { slug, files, token, onProgress } = options;
+  const { slug, files, token, onProgress, onPercent } = options;
   if (!files || files.length === 0) {
     showToast("No files to download", "info");
     return;
@@ -106,6 +107,7 @@ export async function exportFilesOnlyAsZip(options: {
   if (token) headers["Authorization"] = `Bearer ${token}`;
 
   try {
+    onPercent?.(5);
     for (let i = 0; i < files.length; i++) {
       const f = files[i];
       if (onProgress) onProgress(`Downloading (${i + 1}/${files.length}): ${f.originalName}`);
@@ -118,10 +120,14 @@ export async function exportFilesOnlyAsZip(options: {
       } catch (err) {
         console.warn(`Failed to package ${f.originalName}:`, err);
       }
+      onPercent?.(Math.min(80, Math.round(((i + 1) / files.length) * 80)));
     }
 
     if (onProgress) onProgress("Generating ZIP…");
-    const zipBlob = await zip.generateAsync({ type: "blob" });
+    const zipBlob = await zip.generateAsync({ type: "blob" }, (meta) => {
+      onPercent?.(Math.min(99, Math.round(80 + meta.percent * 0.2)));
+    });
+    onPercent?.(100);
 
     const downloadUrl = URL.createObjectURL(zipBlob);
     const a = document.createElement("a");

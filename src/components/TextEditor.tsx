@@ -17,6 +17,7 @@ import { copyToClipboard } from "@/lib/clipboard";
 import { createPortal } from "react-dom";
 import { computePosition, flip, shift, offset, size } from "@floating-ui/dom";
 import { FloatingMenu } from "@/components/ui/FloatingMenu";
+import { GlidingTabs } from "@/components/ui/GlidingTabs";
 import { getCaretCoordinates } from "@/lib/caret";
 
 const MarkdownRenderer = dynamic(
@@ -24,10 +25,10 @@ const MarkdownRenderer = dynamic(
   {
     loading: () => (
       <div className="mx-auto w-full max-w-3xl space-y-4 p-4 sm:p-6 md:p-8" aria-label="Preview loading">
-        <div className="h-8 w-2/3 rounded skeleton" />
-        <div className="h-4 w-full rounded skeleton" />
-        <div className="h-4 w-5/6 rounded skeleton" />
-        <div className="h-28 w-full rounded-md skeleton" />
+        <div className="h-8 w-2/3 rounded skeleton skeleton-shimmer" />
+        <div className="h-4 w-full rounded skeleton skeleton-shimmer" />
+        <div className="h-4 w-5/6 rounded skeleton skeleton-shimmer" />
+        <div className="h-28 w-full rounded-md skeleton skeleton-shimmer" />
       </div>
     ),
     ssr: false,
@@ -152,7 +153,7 @@ const EXPORT_BASE_STYLES = `
   img { max-width: 100%; height: auto; border-radius: 12px; border: 1px solid #cbd5e1; margin: 16px 0; page-break-inside: avoid; }
 `;
 
-const EXPORT_ITEM_CLASS = "w-full text-left px-3 py-2 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 flex items-center gap-2 text-[var(--text-main)] cursor-pointer min-h-[40px] sm:min-h-[32px]";
+const EXPORT_ITEM_CLASS = "w-full text-left px-4 py-2 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 flex items-center gap-2 text-[var(--text-main)] cursor-pointer min-h-10 sm:min-h-8";
 
 function buildExportDocument(title: string, bodyHtml: string, isPrint = false): string {
   const bodyStyle = isPrint
@@ -1073,8 +1074,8 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
 
   return (
     <section className={`
-      flex-1 min-h-0 h-full flex flex-col w-full bg-[var(--bg-main)] transition-colors duration-150 overflow-hidden select-none
-      ${zenMode ? "fixed inset-0 z-[9999]" : "relative"}
+      flex-1 min-h-0 h-full flex flex-col w-full bg-transparent transition-colors duration-150 overflow-hidden select-none
+      ${zenMode ? "fixed inset-0 z-[9999] bg-[var(--bg-main)]" : "relative"}
     `}>
       {/* Hidden File Input */}
       <input
@@ -1090,7 +1091,7 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
         <button
           type="button"
           onClick={() => setZenMode(false)}
-          className="fixed bottom-4 right-4 z-50 px-3 py-1.5 rounded-full bg-[var(--bg-surface)] border border-[var(--border-color)] text-xs text-[var(--text-muted)] hover:text-[var(--text-main)] shadow-lg transition-all flex items-center gap-1.5 font-mono cursor-pointer"
+          className="glass-layer-3 fixed bottom-4 right-4 z-50 px-4 py-2 rounded-full text-xs text-[var(--text-muted)] hover:text-[var(--text-main)] transition-all flex items-center gap-2 font-mono cursor-pointer"
           title="Exit Zen Mode (Esc)"
         >
           <Minimize2 size={12} />
@@ -1098,14 +1099,14 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
         </button>
       )}
 
-      {/* Sleek IDE Top Toolbar */}
-      <header className="relative z-30 flex flex-col sm:flex-row items-stretch sm:items-center px-2.5 py-1.5 border-b border-[var(--border-color)] bg-[var(--bg-surface)] shrink-0 gap-1.5 select-none min-h-[44px] w-full min-w-0 max-w-full">
+      {/* Sleek IDE Top Toolbar (Layer 1 Glass) */}
+      <header className="glass-layer-1 relative z-30 border-x-0 border-t-0 flex flex-col sm:flex-row items-stretch sm:items-center px-2 sm:px-4 py-2 shrink-0 gap-2 select-none min-h-12 w-full min-w-0 max-w-full">
         {/* Left: Markdown Format Icons Toolbar */}
-        <div className="flex items-center gap-1.5 flex-nowrap flex-none w-full sm:flex-1 overflow-x-auto no-scrollbar py-0.5 min-w-0 max-w-full overscroll-x-contain">
+        <div className="flex items-center gap-2 flex-nowrap flex-none w-full sm:flex-1 overflow-x-auto no-scrollbar min-w-0 max-w-full overscroll-x-contain">
           {TOOLBAR_FORMAT_GROUPS.map((group, gIdx) => (
             <div key={group.name} className="flex items-center shrink-0">
-              {gIdx > 0 && <div className="w-px h-4 bg-[var(--border-color)] mx-1 shrink-0" />}
-              <div className="flex items-center gap-0.5 bg-[var(--bg-card)] p-0.5 rounded-lg border border-[var(--border-color)] shrink-0">
+              {gIdx > 0 && <div className="w-px h-4 bg-[var(--border-color)] mx-2 shrink-0" />}
+              <div className="glass-layer-2 flex items-center gap-1 p-1 rounded-lg shrink-0">
                 {group.items.map((btn) => (
                   <button
                     key={btn.label}
@@ -1113,7 +1114,7 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
                     onClick={() => applyFormatting(btn.prefix, btn.suffix ?? "")}
                     title={btn.title}
                     aria-label={btn.label}
-                    className={`min-h-[44px] min-w-[44px] sm:min-h-[32px] sm:min-w-[32px] p-2 sm:p-1.5 flex items-center justify-center rounded-md text-[var(--text-main)] hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer ${btn.extraClass ?? ""}`}
+                    className={`min-h-12 min-w-12 sm:min-h-8 sm:min-w-8 p-2 sm:p-1 flex items-center justify-center rounded-md text-[var(--text-main)] hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer ${btn.extraClass ?? ""}`}
                   >
                     {btn.icon}
                   </button>
@@ -1124,13 +1125,13 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
         </div>
 
         {/* Right: Actions, Templates, Export, Zen & View Controls */}
-        <div className="flex items-center justify-start sm:justify-end gap-1 sm:gap-1.5 flex-nowrap flex-none w-full sm:w-auto min-w-0 sm:shrink-0 ml-0 sm:ml-auto overflow-x-auto max-w-full no-scrollbar py-0.5 overscroll-x-contain">
+        <div className="flex items-center justify-start sm:justify-end gap-2 flex-nowrap flex-none w-full sm:w-auto min-w-0 sm:shrink-0 ml-0 sm:ml-auto overflow-x-auto max-w-full no-scrollbar overscroll-x-contain">
           {/* Starter Templates Button */}
           <button
             type="button"
             onClick={() => setShowTemplateModal(true)}
             aria-label="Open starter templates gallery"
-            className="flex items-center gap-1.5 px-2.5 py-1.5 min-h-[44px] sm:min-h-[32px] rounded-lg bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-main)] hover:border-[var(--accent-primary)]/50 transition-all text-xs font-semibold cursor-pointer shrink-0"
+            className="glass-layer-2 flex items-center gap-2 px-3 py-1 min-h-12 sm:min-h-8 rounded-lg text-[var(--text-main)] hover:border-[var(--accent-primary)]/50 transition-all text-xs font-semibold cursor-pointer shrink-0"
             title="Starter Templates Gallery"
           >
             <FileText size={14} className="text-[var(--accent-primary)]" />
@@ -1142,7 +1143,7 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
             type="button"
             onClick={handleAICopilotFormat}
             aria-label="Format document (markdown clean-up)"
-            className="flex items-center gap-1.5 px-2.5 py-1.5 min-h-[44px] sm:min-h-[32px] rounded-lg bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-main)] hover:border-[var(--accent-primary)]/50 transition-all text-xs font-semibold cursor-pointer shrink-0"
+            className="glass-layer-2 flex items-center gap-2 px-3 py-1 min-h-12 sm:min-h-8 rounded-lg text-[var(--text-main)] hover:border-[var(--accent-primary)]/50 transition-all text-xs font-semibold cursor-pointer shrink-0"
             title="Format Document (Cmd/Ctrl+Shift+F)"
           >
             <Sparkles size={14} className="text-[var(--accent-primary)]" />
@@ -1155,10 +1156,10 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
             onClick={() => setShowOutline((prev) => !prev)}
             aria-label="Toggle document outline"
             aria-pressed={showOutline}
-            className={`min-h-[44px] min-w-[44px] sm:min-h-[32px] sm:min-w-[32px] p-2 sm:p-1.5 flex items-center justify-center rounded-lg border transition-all cursor-pointer shrink-0 ${
+            className={`min-h-12 min-w-12 sm:min-h-8 sm:min-w-8 p-2 sm:p-1 flex items-center justify-center rounded-lg border transition-all cursor-pointer shrink-0 ${
               showOutline
                 ? "bg-[var(--accent-primary)] border-[var(--accent-primary)] text-white shadow-xs"
-                : "bg-[var(--bg-card)] border-[var(--border-color)] text-[var(--text-main)] hover:border-[var(--accent-primary)]/50"
+                : "glass-layer-2 text-[var(--text-main)] hover:border-[var(--accent-primary)]/50"
             }`}
             title="Toggle Document Outline"
           >
@@ -1170,7 +1171,7 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
             type="button"
             onClick={handleCopyContent}
             aria-label="Copy markdown to clipboard"
-            className="min-h-[44px] min-w-[44px] sm:min-h-[32px] sm:min-w-[32px] p-2 sm:p-1.5 flex items-center justify-center rounded-lg bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-main)] hover:border-[var(--accent-primary)]/50 transition-all cursor-pointer shrink-0"
+            className="glass-layer-2 min-h-12 min-w-12 sm:min-h-8 sm:min-w-8 p-2 sm:p-1 flex items-center justify-center rounded-lg text-[var(--text-main)] hover:border-[var(--accent-primary)]/50 transition-all cursor-pointer shrink-0"
             title="Copy Markdown to Clipboard"
           >
             {copied ? <Check size={14} className="text-[var(--status-success-text)]" /> : <Copy size={14} />}
@@ -1182,7 +1183,7 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
             onClick={() => fileInputRef.current?.click()}
             disabled={uploading}
             aria-label="Attach file to notes"
-            className="min-h-[44px] min-w-[44px] sm:min-h-[32px] sm:min-w-[32px] p-2 sm:p-1.5 flex items-center justify-center rounded-lg bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-main)] hover:border-[var(--accent-primary)]/50 transition-all cursor-pointer shrink-0 disabled:opacity-50"
+            className="glass-layer-2 min-h-12 min-w-12 sm:min-h-8 sm:min-w-8 p-2 sm:p-1 flex items-center justify-center rounded-lg text-[var(--text-main)] hover:border-[var(--accent-primary)]/50 transition-all cursor-pointer shrink-0 disabled:opacity-50"
             title="Attach file to notes"
           >
             <Upload size={14} />
@@ -1195,7 +1196,7 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
               onClick={() => setShowExportMenu((v) => !v)}
               aria-label="Export document options"
               aria-expanded={showExportMenu}
-              className="px-2.5 sm:px-3 py-1.5 min-h-[44px] sm:min-h-[32px] rounded-lg bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-main)] hover:border-[var(--accent-primary)]/50 transition-all cursor-pointer flex items-center gap-1.5 text-xs font-semibold shrink-0"
+              className="glass-layer-2 px-3 py-1 min-h-12 sm:min-h-8 rounded-lg text-[var(--text-main)] hover:border-[var(--accent-primary)]/50 transition-all cursor-pointer flex items-center gap-2 text-xs font-semibold shrink-0"
               title="Export Document Options"
             >
               <Download size={14} className="text-[var(--accent-primary)]" />
@@ -1203,11 +1204,11 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
               <ChevronDown size={13} className={`transition-transform duration-200 ${showExportMenu ? "rotate-180" : ""}`} />
             </button>
             {showExportMenu && (
-              <FloatingMenu open={showExportMenu} anchorRef={exportMenuRef} placement="bottom-end" className="w-56 max-w-[calc(100vw-1rem)] max-h-[calc(100vh-5rem)] overflow-y-auto overscroll-contain rounded-xl bg-[var(--modal-bg)] border border-[var(--border-color)] shadow-xl p-1 text-xs font-medium">
+              <FloatingMenu open={showExportMenu} anchorRef={exportMenuRef} placement="bottom-end" className="glass-layer-3 w-56 max-w-[calc(100vw-1rem)] max-h-[calc(100vh-5rem)] overflow-y-auto overscroll-contain rounded-xl p-2 text-xs font-medium">
                 <button
                   type="button"
                   onClick={handleExportAllZip}
-                  className="w-full text-left px-3 py-2 rounded-lg bg-[var(--badge-bg)] hover:bg-[var(--accent-primary)]/15 border border-[var(--badge-border)] flex items-center gap-2 text-[var(--accent-primary)] cursor-pointer font-bold mb-1 min-h-[40px] sm:min-h-[32px]"
+                  className="w-full text-left px-4 py-2 rounded-lg bg-[var(--badge-bg)] hover:bg-[var(--accent-primary)]/15 border border-[var(--badge-border)] flex items-center gap-2 text-[var(--accent-primary)] cursor-pointer font-bold mb-2 min-h-10 sm:min-h-8"
                 >
                   <Archive size={14} className="text-[var(--accent-primary)]" />
                   <span>Export All (ZIP Archive)</span>
@@ -1232,13 +1233,13 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
                   <ImageIcon size={14} className="text-[var(--status-success-text)]" />
                   <span>Image (.png)</span>
                 </button>
-                <div className="my-1 border-t border-[var(--border-color)]" />
+                <div className="my-2 border-t border-[var(--border-color)]" />
                 <button type="button" onClick={handleExportText} className={EXPORT_ITEM_CLASS}>
                   <FileSpreadsheet size={14} className="text-[var(--text-muted)]" />
                   <span>Plain Text (.txt)</span>
                 </button>
                 <button type="button" onClick={handleExportJSON} className={EXPORT_ITEM_CLASS}>
-                  <FileJson size={15} className="text-[var(--status-danger-text)]" />
+                  <FileJson size={14} className="text-[var(--status-danger-text)]" />
                   <span>JSON Dataset (.json)</span>
                 </button>
               </FloatingMenu>
@@ -1251,70 +1252,64 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
             onClick={() => setZenMode(!zenMode)}
             aria-label={zenMode ? "Exit zen mode" : "Enter zen focus mode"}
             aria-pressed={zenMode}
-            className={`min-h-[44px] min-w-[44px] sm:min-h-[32px] sm:min-w-[32px] p-2 sm:p-1.5 flex items-center justify-center rounded-lg border transition-all cursor-pointer shrink-0 ${
+            className={`min-h-12 min-w-12 sm:min-h-8 sm:min-w-8 p-2 sm:p-1 flex items-center justify-center rounded-lg border transition-all cursor-pointer shrink-0 ${
               zenMode
                 ? "bg-[var(--accent-primary)] text-white border-[var(--accent-primary)] shadow-xs"
-                : "bg-[var(--bg-card)] text-[var(--text-main)] border-[var(--border-color)] hover:border-[var(--accent-primary)]/50"
+                : "glass-layer-2 text-[var(--text-main)] hover:border-[var(--accent-primary)]/50"
             }`}
             title={zenMode ? "Exit Zen Mode (Esc)" : "Zen Focus Mode"}
           >
             {zenMode ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
           </button>
 
-          {/* View Mode Toggle Segmented Control */}
-          <div className="inline-flex items-center p-0.5 rounded-lg bg-[var(--bg-card)] border border-[var(--border-color)] shrink-0" role="group" aria-label="Editor view mode">
-            {VIEW_MODES.map(({ mode, label, icon, hiddenOnMobile }) => (
-              <button
-                key={mode}
-                type="button"
-                onClick={() => setViewMode(mode)}
-                aria-label={`${label} mode`}
-                aria-pressed={viewMode === mode}
-                className={`min-h-[44px] min-w-[44px] px-2.5 sm:min-h-[32px] sm:min-w-[32px] sm:px-2 items-center gap-1.5 rounded-md text-xs font-semibold transition-all cursor-pointer ${
-                  hiddenOnMobile ? "hidden sm:flex" : "flex"
-                } ${
-                  viewMode === mode
-                    ? "bg-[var(--accent-primary)] text-white shadow-xs"
-                    : "text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-black/5 dark:hover:bg-white/5"
-                }`}
-                title={`${label} Mode`}
-              >
-                {icon}
-                <span className="hidden md:inline">{label}</span>
-              </button>
-            ))}
-          </div>
+          {/* View Mode Toggle Segmented Control (Tab Pill Glide) */}
+          <GlidingTabs
+            value={viewMode}
+            onChange={setViewMode}
+            ariaLabel="Editor view mode"
+            options={VIEW_MODES.map(({ mode, label, icon, hiddenOnMobile }) => ({
+              value: mode,
+              ariaLabel: `${label} mode`,
+              className: hiddenOnMobile ? "hidden sm:inline-flex" : "",
+              label: (
+                <>
+                  {icon}
+                  <span className="hidden md:inline">{label}</span>
+                </>
+              ),
+            }))}
+          />
         </div>
       </header>
 
       {/* Soft Conflict Notification Banner */}
       {conflict && (
-        <aside className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 px-3 py-2 bg-amber-500/10 border-b border-amber-500/30 text-xs shrink-0 select-none animate-slide-down">
+        <aside className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 px-4 py-2 bg-amber-500/10 border-b border-amber-500/30 text-xs shrink-0 select-none animate-slide-down backdrop-blur-md">
           <div className="flex items-center gap-2">
-            <AlertTriangle size={15} className="text-amber-500 dark:text-amber-400 shrink-0" />
+            <AlertTriangle size={16} className="text-amber-500 dark:text-amber-400 shrink-0" />
             <span className="text-[var(--text-main)] font-semibold">
               Remote update arrived while you were editing.
             </span>
           </div>
-          <div className="flex items-center gap-1.5 shrink-0 self-end sm:self-auto flex-wrap justify-end max-w-full">
+          <div className="flex items-center gap-2 shrink-0 self-end sm:self-auto flex-wrap justify-end max-w-full">
             <button
               type="button"
               onClick={handleTakeMine}
-              className="px-3 py-1.5 min-h-[44px] sm:min-h-[32px] rounded-lg bg-[var(--bg-surface)] hover:bg-[var(--border-color)]/60 border border-[var(--border-color)] text-[var(--text-main)] font-semibold text-xs cursor-pointer shadow-xs transition-colors"
+              className="glass-layer-2 px-3 py-1 min-h-12 sm:min-h-8 rounded-lg text-[var(--text-main)] font-semibold text-xs cursor-pointer transition-colors"
             >
               Keep Mine
             </button>
             <button
               type="button"
               onClick={handleTakeRemote}
-              className="px-3 py-1.5 min-h-[44px] sm:min-h-[32px] rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-700 dark:text-amber-300 font-bold text-xs cursor-pointer shadow-xs transition-colors"
+              className="px-3 py-1 min-h-12 sm:min-h-8 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-700 dark:text-amber-300 font-bold text-xs cursor-pointer shadow-xs transition-colors"
             >
               Accept Remote
             </button>
             <button
               type="button"
               onClick={handleMerge}
-              className="px-3 py-1.5 min-h-[44px] sm:min-h-[32px] rounded-lg bg-[var(--badge-bg)] hover:bg-[var(--border-color)]/60 border border-[var(--badge-border)] text-[var(--text-main)] font-semibold text-xs cursor-pointer shadow-xs transition-colors"
+              className="px-3 py-1 min-h-12 sm:min-h-8 rounded-lg bg-[var(--badge-bg)] hover:bg-[var(--border-color)]/60 border border-[var(--badge-border)] text-[var(--text-main)] font-semibold text-xs cursor-pointer shadow-xs transition-colors"
             >
               Append Below
             </button>
@@ -1322,17 +1317,17 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
         </aside>
       )}
 
-      {/* Main Workspace Canvas (Full Width & Height, Zero Outer Padding) */}
-      <main className="flex-1 min-h-0 flex flex-row min-w-0 w-full overflow-hidden relative bg-[var(--bg-main)]">
+      {/* Main Workspace Canvas (Full Width & Height) */}
+      <main className="flex-1 min-h-0 flex flex-row min-w-0 w-full overflow-hidden relative bg-transparent">
         {loading ? (
-          <div className="w-full h-full space-y-4 animate-pulse p-4 sm:p-6">
+          <div className="w-full h-full space-y-4 p-4 sm:p-6" aria-label="Loading editor">
             {[85, 70, 92, 60, 78].map((w, i) => (
-              <div key={i} className="skeleton h-5 rounded-lg" style={{ width: `${w}%` }} />
+              <div key={i} className="skeleton skeleton-shimmer h-6 rounded-lg" style={{ width: `${w}%` }} />
             ))}
           </div>
         ) : (
-          <div className="flex-1 min-h-0 min-w-0 w-full h-full flex flex-row overflow-hidden">
-            {/* Outline Sidebar Pane */}
+          <div className="skeleton-handoff-enter flex-1 min-h-0 min-w-0 w-full h-full flex flex-row overflow-hidden">
+            {/* Outline Sidebar Pane (Layer 1 Glass) */}
             {showOutline && (
               <>
                 {/* Mobile backdrop for outline drawer */}
@@ -1341,19 +1336,19 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
                   className="sm:hidden absolute inset-0 bg-black/40 z-20 transition-opacity animate-fade-in"
                   onClick={() => setShowOutline(false)}
                 />
-                <aside className="absolute sm:static inset-y-0 left-0 z-30 w-64 max-w-[85vw] h-full min-h-0 min-w-0 flex flex-col bg-[var(--bg-surface)] border-r border-[var(--border-color)] overflow-hidden shrink-0 animate-fade-in shadow-xl sm:shadow-none">
-                  <div className="px-3 py-2.5 border-b border-[var(--border-color)] flex items-center justify-between shrink-0">
+                <aside className="glass-layer-1 absolute sm:static inset-y-0 left-0 z-30 w-64 max-w-[85vw] h-full min-h-0 min-w-0 flex flex-col border-y-0 border-l-0 overflow-hidden shrink-0 animate-fade-in shadow-xl sm:shadow-none">
+                  <div className="px-4 py-2 border-b border-[var(--border-color)] flex items-center justify-between shrink-0 min-h-10">
                     <span className="text-xs font-bold text-[var(--text-main)] uppercase tracking-wider">Outline</span>
                     <button
                       type="button"
                       onClick={() => setShowOutline(false)}
-                      className="sm:hidden text-xs text-[var(--text-muted)] hover:text-[var(--text-main)] p-1 cursor-pointer min-h-[32px] min-w-[32px] flex items-center justify-center rounded"
+                      className="sm:hidden text-xs text-[var(--text-muted)] hover:text-[var(--text-main)] p-1 cursor-pointer min-h-8 min-w-8 flex items-center justify-center rounded"
                       aria-label="Close outline"
                     >
                       ✕
                     </button>
                   </div>
-                  <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3 space-y-1">
+                  <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 space-y-1">
                     {headings.length === 0 ? (
                       <p className="text-xs text-[var(--text-muted)] italic">No headings found in document.</p>
                     ) : (
@@ -1371,7 +1366,7 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
                           }}
                           className={`block text-xs truncate hover:text-[var(--accent-primary)] transition-colors cursor-pointer py-1 ${
                             h.level === 1 ? "font-bold text-[var(--text-main)] mt-2" :
-                            h.level === 2 ? "font-medium text-[var(--text-muted)] ml-3" :
+                            h.level === 2 ? "font-medium text-[var(--text-muted)] ml-4" :
                             "text-[var(--text-muted)] ml-6"
                           }`}
                           title={h.text}
@@ -1387,16 +1382,16 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
 
             {/* Writer Pane */}
             {(viewMode === "write" || viewMode === "split") && (
-              <div className={`flex-1 h-full min-h-0 min-w-0 flex flex-col bg-[var(--bg-card)] relative overflow-hidden ${viewMode === "split" ? "border-r border-[var(--border-color)]" : ""}`}>
+              <div className={`glass-layer-1 border-y-0 border-l-0 flex-1 h-full min-h-0 min-w-0 flex flex-col relative overflow-hidden ${viewMode === "split" ? "" : "border-r-0"}`}>
                 <div className="flex-1 min-h-0 w-full h-full flex flex-row relative overflow-hidden">
                   {/* Line Numbers Gutter */}
                   <div
                     ref={lineNumbersRef}
-                    className="select-none py-3 px-2 text-right font-mono text-xs sm:text-sm text-[var(--text-subtle)] bg-[var(--bg-surface)]/60 border-r border-[var(--border-color)] shrink-0 overflow-hidden hidden sm:block min-w-[44px] h-full"
+                    className="select-none py-4 px-2 text-right font-mono text-sm text-[var(--text-subtle)] bg-[var(--input-bg)] border-r border-[var(--border-color)] shrink-0 overflow-hidden hidden sm:block min-w-12 h-full"
                     aria-hidden="true"
                   >
                     {Array.from({ length: lineCount }, (_, i) => (
-                      <div key={i + 1} className="leading-6 text-xs sm:text-sm">
+                      <div key={i + 1} className="leading-6 text-xs">
                         {i + 1}
                       </div>
                     ))}
@@ -1412,30 +1407,30 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
                       onScroll={handleScroll}
                       placeholder="Type or paste Markdown here... (Type '/' for commands)"
                       aria-label="Notes markdown content editor"
-                      className="absolute inset-0 w-full h-full resize-none bg-transparent text-[var(--text-main)] py-3 px-3 sm:px-4 outline-none font-mono text-base sm:text-sm leading-6 placeholder-[var(--text-subtle)] overflow-y-auto overflow-x-hidden overscroll-contain selection:bg-[var(--accent-primary)]/20 z-10"
+                      className="absolute inset-0 w-full h-full resize-none bg-transparent text-[var(--text-main)] py-4 px-4 outline-none font-mono text-sm leading-6 placeholder-[var(--text-subtle)] overflow-y-auto overflow-x-hidden overscroll-contain selection:bg-[var(--accent-primary)]/20 z-10"
                       spellCheck="false"
                     />
                   </div>
 
-                  {/* Floating Slash Commands Menu */}
+                  {/* Floating Slash Commands Menu (Layer 3 Glass) */}
                   {typeof document !== "undefined" && slashMenu.open && filteredSlashOptions.length > 0 &&
                     createPortal(
                       <div
                         ref={slashMenuRef}
                         role="listbox"
                         aria-label="Slash commands suggestions"
-                        className="fixed w-64 max-w-[calc(100vw-1.5rem)] flex flex-col bg-[var(--bg-surface)] border border-[var(--border-color)] rounded-xl shadow-xl overflow-hidden z-50 animate-scale-in"
+                        className="glass-layer-3 fixed w-64 max-w-[calc(100vw-1.5rem)] flex flex-col rounded-xl overflow-hidden z-50 animate-scale-in"
                         style={{ top: "-9999px", left: "-9999px" }}
                       >
-                        <div className="px-3 py-1.5 border-b border-[var(--border-color)] bg-[var(--bg-card)] flex items-center justify-between select-none shrink-0">
-                          <span className="text-[11px] font-bold uppercase text-[var(--text-muted)] tracking-wider">
+                        <div className="px-4 py-2 border-b border-[var(--border-color)] bg-[var(--bg-card)] flex items-center justify-between select-none shrink-0">
+                          <span className="text-xs font-bold uppercase text-[var(--text-muted)] tracking-wider">
                             Basic Blocks
                           </span>
                           <span className="text-xs font-mono text-[var(--text-muted)]">
                             ↑↓ · ↵ to insert
                           </span>
                         </div>
-                        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-1.5 space-y-0.5">
+                        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-2 space-y-1">
                           {filteredSlashOptions.map((opt, i) => (
                             <div
                               key={opt.id}
@@ -1443,7 +1438,7 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
                               aria-selected={i === slashMenu.activeIndex}
                               onClick={() => executeSlashCommand(opt)}
                               onMouseEnter={() => setSlashMenu((prev) => ({ ...prev, activeIndex: i }))}
-                              className={`flex items-center gap-2.5 px-3 py-2 rounded-lg cursor-pointer transition-colors ${
+                              className={`flex items-center gap-2 px-4 py-2 rounded-lg cursor-pointer transition-colors ${
                                 i === slashMenu.activeIndex
                                   ? "bg-[var(--accent-primary)] text-white"
                                   : "text-[var(--text-main)] hover:bg-[var(--bg-card)]"
@@ -1466,7 +1461,7 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
 
             {/* Formatted Markdown Live Preview Pane */}
             {(viewMode === "preview" || viewMode === "split") && (
-              <section className="flex-1 min-h-0 min-w-0 h-full flex flex-col bg-[var(--bg-main)] overflow-hidden">
+              <section className="flex-1 min-h-0 min-w-0 h-full flex flex-col bg-transparent overflow-hidden">
                 <div ref={previewRef} className="flex-1 min-h-0 min-w-0 p-4 sm:p-6 md:p-8 overflow-y-auto overflow-x-hidden overscroll-contain max-w-full lg:max-w-4xl lg:mx-auto scroll-smooth w-full">
                   <MarkdownRenderer content={displayContent} onToggleTask={handleToggleTask} />
                 </div>
@@ -1476,17 +1471,17 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
         )}
       </main>
 
-      {/* Bottom Status Bar (IDE Utility Style) */}
-      <footer className="h-7 min-h-7 max-h-7 px-2.5 sm:px-3 bg-[var(--bg-surface)] border-t border-[var(--border-color)] text-[11px] leading-none text-[var(--text-muted)] flex items-center justify-between gap-2 font-mono select-none shrink-0 overflow-hidden">
+      {/* Bottom Status Bar (IDE Utility Style, 32px on 8px grid) */}
+      <footer className="glass-layer-1 h-8 min-h-8 max-h-8 px-4 border-x-0 border-b-0 text-xs leading-none text-[var(--text-muted)] flex items-center justify-between gap-2 font-mono select-none shrink-0 overflow-hidden">
         <div
-          className="flex items-center gap-1.5 sm:gap-2 min-w-0 overflow-hidden whitespace-nowrap truncate"
+          className="flex items-center gap-2 min-w-0 overflow-hidden whitespace-nowrap truncate"
           title={`${readTime} min read · ${charCount.toLocaleString()} characters · ${lineCount.toLocaleString()} lines`}
         >
           <span>{wordCount.toLocaleString()} words</span>
           {totalTasks > 0 && (
             <>
               <span className="hidden md:inline text-[var(--border-color)]">·</span>
-              <span className="hidden md:flex items-center gap-1.5" title={`${completedCount} of ${totalTasks} tasks completed`}>
+              <span className="hidden md:flex items-center gap-2" title={`${completedCount} of ${totalTasks} tasks completed`}>
                 <CheckSquare size={12} className={completedCount === totalTasks ? "text-[var(--status-success-text)]" : ""} />
                 <div className="w-12 h-1 bg-[var(--border-color)] rounded-full overflow-hidden flex">
                   <div
@@ -1494,7 +1489,7 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
                     style={{ width: `${taskProgress}%` }}
                   />
                 </div>
-                <span className="text-[10px] font-semibold">{taskProgress}%</span>
+                <span className="text-xs font-semibold">{taskProgress}%</span>
               </span>
             </>
           )}
@@ -1503,7 +1498,7 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
         <div className="flex items-center gap-2 shrink-0">
           {/* Active Collaborators Presence Badge */}
           <div
-            className="hidden sm:flex items-center gap-1.5 px-1.5 py-0.5 rounded-full bg-[var(--status-success-bg)] border border-[var(--status-success-border)] text-[10px] text-[var(--status-success-text)] font-semibold"
+            className="hidden sm:flex items-center gap-2 px-2 py-0.5 rounded-full bg-[var(--status-success-bg)] border border-[var(--status-success-border)] text-xs text-[var(--status-success-text)] font-semibold"
             title={`${collaboratorCount} active browser session${collaboratorCount === 1 ? "" : "s"} connected to this workspace. Live updates are ${connectionStatus}.`}
           >
             <span className="w-1.5 h-1.5 rounded-full bg-[var(--status-success-text)] animate-pulse" />
@@ -1515,7 +1510,7 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
             aria-live="polite"
             aria-atomic="true"
             data-status={saveStatus}
-            className={`flex w-[68px] items-center justify-end gap-1 text-[10px] font-medium ${
+            className={`flex w-20 items-center justify-end gap-1 text-xs font-medium ${
               saveStatus === "saving"
                 ? "text-[var(--text-muted)]"
                 : saveStatus === "error"
@@ -1554,29 +1549,29 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
               variant="secondary"
               size="md"
               onClick={() => setShowTemplateModal(false)}
-              className="w-full sm:w-auto font-bold min-h-[44px]"
+              className="w-full sm:w-auto font-bold min-h-12 sm:min-h-10"
             >
               Close
             </Button>
           </div>
         }
       >
-        <div className="grid grid-cols-1 gap-2.5 pt-0.5">
+        <div className="grid grid-cols-1 gap-2 pt-2">
           {TEMPLATES.map((tmpl) => (
             <article
               key={tmpl.id}
               onClick={() => insertTemplate(tmpl.content)}
-              className="group p-3 rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] hover:border-[var(--accent-primary)]/60 transition-all cursor-pointer flex flex-col gap-1"
+              className="glass-panel-interactive group p-4 rounded-xl cursor-pointer flex flex-col gap-1"
             >
               <div className="flex items-center justify-between">
-                <span className="text-xs sm:text-sm font-bold text-[var(--text-main)] group-hover:text-[var(--accent-primary)] transition-colors">
+                <span className="text-sm font-bold text-[var(--text-main)] group-hover:text-[var(--accent-primary)] transition-colors">
                   {tmpl.title}
                 </span>
-                <Button size="xs" variant="secondary" icon={<Check size={11} />}>
+                <Button size="xs" variant="secondary" icon={<Check size={12} />}>
                   Insert
                 </Button>
               </div>
-              <p className="text-xs text-[var(--text-muted)] font-normal leading-relaxed">
+              <p className="text-xs text-[var(--text-muted)] font-normal">
                 {tmpl.description}
               </p>
             </article>

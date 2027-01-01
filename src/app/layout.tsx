@@ -3,6 +3,7 @@ import "./globals.css";
 import dynamic from "next/dynamic";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { AdaptiveFontLoader } from "@/components/AdaptiveFontLoader";
+import { AmbientBackground } from "@/components/AmbientBackground";
 import { GoogleAnalytics } from "@/components/analytics/GoogleAnalytics";
 import { getAppUrl, getDefaultOgImages } from "@/lib/seo";
 
@@ -252,10 +253,10 @@ export default function RootLayout({
         {/* Google AdSense Site Verification & Account Meta */}
         <meta name="google-adsense-account" content="ca-pub-4947821599815451" />
       </head>
-      <body className="antialiased bg-[var(--bg-main)] text-[var(--text-main)] min-h-dvh font-sans transition-colors duration-200">
+      <body className="relative antialiased bg-[var(--bg-main)] text-[var(--text-main)] min-h-dvh font-sans transition-colors duration-200">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:bg-[var(--accent-primary)] focus:text-white focus:rounded-md focus:shadow-lg focus:outline-none"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:bg-[var(--accent-primary)] focus:text-white focus:rounded-md focus:shadow-lg focus:outline-none text-sm font-semibold"
         >
           Skip to main content
         </a>
@@ -264,7 +265,8 @@ export default function RootLayout({
           defaultTheme={process.env.NEXT_PUBLIC_DEFAULT_THEME || "dark"}
           enableSystem={false}
         >
-          <div id="main-content" tabIndex={-1} className="outline-none min-h-dvh flex flex-col">
+          <AmbientBackground />
+          <div id="main-content" tabIndex={-1} className="relative z-10 outline-none min-h-dvh flex flex-col">
             {children}
           </div>
           <AdaptiveFontLoader />

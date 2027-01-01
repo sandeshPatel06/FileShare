@@ -83,7 +83,7 @@ export function PasswordModal({ open, onClose, slug, isProtected, token, onSucce
       title={isProtected ? "Change Password" : "Set Password"}
       maxWidth="max-w-sm sm:max-w-md"
       footer={
-        <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 w-full">
+        <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2 w-full">
           <Button
             type="button"
             variant="secondary"
@@ -92,7 +92,7 @@ export function PasswordModal({ open, onClose, slug, isProtected, token, onSucce
               reset();
               onClose();
             }}
-            className="font-bold w-full sm:w-auto min-h-[44px]"
+            className="font-bold w-full sm:w-auto min-h-12 sm:min-h-10"
           >
             Cancel
           </Button>
@@ -104,7 +104,7 @@ export function PasswordModal({ open, onClose, slug, isProtected, token, onSucce
               icon={<Unlock size={16} />}
               loading={loading}
               onClick={handleRemove}
-              className="font-bold w-full sm:w-auto min-h-[44px]"
+              className="font-bold w-full sm:w-auto min-h-12 sm:min-h-10"
             >
               Remove Password
             </Button>
@@ -116,26 +116,26 @@ export function PasswordModal({ open, onClose, slug, isProtected, token, onSucce
             variant="primary"
             icon={<KeyRound size={16} />}
             loading={loading}
-            className="font-bold w-full sm:w-auto min-h-[44px]"
+            className="font-bold w-full sm:w-auto min-h-12 sm:min-h-10"
           >
             {isProtected ? "Update Password" : "Set Password"}
           </Button>
         </div>
       }
     >
-      <div className="flex flex-col gap-3.5 pt-0.5 min-w-0 max-w-full overflow-x-hidden">
+      <div className="flex flex-col gap-4 pt-2 min-w-0 max-w-full overflow-x-hidden">
         {isProtected && (
-          <div className="p-2.5 rounded-xl bg-[var(--badge-bg)] border border-[var(--badge-border)] flex items-center gap-2 min-w-0 max-w-full">
-            <Lock size={15} className="text-[var(--accent-indigo)] shrink-0" />
+          <div className="p-3 rounded-xl bg-[var(--badge-bg)] border border-[var(--badge-border)] flex items-center gap-2 min-w-0 max-w-full">
+            <Lock size={16} className="text-[var(--accent-indigo)] shrink-0" />
             <span className="text-xs font-bold text-[var(--badge-text)] min-w-0 break-words">
               This space is currently password-protected.
             </span>
           </div>
         )}
 
-        <form id="password-modal-form" onSubmit={handleSet} className="space-y-3.5 min-w-0 max-w-full">
+        <form id="password-modal-form" onSubmit={handleSet} className="space-y-4 min-w-0 max-w-full">
           <div>
-            <label htmlFor="new-password-input" className="block text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider mb-1 font-mono">
+            <label htmlFor="new-password-input" className="block text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider mb-2 font-mono">
               New Password
             </label>
             <div className="relative">
@@ -147,13 +147,13 @@ export function PasswordModal({ open, onClose, slug, isProtected, token, onSucce
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Min. 6 characters"
-                className="w-full bg-[var(--input-bg)] border border-[var(--border-color)] focus:border-[var(--accent-primary)] focus:ring-2 focus:ring-[var(--border-glow)] rounded-xl px-3.5 py-2.5 pr-12 text-base sm:text-sm text-[var(--text-main)] placeholder-[var(--text-subtle)] dark:placeholder-[var(--text-muted)] outline-none transition-all font-mono font-bold min-h-[44px] sm:min-h-[40px]"
+                className="glass-input w-full rounded-xl px-4 py-2 pr-12 text-sm text-[var(--text-main)] placeholder-[var(--text-subtle)] dark:placeholder-[var(--text-muted)] outline-none font-mono font-bold min-h-12 sm:min-h-10"
               />
               <button
                 type="button"
                 onClick={() => setShowPw(!showPw)}
                 aria-label={showPw ? "Hide password" : "Show password"}
-                className="absolute right-1 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-main)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] transition-colors cursor-pointer p-2 rounded-lg min-h-[44px] min-w-[44px] flex items-center justify-center"
+                className="absolute right-1 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-main)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] transition-colors cursor-pointer p-2 rounded-lg min-h-12 min-w-12 flex items-center justify-center"
               >
                 {showPw ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
@@ -161,7 +161,7 @@ export function PasswordModal({ open, onClose, slug, isProtected, token, onSucce
           </div>
 
           <div>
-            <label htmlFor="confirm-password-input" className="block text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider mb-1 font-mono">
+            <label htmlFor="confirm-password-input" className="block text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider mb-2 font-mono">
               Confirm Password
             </label>
             <div className="relative">
@@ -172,13 +172,13 @@ export function PasswordModal({ open, onClose, slug, isProtected, token, onSucce
                 value={confirm}
                 onChange={(e) => setConfirm(e.target.value)}
                 placeholder="Re-enter password"
-                className="w-full bg-[var(--input-bg)] border border-[var(--border-color)] focus:border-[var(--accent-primary)] focus:ring-2 focus:ring-[var(--border-glow)] rounded-xl px-3.5 py-2.5 pr-12 text-base sm:text-sm text-[var(--text-main)] placeholder-[var(--text-subtle)] dark:placeholder-[var(--text-muted)] outline-none transition-all font-mono font-bold min-h-[44px] sm:min-h-[40px]"
+                className="glass-input w-full rounded-xl px-4 py-2 pr-12 text-sm text-[var(--text-main)] placeholder-[var(--text-subtle)] dark:placeholder-[var(--text-muted)] outline-none font-mono font-bold min-h-12 sm:min-h-10"
               />
               <button
                 type="button"
                 onClick={() => setShowPw(!showPw)}
                 aria-label={showPw ? "Hide password" : "Show password"}
-                className="absolute right-1 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-main)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] transition-colors cursor-pointer p-2 rounded-lg min-h-[44px] min-w-[44px] flex items-center justify-center"
+                className="absolute right-1 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-main)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] transition-colors cursor-pointer p-2 rounded-lg min-h-12 min-w-12 flex items-center justify-center"
               >
                 {showPw ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
@@ -186,7 +186,7 @@ export function PasswordModal({ open, onClose, slug, isProtected, token, onSucce
           </div>
 
           {error && (
-            <p className="text-xs font-bold text-[var(--status-danger-text)] flex items-center gap-1.5 pt-0.5 break-words min-w-0 max-w-full">
+            <p className="text-xs font-bold text-[var(--status-danger-text)] flex items-center gap-2 pt-1 break-words min-w-0 max-w-full">
               {error}
             </p>
           )}

@@ -186,7 +186,7 @@ export default async function ArticlePage({ params }: Props) {
     secondHalf.trim().length >= 1200;
 
   return (
-    <div className="min-h-dvh bg-[var(--bg-main)] text-[var(--text-main)] flex flex-col transition-colors duration-200">
+    <div className="min-h-dvh bg-transparent text-[var(--text-main)] flex flex-col transition-colors duration-200">
       {/* Conditionally load AdSense on this substantial publisher content page */}
       <AdSenseScript />
 
@@ -205,10 +205,10 @@ export default async function ArticlePage({ params }: Props) {
       />
 
       {/* Header */}
-      <header className="sticky top-0 z-40 bg-[var(--header-bg)] border-b border-[var(--border-color)]">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2 font-bold text-base tracking-tight">
-            <div className="w-7 h-7 rounded-md bg-[var(--accent-primary)] flex items-center justify-center text-white">
+      <header className="glass-layer-1 sticky top-0 z-40 border-x-0 border-t-0">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+          <Link href="/" className="flex items-center gap-2 font-bold text-sm tracking-tight">
+            <div className="w-8 h-8 rounded-lg bg-[var(--accent-primary)] flex items-center justify-center text-white">
               <FileText className="w-4 h-4" />
             </div>
             <span>FileShare</span>
@@ -222,22 +222,22 @@ export default async function ArticlePage({ params }: Props) {
       </header>
 
       {/* Article Content */}
-      <main className="flex-1 max-w-4xl mx-auto px-4 sm:px-6 py-10 w-full">
+      <main className="flex-1 max-w-4xl mx-auto px-4 sm:px-6 py-12 w-full">
         {/* Back Link */}
         <div className="mb-6">
           <Link
             href="/resources"
-            className="inline-flex items-center gap-1.5 text-xs text-[var(--text-muted)] hover:text-[var(--text-main)] transition-colors font-mono"
+            className="inline-flex items-center gap-2 text-xs text-[var(--text-muted)] hover:text-[var(--text-main)] transition-colors font-mono"
           >
-            <ArrowLeft className="w-3.5 h-3.5" />
+            <ArrowLeft className="w-4 h-4" />
             Back to All Resources
           </Link>
         </div>
 
         {/* Article Header */}
         <div className="border-b border-[var(--border-color)] pb-6 mb-8">
-          <div className="flex flex-wrap items-center gap-2 mb-3">
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-mono text-xs bg-[var(--bg-surface)] border border-[var(--border-color)] text-[var(--accent-primary)]">
+          <div className="flex flex-wrap items-center gap-2 mb-4">
+            <span className="glass-layer-1 inline-flex items-center gap-1 px-3 py-1 rounded-full font-mono text-xs text-[var(--accent-primary)]">
               <Tag className="w-3 h-3" />
               {article.category}
             </span>
@@ -253,17 +253,17 @@ export default async function ArticlePage({ params }: Props) {
             </span>
           </div>
 
-          <h1 className="text-2xl sm:text-4xl font-bold tracking-tight mb-4 text-[var(--text-main)] leading-tight">
+          <h1 className="text-4xl font-bold tracking-tight mb-4 text-[var(--text-main)]">
             {article.title}
           </h1>
 
-          <p className="text-sm sm:text-base text-[var(--text-muted)] leading-relaxed mb-4">
+          <p className="text-sm text-[var(--text-muted)] mb-4">
             {article.description}
           </p>
 
           <div className="flex items-center justify-between gap-2 text-xs text-[var(--text-subtle)] dark:text-[var(--text-muted)] pt-4 border-t border-[var(--border-color)]">
             <div className="flex min-w-0 items-center gap-2">
-              <User className="w-3.5 h-3.5 shrink-0 text-[var(--accent-primary)]" />
+              <User className="w-4 h-4 shrink-0 text-[var(--accent-primary)]" />
               <span className="min-w-0 truncate">By {article.author}</span>
             </div>
             <div className="font-mono shrink-0">
@@ -273,25 +273,23 @@ export default async function ArticlePage({ params }: Props) {
         </div>
 
         {/* Article Body Part 1 */}
-        <article className="prose dark:prose-invert max-w-none text-sm sm:text-base leading-relaxed">
+        <article className="prose dark:prose-invert max-w-none text-sm">
           <MarkdownRenderer content={firstHalf} />
         </article>
 
-        {/* Safe In-Content Ad Unit: Embedded mid-editorial flow after 2-3 full sections.
-            Rendered only on substantial articles so it never sits adjacent to
-            the CTA button or Related Resources navigation grid. */}
+        {/* Safe In-Content Ad Unit */}
         {showResourceAd && (
           <AdBanner slot={ADSENSE_SLOTS.resourceArticle} />
         )}
 
         {/* Article Body Part 2 */}
         {secondHalf.trim() && (
-          <article className="prose dark:prose-invert max-w-none text-sm sm:text-base leading-relaxed">
+          <article className="prose dark:prose-invert max-w-none text-sm">
             <MarkdownRenderer content={secondHalf} />
           </article>
         )}
 
-        <p className="mt-8 rounded-xl border border-[var(--border-color)] bg-[var(--bg-surface)] p-4 text-sm text-[var(--text-muted)]">
+        <p className="glass-layer-1 mt-8 rounded-xl p-4 text-sm text-[var(--text-muted)]">
           Want to try these workflows?{" "}
           <Link href={guideHref} className="font-semibold text-[var(--accent-primary)] hover:underline">
             Read the relevant section of the FileShare guide
@@ -300,17 +298,17 @@ export default async function ArticlePage({ params }: Props) {
         </p>
 
         {/* Author / Editorial Box */}
-        <div className="my-10 p-6 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-color)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div className="flex items-start gap-3">
+        <div className="glass-layer-2 my-12 p-6 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="flex items-start gap-4">
             <div className="w-10 h-10 rounded-full bg-[var(--accent-primary)]/10 text-[var(--accent-primary)] flex items-center justify-center shrink-0">
               <Sparkles className="w-5 h-5" />
             </div>
             <div>
               <h3 className="text-sm font-bold text-[var(--text-main)]">About Sandesh Patel</h3>
-              <p className="text-xs text-[var(--text-muted)] mt-1 max-w-lg leading-relaxed">
+              <p className="text-xs text-[var(--text-muted)] mt-1 max-w-lg">
                 Sandesh Patel builds FileShare at SHP Technology in Jabalpur, India, and writes about collaborative tools, privacy, and software engineering.
               </p>
-              <div className="mt-2 flex gap-3 text-xs">
+              <div className="mt-2 flex gap-4 text-xs">
                 <Link href="/about" className="text-[var(--accent-primary)] hover:underline">About the author</Link>
                 <a href="https://x.com/SandeshPat007" rel="me" className="text-[var(--accent-primary)] hover:underline">X profile</a>
               </div>
@@ -318,7 +316,7 @@ export default async function ArticlePage({ params }: Props) {
           </div>
           <Link
             href="/"
-            className="w-full sm:w-auto shrink-0 px-4 py-2 rounded-lg bg-[var(--accent-primary)] text-white text-xs font-semibold hover:opacity-90 transition-opacity inline-flex items-center justify-center"
+            className="w-full sm:w-auto shrink-0 px-4 py-2 min-h-10 rounded-xl bg-[var(--accent-primary)] text-white text-xs font-semibold hover:opacity-90 transition-opacity inline-flex items-center justify-center"
           >
             Try FileShare Free
           </Link>
@@ -332,16 +330,16 @@ export default async function ArticlePage({ params }: Props) {
               <Link
                 key={rel.slug}
                 href={`/resources/${rel.slug}`}
-                className="p-4 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-color)] hover:border-[var(--border-glow)] transition-all flex flex-col justify-between group"
+                className="glass-panel-interactive p-4 rounded-xl flex flex-col justify-between group"
               >
                 <div>
                   <span className="text-xs font-mono text-[var(--accent-primary)] block mb-1">
                     {rel.category}
                   </span>
-                  <h3 className="text-xs sm:text-sm font-bold text-[var(--text-main)] group-hover:text-[var(--accent-primary)] transition-colors line-clamp-2 mb-2">
+                  <h3 className="text-sm font-bold text-[var(--text-main)] group-hover:text-[var(--accent-primary)] transition-colors line-clamp-2 mb-2">
                     {rel.title}
                   </h3>
-                  <p className="text-xs text-[var(--text-muted)] line-clamp-2 mb-3">
+                  <p className="text-xs text-[var(--text-muted)] line-clamp-2 mb-4">
                     {rel.description}
                   </p>
                 </div>

@@ -1,9 +1,11 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { UploadCloud, FolderOpen, FileUp, Search, LayoutGrid, LayoutList, X, Download, Loader2, QrCode } from "lucide-react";
+import { UploadCloud, FolderOpen, FileUp, LayoutGrid, LayoutList, X, Download, Check, Loader2, QrCode } from "lucide-react";
 import { useFileList, FileItem } from "@/hooks/useFileList";
 import { FileCard } from "@/components/FileCard";
 import { showToast } from "@/components/ui/Toast";
+import { SearchExpand } from "@/components/ui/SearchExpand";
+import { GlidingTabs } from "@/components/ui/GlidingTabs";
 
 interface FilePanelProps {
   slug:  string;
@@ -120,10 +122,14 @@ export function FilePanel({ slug, token }: FilePanelProps) {
   const [uploadProgress, setUploadProgress] = useState<Record<string, UploadProgressItem>>({});
   const [downloadingZip, setDownloadingZip] = useState(false);
   const [zipStatus,      setZipStatus]      = useState("");
+  const [zipPercent,     setZipPercent]     = useState(0);
+  const [zipDone,        setZipDone]        = useState(false);
   const activeXhrs = useRef<Record<string, XMLHttpRequest>>({});
   const inputRef = useRef<HTMLInputElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const dragCounter = useRef(0);
+  const dragBadgeRef = useRef<HTMLDivElement>(null);
+  const dragMotionRef = useRef({ lastX: 0, lastTime: 0 });
 
   const cleanupUpload = useCallback((id: string, abort = false) => {
     if (abort && activeXhrs.current[id]) {
@@ -154,6 +160,8 @@ export function FilePanel({ slug, token }: FilePanelProps) {
   const handleDownloadAllZip = useCallback(async () => {
     if (downloadingZip || files.length === 0) return;
     setDownloadingZip(true);
+    setZipDone(false);
+    setZipPercent(8);
     try {
       const { exportFilesOnlyAsZip } = await import("@/lib/exportZip");
       await exportFilesOnlyAsZip({
@@ -161,9 +169,16 @@ export function FilePanel({ slug, token }: FilePanelProps) {
         files,
         token,
         onProgress: setZipStatus,
+        onPercent: setZipPercent,
       });
+      setZipDone(true);
+      setTimeout(() => {
+        setZipDone(false);
+        setZipPercent(0);
+      }, 900);
     } catch {
       showToast("Failed to generate ZIP", "error");
+      setZipPercent(0);
     } finally {
       setDownloadingZip(false);
       setZipStatus("");
@@ -276,6 +291,7 @@ export function FilePanel({ slug, token }: FilePanelProps) {
     e.preventDefault();
     e.stopPropagation();
     dragCounter.current += 1;
+    dragMotionRef.current = { lastX: e.clientX, lastTime: performance.now() };
     if (e.dataTransfer.items && e.dataTransfer.items.length > 0) {
       setDragging(true);
     }
@@ -285,6 +301,14 @@ export function FilePanel({ slug, token }: FilePanelProps) {
     e.preventDefault();
     e.stopPropagation();
     e.dataTransfer.dropEffect = "copy";
+    const badge = dragBadgeRef.current;
+    if (!badge) return;
+    const now = performance.now();
+    const dt = Math.max(12, now - dragMotionRef.current.lastTime);
+    const vx = (e.clientX - dragMotionRef.current.lastX) / dt;
+    dragMotionRef.current = { lastX: e.clientX, lastTime: now };
+    const tilt = Math.max(-14, Math.min(14, vx * 11));
+    badge.style.transform = `rotate(${tilt.toFixed(2)}deg) scale(${Math.min(1.08, 1 + Math.abs(vx) * 0.04).toFixed(3)})`;
   }, []);
 
   const handleDragLeave = useCallback((e: React.DragEvent) => {
@@ -294,6 +318,7 @@ export function FilePanel({ slug, token }: FilePanelProps) {
     if (dragCounter.current <= 0) {
       dragCounter.current = 0;
       setDragging(false);
+      if (dragBadgeRef.current) dragBadgeRef.current.style.transform = "";
     }
   }, []);
 
@@ -302,6 +327,7 @@ export function FilePanel({ slug, token }: FilePanelProps) {
     e.stopPropagation();
     dragCounter.current = 0;
     setDragging(false);
+    if (dragBadgeRef.current) dragBadgeRef.current.style.transform = "";
     handleFiles(e.dataTransfer.files);
   }, [handleFiles]);
 
@@ -329,7 +355,7 @@ export function FilePanel({ slug, token }: FilePanelProps) {
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
-      className="flex flex-col flex-1 h-full min-h-0 min-w-0 overflow-hidden bg-[var(--bg-surface)] transition-colors select-none relative"
+      className="flex flex-col flex-1 h-full min-h-0 min-w-0 overflow-hidden bg-transparent transition-colors select-none relative"
     >
       {/* Hidden File Input */}
       <input
@@ -348,119 +374,117 @@ export function FilePanel({ slug, token }: FilePanelProps) {
       {dragging && files.length > 0 && (
         <div
           aria-hidden="true"
-          className="absolute inset-0 z-30 bg-[var(--bg-surface)]/95 border-2 border-dashed border-[var(--accent-primary)] rounded-md m-2 flex flex-col items-center justify-center gap-2 pointer-events-none transition-all"
+          className="glass-layer-3 absolute inset-0 z-30 border-2 border-dashed border-[var(--accent-primary)] rounded-xl m-2 flex flex-col items-center justify-center gap-2 pointer-events-none transition-all"
         >
-          <div className="w-11 h-11 rounded-full bg-[var(--badge-bg)] text-[var(--accent-primary)] flex items-center justify-center">
-            <UploadCloud size={22} className="animate-pulse" />
+          <div
+            ref={dragBadgeRef}
+            className="w-12 h-12 rounded-full bg-[var(--badge-bg)] text-[var(--accent-primary)] flex items-center justify-center transition-transform duration-150 ease-out"
+          >
+            <UploadCloud size={24} className="animate-pulse" />
           </div>
-          <p className="text-xs font-semibold text-[var(--accent-primary)]">
+          <p className="text-sm font-semibold text-[var(--accent-primary)]">
             Drop files to upload
           </p>
-          <p className="text-[11px] font-mono text-[var(--text-muted)]">
+          <p className="text-xs font-mono text-[var(--text-muted)]">
             ≤ 500 MB per file · Streamed direct
           </p>
         </div>
       )}
 
       {/* Header Toolbar */}
-      <header className="flex items-center justify-between px-3 py-2 border-b border-[var(--border-color)] bg-[var(--bg-surface)] shrink-0 min-h-[44px] gap-2">
-        <div className="flex items-center gap-1.5 text-[var(--text-main)] min-w-0 flex-1 truncate">
-          <FolderOpen size={15} className="text-[var(--accent-primary)] shrink-0" />
+      <header className="flex items-center justify-between px-4 py-2 border-b border-[var(--border-color)] bg-transparent shrink-0 min-h-12 gap-2">
+        <div className="flex items-center gap-2 text-[var(--text-main)] min-w-0 flex-1 truncate">
+          <FolderOpen size={16} className="text-[var(--accent-primary)] shrink-0" />
           <h2 className="text-xs uppercase tracking-wider font-mono font-bold text-[var(--text-main)]">
             Files
           </h2>
-          <span className="px-1.5 py-0.5 rounded text-[11px] font-mono font-bold bg-[var(--badge-bg)] border border-[var(--badge-border)] text-[var(--badge-text)] ml-1 shrink-0 whitespace-nowrap">
+          <span className="px-2 py-0.5 rounded text-xs font-mono font-bold bg-[var(--badge-bg)] border border-[var(--badge-border)] text-[var(--badge-text)] ml-1 shrink-0 whitespace-nowrap">
             {files.length}
           </span>
-          <span className="hidden sm:inline text-[10px] text-[var(--text-muted)] truncate">
+          <span className="hidden sm:inline text-xs text-[var(--text-muted)] truncate">
             · 500 MB per file
           </span>
         </div>
 
-        {/* Actions: Download All as ZIP & View Layout */}
-        <div className="flex items-center gap-1.5 shrink-0">
+        {/* Actions: Button-to-Progress ZIP All & Tab Pill Glide Layout */}
+        <div className="flex items-center gap-2 shrink-0">
           {files.length > 0 && (
             <button
               type="button"
               onClick={handleDownloadAllZip}
               disabled={downloadingZip}
-              aria-label="Download all files as ZIP archive"
-              className="flex items-center gap-1.5 px-2.5 py-1 min-h-[44px] sm:min-h-[30px] rounded-md bg-[var(--badge-bg)] hover:bg-[var(--accent-primary)]/15 border border-[var(--badge-border)] text-[var(--accent-primary)] transition-colors text-xs font-semibold cursor-pointer disabled:opacity-60"
-              title="Download all files as ZIP archive"
+              aria-label={downloadingZip ? (zipStatus || "Archiving files") : "Download all files as ZIP archive"}
+              className={`relative overflow-hidden flex items-center justify-center gap-2 min-h-12 sm:min-h-8 border text-xs font-semibold cursor-pointer disabled:cursor-wait transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                downloadingZip
+                  ? "w-28 px-3 py-1 rounded-full bg-[var(--input-bg)] border-[var(--accent-primary)]/60 text-white"
+                  : zipDone
+                    ? "w-24 px-3 py-1 rounded-lg bg-emerald-600 border-emerald-500 text-white"
+                    : "px-3 py-1 rounded-lg bg-[var(--badge-bg)] hover:bg-[var(--accent-primary)]/15 border-[var(--badge-border)] text-[var(--accent-primary)]"
+              }`}
+              title={downloadingZip ? (zipStatus || "Zipping archive…") : "Download all files as ZIP archive"}
             >
-              {downloadingZip ? (
-                <Loader2 size={13} className="animate-spin text-[var(--accent-primary)]" />
-              ) : (
-                <Download size={13} />
+              {downloadingZip && (
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 left-0 bg-[var(--accent-primary)] transition-[width] duration-200 ease-out"
+                  style={{ width: `${Math.max(8, zipPercent)}%` }}
+                />
               )}
-              <span className="hidden sm:inline">{downloadingZip ? (zipStatus || "Zipping…") : "ZIP All"}</span>
+              <span className="relative z-10 inline-flex items-center gap-1.5">
+                {downloadingZip ? (
+                  <>
+                    <span className="font-mono tabular-nums">{zipPercent}%</span>
+                  </>
+                ) : zipDone ? (
+                  <>
+                    <Check size={14} />
+                    <span>Ready</span>
+                  </>
+                ) : (
+                  <>
+                    <Download size={14} />
+                    <span className="hidden sm:inline">ZIP All</span>
+                  </>
+                )}
+              </span>
             </button>
           )}
 
-          <div className="flex items-center p-0.5 rounded-md bg-[var(--input-bg)] border border-[var(--border-color)]">
-            {VIEW_MODES.map(({ id, label, icon: Icon }) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => setViewLayout(id)}
-                aria-label={label}
-                aria-pressed={viewLayout === id}
-                className={`min-h-[44px] min-w-[44px] sm:min-h-[28px] sm:min-w-[28px] p-1 flex items-center justify-center rounded transition-colors cursor-pointer ${
-                  viewLayout === id
-                    ? "bg-[var(--accent-primary)] text-white"
-                    : "text-[var(--text-muted)] hover:text-[var(--text-main)]"
-                }`}
-                title={label}
-              >
-                <Icon size={14} />
-              </button>
-            ))}
-          </div>
+          <GlidingTabs
+            value={viewLayout}
+            onChange={setViewLayout}
+            ariaLabel="Files view layout"
+            options={VIEW_MODES.map(({ id, label, icon: Icon }) => ({
+              value: id,
+              ariaLabel: label,
+              label: <Icon size={14} />,
+            }))}
+          />
         </div>
       </header>
 
-      {/* Search Bar & Category Filter Pills */}
+      {/* Search Expand & Category Filter Pills */}
       {files.length > 0 && (
-        <section aria-label="Search and category filters" className="px-3 pt-2 pb-2 shrink-0 space-y-2 border-b border-[var(--border-color)]">
-          <div className="relative flex items-center">
-            <Search size={14} className="absolute left-2.5 text-[var(--text-muted)] pointer-events-none" />
-            <input
+        <section aria-label="Search and category filters" className="px-4 py-2 shrink-0 space-y-2 border-b border-[var(--border-color)]">
+          <div className="flex items-center gap-2 min-w-0">
+            <SearchExpand
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={setSearchQuery}
               placeholder="Search files…"
-              className="w-full pl-8 pr-9 py-1.5 bg-[var(--input-bg)] border border-[var(--border-color)] focus:border-[var(--accent-primary)] rounded-md text-xs font-mono text-[var(--text-main)] placeholder-[var(--text-muted)] outline-none transition-colors min-h-[44px] sm:min-h-[32px]"
+              ariaLabel="Search files"
             />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery("")}
-                aria-label="Clear search"
-                className="absolute right-1 text-[var(--text-muted)] hover:text-[var(--text-main)] cursor-pointer min-h-[44px] min-w-[44px] sm:min-h-[28px] sm:min-w-[28px] flex items-center justify-center rounded"
-              >
-                <X size={13} />
-              </button>
-            )}
           </div>
 
-          {/* Category Tabs */}
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-            {CATEGORIES.map((cat) => (
-              <button
-                type="button"
-                key={cat.id}
-                onClick={() => setActiveCategory(cat.id)}
-                aria-pressed={activeCategory === cat.id}
-                className={`
-                  px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer whitespace-nowrap border min-h-[44px] sm:min-h-[28px] flex items-center
-                  ${activeCategory === cat.id
-                    ? "bg-[var(--accent-primary)] text-white border-[var(--accent-primary)]"
-                    : "bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-card-hover)] border-[var(--border-color)]"
-                  }
-                `}
-              >
-                {cat.label}
-              </button>
-            ))}
+          <div className="overflow-x-auto no-scrollbar pb-1">
+            <GlidingTabs
+              value={activeCategory}
+              onChange={setActiveCategory}
+              ariaLabel="File category filter"
+              options={CATEGORIES.map((cat) => ({
+                value: cat.id,
+                label: cat.label,
+              }))}
+            />
           </div>
         </section>
       )}
@@ -468,7 +492,7 @@ export function FilePanel({ slug, token }: FilePanelProps) {
       {/* Panel Scrollable Content: single scroll node */}
       <div
         ref={scrollContainerRef}
-        className="flex-1 overflow-y-auto overflow-x-hidden overscroll-contain p-2.5 space-y-2.5 min-h-0 min-w-0 max-w-full"
+        className="flex-1 overflow-y-auto overflow-x-hidden overscroll-contain p-4 space-y-2 min-h-0 min-w-0 max-w-full"
       >
         {/* Compact drop zone container (only when files already exist in space) */}
         {files.length > 0 && (
@@ -479,16 +503,16 @@ export function FilePanel({ slug, token }: FilePanelProps) {
             onKeyDown={handleKeyDownBrowse}
             aria-label="Upload files (drop files here or click to browse)"
             className={`
-              relative flex items-center justify-between gap-2 px-3 py-2 min-h-[44px]
-              rounded-md border border-dashed transition-colors cursor-pointer shrink-0
+              relative flex items-center justify-between gap-2 px-4 py-2 min-h-12
+              rounded-xl border border-dashed transition-colors cursor-pointer shrink-0
               ${dragging
                 ? "border-[var(--accent-primary)] bg-[var(--badge-bg)]"
-                : "border-[var(--border-color)] hover:border-[var(--accent-primary)] bg-[var(--input-bg)]/50 hover:bg-[var(--bg-card-hover)]"
+                : "glass-layer-2 hover:border-[var(--accent-primary)]"
               }
             `}
           >
             <div className="flex items-center gap-2 min-w-0 flex-1">
-              <UploadCloud size={15} className={dragging ? "text-[var(--accent-primary)] shrink-0" : "text-[var(--text-muted)] shrink-0"} />
+              <UploadCloud size={16} className={dragging ? "text-[var(--accent-primary)] shrink-0" : "text-[var(--text-muted)] shrink-0"} />
               <span className="text-xs font-medium text-[var(--text-main)] truncate min-w-0">
                 {dragging ? (
                   "Release to drop files"
@@ -500,7 +524,7 @@ export function FilePanel({ slug, token }: FilePanelProps) {
                 )}
               </span>
             </div>
-            <span className="text-[11px] font-mono text-[var(--text-muted)] shrink-0 whitespace-nowrap">
+            <span className="text-xs font-mono text-[var(--text-muted)] shrink-0 whitespace-nowrap">
               ≤ 500 MB
             </span>
           </div>
@@ -511,7 +535,7 @@ export function FilePanel({ slug, token }: FilePanelProps) {
           <article
             key={item.id}
             aria-label={`Uploading ${item.name}`}
-            className="flex flex-col gap-2 p-2.5 rounded-md bg-[var(--bg-card)] border border-[var(--border-color)] min-w-0 max-w-full overflow-hidden shrink-0"
+            className="glass-layer-2 flex flex-col gap-2 p-4 rounded-xl min-w-0 max-w-full overflow-hidden shrink-0"
           >
             <div className="flex items-center justify-between gap-2 min-w-0 max-w-full">
               <div className="flex items-center gap-2 min-w-0 flex-1">
@@ -524,8 +548,8 @@ export function FilePanel({ slug, token }: FilePanelProps) {
                   {item.name}
                 </span>
               </div>
-              <div className="flex items-center gap-1.5 shrink-0">
-                <span className="px-1.5 py-0.5 rounded text-[11px] font-mono font-bold bg-[var(--badge-bg)] text-[var(--badge-text)] border border-[var(--badge-border)]">
+              <div className="flex items-center gap-2 shrink-0">
+                <span className="px-2 py-0.5 rounded text-xs font-mono font-bold bg-[var(--badge-bg)] text-[var(--badge-text)] border border-[var(--badge-border)]">
                   {item.percent}%
                 </span>
                 <button
@@ -533,15 +557,15 @@ export function FilePanel({ slug, token }: FilePanelProps) {
                   onClick={() => cancelUpload(item.id)}
                   title="Cancel upload"
                   aria-label={`Cancel upload for ${item.name}`}
-                  className="p-1 min-h-[36px] min-w-[36px] sm:min-h-[26px] sm:min-w-[26px] flex items-center justify-center rounded text-[var(--text-muted)] hover:text-[var(--status-danger-text)] hover:bg-[var(--status-danger-bg)] transition-colors cursor-pointer"
+                  className="p-1 min-h-10 min-w-10 sm:min-h-8 sm:min-w-8 flex items-center justify-center rounded text-[var(--text-muted)] hover:text-[var(--status-danger-text)] hover:bg-[var(--status-danger-bg)] transition-colors cursor-pointer"
                 >
-                  <X size={13} />
+                  <X size={14} />
                 </button>
               </div>
             </div>
 
             {/* Progress Bar Track and Indicator */}
-            <div className="w-full h-1.5 bg-[var(--input-bg)] border border-[var(--border-color)] rounded-full overflow-hidden">
+            <div className="w-full h-2 bg-[var(--input-bg)] border border-[var(--border-color)] rounded-full overflow-hidden">
               <div
                 className="h-full bg-[var(--accent-primary)] rounded-full transition-all duration-150 ease-out"
                 style={{ width: `${item.percent}%` }}
@@ -549,7 +573,7 @@ export function FilePanel({ slug, token }: FilePanelProps) {
             </div>
 
             {/* Metrics */}
-            <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[11px] font-mono text-[var(--text-muted)]">
+            <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs font-mono text-[var(--text-muted)]">
               <span className="truncate min-w-0">
                 {item.loadedFormatted} / {item.totalFormatted}
               </span>
@@ -563,9 +587,9 @@ export function FilePanel({ slug, token }: FilePanelProps) {
 
         {/* Files Display (List vs Grid) */}
         {loading ? (
-          <div className="space-y-2">
+          <div className="space-y-2" aria-label="Loading files">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="h-12 skeleton rounded-md" />
+              <div key={i} className="h-12 skeleton skeleton-shimmer rounded-xl" />
             ))}
           </div>
         ) : filteredFiles.length === 0 && uploadItems.length === 0 ? (
@@ -573,18 +597,18 @@ export function FilePanel({ slug, token }: FilePanelProps) {
             /* Single unified empty-state upload dropzone */
             <div
               className={`
-                text-center p-6 sm:p-8 rounded-lg border border-dashed transition-colors cursor-pointer
+                text-center p-6 rounded-2xl border border-dashed transition-colors cursor-pointer
                 ${dragging
                   ? "border-[var(--accent-primary)] bg-[var(--badge-bg)] ring-1 ring-[var(--accent-primary)]/40"
-                  : "border-[var(--border-color)] hover:border-[var(--accent-primary)] bg-[var(--input-bg)]/40 hover:bg-[var(--bg-card-hover)]/40"
+                  : "glass-layer-2 hover:border-[var(--accent-primary)]"
                 }
               `}
             >
               <div className={`
-                w-10 h-10 rounded-md border flex items-center justify-center mx-auto mb-3 transition-colors
+                w-10 h-10 rounded-xl border flex items-center justify-center mx-auto mb-4 transition-colors
                 ${dragging
                   ? "bg-[var(--badge-bg)] border-[var(--accent-primary)] text-[var(--accent-primary)]"
-                  : "bg-[var(--bg-card)] border-[var(--border-color)] text-[var(--text-muted)]"
+                  : "glass-layer-1 text-[var(--text-muted)]"
                 }
               `}>
                 <UploadCloud size={20} />
@@ -592,21 +616,21 @@ export function FilePanel({ slug, token }: FilePanelProps) {
               <p className={`text-sm font-semibold transition-colors ${dragging ? "text-[var(--accent-primary)]" : "text-[var(--text-main)]"}`}>
                 {dragging ? "Release to drop files" : "Drop files to upload"}
               </p>
-              <p className="text-xs text-[var(--text-muted)] mt-1 font-mono">
+              <p className="text-xs text-[var(--text-muted)] mt-2 font-mono">
                 Max 500 MB per file · Streamed direct
               </p>
               <div className="mt-4 flex flex-col items-center gap-2">
                 <button
                   type="button"
                   onClick={() => inputRef.current?.click()}
-                  className="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-md text-xs font-semibold bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-white transition-colors"
+                  className="inline-flex items-center justify-center min-h-12 px-4 py-2 rounded-xl text-xs font-semibold bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-white transition-colors"
                 >
                   Browse Files
                 </button>
                 <button
                   type="button"
                   onClick={() => window.dispatchEvent(new Event("fileshare:open-qr"))}
-                  className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 text-xs font-medium text-[var(--accent-text)] hover:text-[var(--text-main)] transition-colors"
+                  className="inline-flex items-center justify-center gap-2 min-h-12 px-4 text-xs font-medium text-[var(--accent-text)] hover:text-[var(--text-main)] transition-colors"
                 >
                   <QrCode size={14} aria-hidden="true" />
                   Scan QR to upload from phone
@@ -615,10 +639,10 @@ export function FilePanel({ slug, token }: FilePanelProps) {
             </div>
           ) : (
             /* Filter/Search empty state (files exist, but none match filter) */
-            <div className="text-center py-8 px-4 border border-dashed border-[var(--border-color)] rounded-md bg-[var(--bg-card)]/40">
+            <div className="glass-layer-2 text-center py-8 px-4 border-dashed rounded-2xl">
               <FolderOpen size={20} className="mx-auto text-[var(--text-muted)] mb-2" />
-              <p className="text-xs font-semibold text-[var(--text-main)]">No matching files found</p>
-              <p className="text-xs text-[var(--text-muted)] mt-1 font-mono">
+              <p className="text-sm font-semibold text-[var(--text-main)]">No matching files found</p>
+              <p className="text-xs text-[var(--text-muted)] mt-2 font-mono">
                 Try adjusting search query or category filter
               </p>
               {(searchQuery || activeCategory !== "all") && (
@@ -628,7 +652,7 @@ export function FilePanel({ slug, token }: FilePanelProps) {
                     setSearchQuery("");
                     setActiveCategory("all");
                   }}
-                  className="mt-3 inline-flex items-center px-2.5 py-1 rounded-md border border-[var(--border-color)] bg-[var(--bg-surface)] text-[var(--text-main)] hover:bg-[var(--bg-card-hover)] text-xs font-mono transition-colors min-h-[44px] sm:min-h-[28px] cursor-pointer"
+                  className="glass-layer-1 mt-4 inline-flex items-center px-4 py-2 rounded-lg text-[var(--text-main)] hover:bg-[var(--bg-card-hover)] text-xs font-mono transition-colors min-h-12 sm:min-h-8 cursor-pointer"
                 >
                   Clear filters
                 </button>
@@ -636,7 +660,7 @@ export function FilePanel({ slug, token }: FilePanelProps) {
             </div>
           )
         ) : (
-          <div className={viewLayout === "grid" ? "grid grid-cols-1 sm:grid-cols-2 gap-2 min-w-0 max-w-full" : "space-y-1.5 min-w-0 max-w-full"}>
+          <div className={`skeleton-handoff-enter ${viewLayout === "grid" ? "grid grid-cols-1 sm:grid-cols-2 gap-2 min-w-0 max-w-full" : "space-y-2 min-w-0 max-w-full"}`}>
             {filteredFiles.map((f) => (
               <FileCard key={f.fileId} file={f} slug={slug} token={token} layout={viewLayout} />
             ))}

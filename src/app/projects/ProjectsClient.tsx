@@ -8,7 +8,6 @@ import {
   Plus,
   ArrowRight,
   Clock,
-  Pin,
   X,
   Loader2,
   FolderOpen,
@@ -16,6 +15,7 @@ import {
   ExternalLink,
   Zap,
 } from "lucide-react";
+import { LiquidFavoriteButton } from "@/components/ui/LiquidFavoriteButton";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/Button";
 import { Footer } from "@/components/Footer";
@@ -78,16 +78,16 @@ export function ProjectsClient() {
   ];
 
   return (
-    <div className="min-h-dvh flex flex-col bg-[var(--bg-main)] text-[var(--text-main)] transition-colors duration-200">
+    <div className="min-h-dvh flex flex-col bg-transparent text-[var(--text-main)] transition-colors duration-200">
       {/* Header */}
-      <header className="sticky top-0 z-40 bg-[var(--header-bg)] border-b border-[var(--border-color)]">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
+      <header className="glass-layer-1 sticky top-0 z-40 border-x-0 border-t-0">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-6">
             <Link href="/" className="flex items-center gap-2" aria-label="FileShare Home">
-              <div className="w-7 h-7 rounded-md bg-[var(--accent-primary)] flex items-center justify-center shrink-0">
+              <div className="w-8 h-8 rounded-lg bg-[var(--accent-primary)] flex items-center justify-center shrink-0">
                 <FileText className="w-4 h-4 text-white" aria-hidden="true" />
               </div>
-              <span className="font-bold text-base tracking-tight text-[var(--text-main)]">
+              <span className="font-bold text-sm tracking-tight text-[var(--text-main)]">
                 FileShare
               </span>
             </Link>
@@ -99,13 +99,13 @@ export function ProjectsClient() {
             </nav>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
             <ThemeToggle />
             <Button
               onClick={() => handleCreateSpace()}
               disabled={Boolean(loadingState)}
-              className="!px-3 !py-1.5 !rounded-md text-xs !font-semibold bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-white min-h-[34px]"
-              icon={loadingState === "random" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
+              className="!px-4 !py-1 !rounded-lg text-xs !font-semibold bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-white min-h-8"
+              icon={loadingState === "random" ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
             >
               {loadingState === "random" ? "Creating..." : "New Space"}
             </Button>
@@ -114,17 +114,17 @@ export function ProjectsClient() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-5xl mx-auto w-full px-4 sm:px-6 py-8 sm:py-12 space-y-8">
+      <main className="flex-1 max-w-5xl mx-auto w-full px-4 sm:px-6 py-12 space-y-8">
         {/* Page Hero */}
         <div className="space-y-2 text-center sm:text-left">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono bg-[var(--bg-surface)] border border-[var(--border-color)] text-[var(--text-muted)]">
-            <Sparkles className="w-3.5 h-3.5 text-[var(--accent-text)]" />
+          <div className="glass-layer-1 inline-flex items-center gap-2 px-4 py-1 rounded-full text-xs font-mono text-[var(--text-muted)]">
+            <Sparkles className="w-4 h-4 text-[var(--accent-text)]" />
             <span>Workspace Hub</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text-main)] text-balance">
+          <h1 className="text-4xl font-extrabold tracking-tight text-[var(--text-main)] text-balance">
             Your Workspaces &amp; Projects
           </h1>
-          <p className="text-xs sm:text-sm text-[var(--text-muted)] max-w-[65ch] text-pretty">
+          <p className="text-sm text-[var(--text-muted)] max-w-[65ch] text-pretty">
             Create a new collaborative space or jump back into any of your active rooms. All notes sync in real time and files up to 500MB upload instantly.
           </p>
         </div>
@@ -132,9 +132,9 @@ export function ProjectsClient() {
         {/* Action Grid: Create Workspace + Existing Workspaces */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Left Column: Create Workspace (5 cols) */}
-          <section className="lg:col-span-5 bg-[var(--bg-surface)] border border-[var(--border-color)] rounded-2xl p-5 sm:p-6 space-y-5 shadow-sm">
+          <section className="glass-layer-2 lg:col-span-5 rounded-2xl p-6 space-y-4">
             <header className="space-y-1">
-              <h2 className="text-base font-bold text-[var(--text-main)] flex items-center gap-2">
+              <h2 className="text-xl font-bold text-[var(--text-main)] flex items-center gap-2">
                 <Plus className="w-4 h-4 text-[var(--accent-text)]" />
                 Create a Workspace
               </h2>
@@ -147,7 +147,7 @@ export function ProjectsClient() {
             <Button
               onClick={() => handleCreateSpace()}
               disabled={Boolean(loadingState)}
-              className="w-full !py-2.5 min-h-[44px] !rounded-lg !font-semibold text-xs sm:text-sm bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-white flex items-center justify-center gap-2"
+              className="w-full !py-2 min-h-12 !rounded-xl !font-semibold text-sm bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-white flex items-center justify-center gap-2"
               icon={loadingState === "random" ? <Loader2 className="w-4 h-4 animate-spin" /> : <Zap className="w-4 h-4" />}
             >
               {loadingState === "random" ? "Creating workspace..." : "Create Random Workspace"}
@@ -155,13 +155,13 @@ export function ProjectsClient() {
 
             <div className="relative flex items-center justify-center">
               <div className="border-t border-[var(--border-color)] w-full"></div>
-              <span className="bg-[var(--bg-surface)] px-3 text-[11px] font-mono text-[var(--text-muted)] uppercase tracking-wider relative">
+              <span className="bg-[var(--bg-surface)] px-3 text-xs font-mono text-[var(--text-muted)] uppercase tracking-wider relative rounded">
                 or choose a name
               </span>
             </div>
 
             {/* Custom Slug Form */}
-            <form onSubmit={handleCustomSubmit} className="space-y-2.5">
+            <form onSubmit={handleCustomSubmit} className="space-y-2">
               <div className="relative">
                 <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-mono text-[var(--text-muted)] select-none">
                   /s/
@@ -177,7 +177,7 @@ export function ProjectsClient() {
                   aria-label="Enter custom workspace name"
                   aria-invalid={Boolean(customSlugError)}
                   aria-describedby={customSlugError ? "custom-workspace-error" : undefined}
-                  className="w-full pl-22 pr-3 py-2 min-h-[42px] text-xs sm:text-sm rounded-lg bg-[var(--input-bg)] border border-[var(--border-color)] text-[var(--text-main)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--accent-primary)] font-mono transition-colors"
+                  className="glass-input w-full pl-10 pr-4 py-2 min-h-10 text-sm rounded-lg text-[var(--text-main)] placeholder-[var(--text-muted)] focus:outline-none font-mono"
                 />
               </div>
               {customSlugError && (
@@ -188,17 +188,17 @@ export function ProjectsClient() {
               <Button
                 type="submit"
                 disabled={Boolean(loadingState)}
-                className="w-full !py-2 min-h-[40px] !rounded-lg text-xs font-semibold bg-[var(--bg-main)] hover:bg-[var(--bg-card-hover)] text-[var(--text-main)] border border-[var(--border-color)] hover:border-[var(--accent-primary)] flex items-center justify-center gap-2"
-                icon={loadingState && loadingState !== "random" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : undefined}
-                iconRight={!loadingState || loadingState === "random" ? <ArrowRight className="w-3.5 h-3.5" /> : undefined}
+                className="glass-layer-1 w-full !py-2 min-h-10 !rounded-lg text-xs font-semibold hover:bg-[var(--bg-card-hover)] text-[var(--text-main)] hover:border-[var(--accent-primary)] flex items-center justify-center gap-2"
+                icon={loadingState && loadingState !== "random" ? <Loader2 className="w-4 h-4 animate-spin" /> : undefined}
+                iconRight={!loadingState || loadingState === "random" ? <ArrowRight className="w-4 h-4" /> : undefined}
               >
                 Open or Create Space
               </Button>
             </form>
 
             {/* Starter Templates */}
-            <div className="pt-2 border-t border-[var(--border-color)] space-y-2">
-              <span className="text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wider block">
+            <div className="pt-4 border-t border-[var(--border-color)] space-y-2">
+              <span className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider block">
                 Quick Starters
               </span>
               <div className="grid grid-cols-2 gap-2">
@@ -208,12 +208,12 @@ export function ProjectsClient() {
                     type="button"
                     disabled={Boolean(loadingState)}
                     onClick={() => handleCreateSpace(item.prefix)}
-                    className="p-2.5 rounded-lg bg-[var(--bg-main)] border border-[var(--border-color)] hover:border-[var(--accent-primary)] text-left transition-colors cursor-pointer disabled:opacity-50"
+                    className="glass-layer-1 p-3 rounded-xl hover:border-[var(--accent-primary)] text-left transition-colors cursor-pointer disabled:opacity-50"
                   >
                     <item.icon className="w-4 h-4 mb-1 text-[var(--accent-text)]" aria-hidden="true" />
                     <div className="text-xs font-semibold text-[var(--text-main)]">{item.title}</div>
-                    <div className="text-[10px] font-mono text-[var(--text-muted)] truncate">/{item.prefix}-...</div>
-                    <p className="mt-1 whitespace-pre-line text-[10px] leading-relaxed text-[var(--text-muted)]">
+                    <div className="text-xs font-mono text-[var(--text-muted)] truncate">/{item.prefix}-...</div>
+                    <p className="mt-1 whitespace-pre-line text-xs text-[var(--text-muted)]">
                       {item.preview}
                     </p>
                   </button>
@@ -223,10 +223,10 @@ export function ProjectsClient() {
           </section>
 
           {/* Right Column: Existing / Recent Workspaces (7 cols) */}
-          <section className="lg:col-span-7 bg-[var(--bg-surface)] border border-[var(--border-color)] rounded-2xl p-5 sm:p-6 space-y-4 shadow-sm">
-            <header className="flex items-center justify-between gap-3 border-b border-[var(--border-color)] pb-3">
-              <div className="space-y-0.5">
-                <h2 className="text-base font-bold text-[var(--text-main)] flex items-center gap-2">
+          <section className="glass-layer-2 lg:col-span-7 rounded-2xl p-6 space-y-4">
+            <header className="flex items-center justify-between gap-4 border-b border-[var(--border-color)] pb-4">
+              <div className="space-y-1">
+                <h2 className="text-xl font-bold text-[var(--text-main)] flex items-center gap-2">
                   <FolderOpen className="w-4 h-4 text-[var(--accent-text)]" />
                   Your Existing Spaces
                 </h2>
@@ -239,7 +239,7 @@ export function ProjectsClient() {
                 <button
                   type="button"
                   onClick={clearRecentSpaces}
-                  className="text-[11px] text-[var(--text-muted)] hover:text-[var(--status-danger-text)] transition-colors cursor-pointer"
+                  className="text-xs text-[var(--text-muted)] hover:text-[var(--status-danger-text)] transition-colors cursor-pointer"
                 >
                   Clear History
                 </button>
@@ -249,8 +249,8 @@ export function ProjectsClient() {
             {/* Spaces List */}
             <div className="space-y-2">
               {recentSpaces.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-12 px-4 text-center space-y-3">
-                  <div className="w-12 h-12 rounded-2xl bg-[var(--bg-main)] border border-[var(--border-color)] flex items-center justify-center text-[var(--text-muted)]">
+                <div className="flex flex-col items-center justify-center py-12 px-4 text-center space-y-4">
+                  <div className="glass-layer-1 w-12 h-12 rounded-2xl flex items-center justify-center text-[var(--text-muted)]">
                     <Clock className="w-6 h-6 opacity-40" />
                   </div>
                   <div className="space-y-1">
@@ -266,7 +266,7 @@ export function ProjectsClient() {
                       <Link
                         key={slug}
                         href={`/s/${slug}`}
-                        className="rounded-md border border-[var(--border-color)] px-2.5 py-1.5 font-mono text-xs text-[var(--accent-text)] hover:border-[var(--accent-primary)]"
+                        className="glass-layer-1 rounded-lg px-3 py-1 font-mono text-xs text-[var(--accent-text)] hover:border-[var(--accent-primary)]"
                       >
                         /{slug}
                       </Link>
@@ -288,40 +288,33 @@ export function ProjectsClient() {
                   return (
                     <article
                       key={item.slug}
-                      className="flex items-center justify-between gap-3 p-3 rounded-xl bg-[var(--bg-main)] border border-[var(--border-color)] hover:border-[var(--accent-primary)]/60 transition-colors group"
+                      className="glass-layer-1 flex items-center justify-between gap-4 p-4 rounded-xl hover:border-[var(--accent-primary)]/60 transition-colors group"
                     >
-                      {/* Left: Pin + Info */}
-                      <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                        <button
-                          type="button"
-                          onClick={() => togglePin(item.slug)}
-                          title={item.pinned ? "Unpin workspace" : "Pin workspace to top"}
-                          aria-label={item.pinned ? "Unpin workspace" : "Pin workspace to top"}
-                          className={`shrink-0 p-1 rounded-md transition-colors cursor-pointer ${
-                            item.pinned
-                              ? "text-[var(--accent-text)]"
-                              : "text-[var(--text-muted)] opacity-60 hover:opacity-100"
-                          }`}
-                        >
-                          <Pin className={`w-3.5 h-3.5 ${item.pinned ? "fill-current" : ""}`} />
-                        </button>
+                      {/* Left: Favorite + Info */}
+                      <div className="flex items-center gap-2 min-w-0 flex-1">
+                        <LiquidFavoriteButton
+                          active={Boolean(item.pinned)}
+                          onToggle={() => togglePin(item.slug)}
+                          ariaLabel={item.pinned ? "Unfavorite workspace" : "Favorite workspace"}
+                          title={item.pinned ? "Remove favorite" : "Favorite workspace"}
+                        />
 
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2 flex-wrap">
                             <Link
                               href={`/s/${item.slug}`}
-                              className="font-mono font-semibold text-xs sm:text-sm text-[var(--text-main)] hover:text-[var(--accent-text)] transition-colors truncate"
+                              className="font-mono font-semibold text-sm text-[var(--text-main)] hover:text-[var(--accent-text)] transition-colors truncate"
                               title={`Open /s/${item.slug}`}
                             >
                               /s/{item.slug}
                             </Link>
                             {item.pinned && (
-                              <span className="text-[10px] px-1.5 py-0.5 rounded bg-[var(--accent-primary)]/15 text-[var(--accent-text)] font-medium shrink-0">
+                              <span className="text-xs px-2 py-0.5 rounded bg-[var(--accent-primary)]/15 text-[var(--accent-text)] font-medium shrink-0">
                                 Pinned
                               </span>
                             )}
                           </div>
-                          <div className="text-[11px] text-[var(--text-muted)] mt-0.5 flex items-center gap-1.5">
+                          <div className="text-xs text-[var(--text-muted)] mt-1 flex items-center gap-2">
                             <Clock className="w-3 h-3 opacity-60" />
                             <span>Visited {ago}</span>
                           </div>
@@ -332,7 +325,7 @@ export function ProjectsClient() {
                       <div className="flex items-center gap-2 shrink-0">
                         <Link
                           href={`/s/${item.slug}`}
-                          className="px-3 py-1.5 text-xs font-semibold rounded-md bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-white inline-flex items-center gap-1.5 transition-colors"
+                          className="px-4 py-1 min-h-8 text-xs font-semibold rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-white inline-flex items-center gap-2 transition-colors"
                         >
                           Open
                           <ExternalLink className="w-3 h-3" />
@@ -342,9 +335,9 @@ export function ProjectsClient() {
                           onClick={() => removeRecentSpace(item.slug)}
                           title="Remove from history"
                           aria-label="Remove from history"
-                          className="p-1.5 rounded-md text-[var(--text-muted)] hover:text-[var(--status-danger-text)] hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+                          className="p-2 rounded-md text-[var(--text-muted)] hover:text-[var(--status-danger-text)] hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
                         >
-                          <X className="w-3.5 h-3.5" />
+                          <X className="w-4 h-4" />
                         </button>
                       </div>
                     </article>

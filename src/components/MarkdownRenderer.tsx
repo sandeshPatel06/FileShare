@@ -116,7 +116,7 @@ function CopyCodeButton({ code }: { code: string }) {
       type="button"
       onClick={handleCopy}
       aria-label={copied ? "Code copied to clipboard" : "Copy code to clipboard"}
-      className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)] hover:text-[var(--text-main)] transition-colors cursor-pointer px-2 py-0.5 rounded-md hover:bg-[var(--bg-main)] min-h-[36px] min-w-[36px]"
+      className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] hover:text-[var(--text-main)] transition-colors cursor-pointer px-2 py-1 rounded-md hover:bg-[var(--bg-main)] min-h-8 min-w-8"
       title={copied ? "Copied!" : "Copy code"}
     >
       {copied ? (
@@ -154,14 +154,14 @@ const STATIC_COMPONENTS: Partial<Components> = {
     }
 
     return (
-      <div className="my-3 rounded-xl border border-[var(--border-color)] overflow-hidden bg-[var(--input-bg)] shadow-sm">
-        <div className="flex items-center justify-between px-3.5 py-1.5 bg-[var(--bg-surface)] border-b border-[var(--border-color)] select-none">
-          <span className="text-[11px] font-mono uppercase tracking-wider text-[var(--text-muted)] font-extrabold">
+      <div className="glass-layer-2 my-4 rounded-xl overflow-hidden">
+        <div className="flex items-center justify-between px-4 py-2 bg-[var(--bg-surface)] border-b border-[var(--border-color)] select-none">
+          <span className="text-xs font-mono uppercase tracking-wider text-[var(--text-muted)] font-extrabold">
             {lang || "code"}
           </span>
           <CopyCodeButton code={rawCode} />
         </div>
-        <pre className="p-3.5 overflow-x-auto text-xs md:text-sm font-mono leading-relaxed m-0 bg-transparent text-[var(--text-main)]">
+        <pre className="p-4 overflow-x-auto text-sm font-mono m-0 bg-transparent text-[var(--text-main)]">
           {React.Children.map(children, (child) =>
             isValidElement(child)
               ? cloneElement(child as ReactElement<{ isBlock?: boolean }>, { isBlock: true })
@@ -191,7 +191,7 @@ const STATIC_COMPONENTS: Partial<Components> = {
 
     return (
       <code
-        className="px-1.5 py-0.5 rounded-md bg-[var(--badge-bg)] border border-[var(--badge-border)] font-mono text-[0.8125rem] text-[var(--text-main)] font-semibold break-all [overflow-wrap:anywhere]"
+        className="px-2 py-0.5 rounded-md bg-[var(--badge-bg)] border border-[var(--badge-border)] font-mono text-xs text-[var(--text-main)] font-semibold break-all [overflow-wrap:anywhere]"
         {...props}
       >
         {children}
@@ -201,8 +201,8 @@ const STATIC_COMPONENTS: Partial<Components> = {
 
   // Tables
   table: ({ children }) => (
-    <div className="my-3 overflow-x-auto rounded-xl border border-[var(--border-color)] shadow-sm">
-      <table className="min-w-full text-xs md:text-sm border-collapse">{children}</table>
+    <div className="glass-layer-2 my-4 overflow-x-auto rounded-xl">
+      <table className="min-w-full text-sm border-collapse">{children}</table>
     </div>
   ),
   thead: ({ children }) => (
@@ -217,7 +217,7 @@ const STATIC_COMPONENTS: Partial<Components> = {
   th: ({ children, style }) => (
     <th
       style={style}
-      className="px-3 py-2 text-left text-[11px] font-extrabold uppercase tracking-wider text-[var(--text-muted)] border-r border-[var(--border-color)] last:border-r-0 whitespace-nowrap [overflow-wrap:anywhere]"
+      className="px-4 py-2 text-left text-xs font-extrabold uppercase tracking-wider text-[var(--text-muted)] border-r border-[var(--border-color)] last:border-r-0 whitespace-nowrap [overflow-wrap:anywhere]"
     >
       {children}
     </th>
@@ -225,7 +225,7 @@ const STATIC_COMPONENTS: Partial<Components> = {
   td: ({ children, style }) => (
     <td
       style={style}
-      className="px-3 py-2 border-r border-[var(--border-color)] last:border-r-0 break-words [overflow-wrap:anywhere] max-w-[220px]"
+      className="px-4 py-2 border-r border-[var(--border-color)] last:border-r-0 break-words [overflow-wrap:anywhere] max-w-[220px]"
     >
       {children}
     </td>
@@ -233,7 +233,7 @@ const STATIC_COMPONENTS: Partial<Components> = {
 
   // Blockquotes
   blockquote: ({ children }) => (
-    <blockquote className="my-3 pl-4 border-l-4 border-[var(--accent-indigo)] bg-[var(--badge-bg)] text-[var(--text-main)] italic rounded-r-xl py-2 pr-4 break-words [overflow-wrap:anywhere]">
+    <blockquote className="my-4 pl-4 border-l-4 border-[var(--accent-indigo)] bg-[var(--badge-bg)] text-[var(--text-main)] italic rounded-r-xl py-2 pr-4 break-words [overflow-wrap:anywhere]">
       {children}
     </blockquote>
   ),
@@ -258,7 +258,7 @@ const STATIC_COMPONENTS: Partial<Components> = {
       <img
         src={src}
         alt={alt || ""}
-        className="my-3 rounded-xl max-w-full h-auto w-auto block border border-[var(--border-color)] shadow-md"
+        className="my-4 rounded-xl max-w-full h-auto w-auto block border border-[var(--border-color)] shadow-md"
         loading="lazy"
       />
     );
@@ -269,32 +269,32 @@ const STATIC_COMPONENTS: Partial<Components> = {
 
   // Headings
   h1: ({ children, id }) => (
-    <h1 id={id} className="text-xl md:text-2xl font-extrabold tracking-tight text-[var(--text-main)] pb-1.5 border-b border-[var(--border-color)] mt-5 mb-2.5 break-words [overflow-wrap:anywhere]">
+    <h1 id={id} className="text-4xl font-extrabold tracking-tight text-[var(--text-main)] pb-2 border-b border-[var(--border-color)] mt-6 mb-4 break-words [overflow-wrap:anywhere]">
       {children}
     </h1>
   ),
   h2: ({ children, id }) => (
-    <h2 id={id} className="text-lg md:text-xl font-bold tracking-tight text-[var(--text-main)] pb-1 border-b border-[var(--border-color)]/60 mt-4 mb-2 break-words [overflow-wrap:anywhere]">
+    <h2 id={id} className="text-xl font-bold tracking-tight text-[var(--text-main)] pb-2 border-b border-[var(--border-color)]/60 mt-6 mb-2 break-words [overflow-wrap:anywhere]">
       {children}
     </h2>
   ),
   h3: ({ children, id }) => (
-    <h3 id={id} className="text-base md:text-lg font-bold text-[var(--accent-indigo)] mt-3.5 mb-1.5 break-words [overflow-wrap:anywhere]">
+    <h3 id={id} className="text-xl font-bold text-[var(--accent-indigo)] mt-4 mb-2 break-words [overflow-wrap:anywhere]">
       {children}
     </h3>
   ),
   h4: ({ children, id }) => (
-    <h4 id={id} className="text-sm md:text-base font-bold text-[var(--text-main)] mt-3 mb-1 break-words [overflow-wrap:anywhere]">
+    <h4 id={id} className="text-sm font-bold text-[var(--text-main)] mt-4 mb-2 break-words [overflow-wrap:anywhere]">
       {children}
     </h4>
   ),
   h5: ({ children, id }) => (
-    <h5 id={id} className="text-xs md:text-sm font-bold uppercase tracking-wide text-[var(--text-muted)] mt-2.5 mb-1 break-words [overflow-wrap:anywhere]">
+    <h5 id={id} className="text-xs font-bold uppercase tracking-wide text-[var(--text-muted)] mt-4 mb-2 break-words [overflow-wrap:anywhere]">
       {children}
     </h5>
   ),
   h6: ({ children, id }) => (
-    <h6 id={id} className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] mt-2 mb-1 break-words [overflow-wrap:anywhere]">
+    <h6 id={id} className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] mt-2 mb-2 break-words [overflow-wrap:anywhere]">
       {children}
     </h6>
   ),
@@ -418,7 +418,7 @@ export const MarkdownRenderer = React.memo(function MarkdownRenderer({
   }
 
   return (
-    <div className="max-w-full min-w-0 break-words [overflow-wrap:anywhere] text-sm sm:text-[15px] leading-relaxed text-[var(--text-main)] select-text markdown-body">
+    <div className="max-w-full min-w-0 break-words [overflow-wrap:anywhere] text-sm text-[var(--text-main)] select-text markdown-body">
       <ReactMarkdown
         remarkPlugins={REMARK_PLUGINS}
         rehypePlugins={REHYPE_PLUGINS}

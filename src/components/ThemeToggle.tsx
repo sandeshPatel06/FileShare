@@ -16,8 +16,8 @@ export function ThemeToggle({ variant = "badge", className = "" }: ThemeTogglePr
 
   const isSurface = variant === "surface";
   const sizeAndSurfaceClass = isSurface
-    ? "h-10 w-10 sm:h-9 sm:w-9 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-color)] text-[var(--text-muted)] hover:bg-[var(--bg-card-hover)] hover:text-[var(--text-main)]"
-    : "h-11 w-11 min-h-[44px] min-w-[44px] sm:h-10 sm:w-10 sm:min-h-[40px] sm:min-w-[40px] rounded-xl bg-[var(--badge-bg)] border border-[var(--border-color)] text-[var(--text-main)] hover:bg-[var(--border-color)] shadow-sm";
+    ? "h-10 w-10 rounded-lg glass-layer-1 text-[var(--text-muted)] hover:bg-[var(--bg-card-hover)] hover:text-[var(--text-main)]"
+    : "h-12 w-12 min-h-12 min-w-12 sm:h-10 sm:w-10 sm:min-h-10 sm:min-w-10 rounded-xl glass-layer-1 text-[var(--text-main)] hover:bg-[var(--bg-card-hover)]";
 
   if (!mounted) {
     return (

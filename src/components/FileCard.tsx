@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   Download, Trash2, File, FileText, Image as ImageIcon,
   FileArchive, FileAudio, FileVideo, Eye, Copy, Check,
@@ -62,7 +62,7 @@ function FileIcon({ filename, mimetype, size = 18 }: { filename: string; mimetyp
 
   if (ext) {
     return (
-      <span className="font-mono text-[11px] font-bold text-[var(--accent-indigo)] tracking-tighter uppercase select-none">
+      <span className="font-mono text-xs font-bold text-[var(--accent-indigo)] tracking-tighter uppercase select-none">
         {ext.slice(0, 3)}
       </span>
     );
@@ -103,7 +103,7 @@ function withToken(url: string, token: string | null): string {
   return `${url}${url.includes("?") ? "&" : "?"}token=${encodeURIComponent(token)}`;
 }
 
-const BTN_BASE = "p-1 min-h-[44px] min-w-[44px] sm:min-h-[28px] sm:min-w-[28px] flex items-center justify-center rounded transition-colors cursor-pointer";
+const BTN_BASE = "p-1 min-h-12 min-w-12 sm:min-h-8 sm:min-w-8 flex items-center justify-center rounded transition-colors cursor-pointer";
 
 export function FileCard({ file, slug, token, layout = "list" }: FileCardProps) {
   const [deleting, setDeleting] = useState(false);
@@ -160,10 +160,10 @@ export function FileCard({ file, slug, token, layout = "list" }: FileCardProps) 
 
   const renderFileInfo = (extraClass = "") => (
     <div className={`min-w-0 max-w-full cursor-pointer ${extraClass}`} onClick={() => setShowPreview(true)}>
-      <p className="text-xs font-semibold text-[var(--text-main)] truncate max-w-full group-hover:text-[var(--accent-primary)] transition-colors">
+      <p className="text-sm font-semibold text-[var(--text-main)] truncate max-w-full group-hover:text-[var(--accent-primary)] transition-colors">
         {file.originalName}
       </p>
-      <p className="text-[11px] text-[var(--text-muted)] mt-0.5 font-mono truncate max-w-full">
+      <p className="text-xs text-[var(--text-muted)] mt-1 font-mono truncate max-w-full">
         {formatBytes(file.size)}
         {file.uploadedAt && (
           <span title={formatUserLocalDateTime(file.uploadedAt.seconds)}>
@@ -231,40 +231,113 @@ export function FileCard({ file, slug, token, layout = "list" }: FileCardProps) 
     </button>
   );
 
+  const cardRef = useRef<HTMLElement>(null);
+  const tiltStateRef = useRef<{
+    active: boolean;
+    startX: number;
+    startY: number;
+    lastX: number;
+    lastY: number;
+    lastTime: number;
+  }>({ active: false, startX: 0, startY: 0, lastX: 0, lastY: 0, lastTime: 0 });
+
+  const handleCardPointerDown = (e: React.PointerEvent<HTMLElement>) => {
+    const target = e.target as HTMLElement | null;
+    if (target?.closest("button, a, input")) return;
+    if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    tiltStateRef.current = {
+      active: true,
+      startX: e.clientX,
+      startY: e.clientY,
+      lastX: e.clientX,
+      lastY: e.clientY,
+      lastTime: performance.now(),
+    };
+  };
+
+  const handleCardPointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    const s = tiltStateRef.current;
+    const card = cardRef.current;
+    if (!s.active || !card) return;
+
+    const now = performance.now();
+    const dt = Math.max(8, now - s.lastTime);
+    const vx = (e.clientX - s.lastX) / dt; // px/ms
+    const vy = (e.clientY - s.lastY) / dt;
+    s.lastX = e.clientX;
+    s.lastY = e.clientY;
+    s.lastTime = now;
+
+    const dx = Math.max(-18, Math.min(18, (e.clientX - s.startX) * 0.18));
+    const dy = Math.max(-12, Math.min(12, (e.clientY - s.startY) * 0.18));
+    // Faster drag yields proportionally stronger rotational swing
+    const tiltZ = Math.max(-9, Math.min(9, vx * 7.5 + dx * 0.15));
+    const tiltX = Math.max(-8, Math.min(8, -vy * 6));
+    const tiltY = Math.max(-10, Math.min(10, vx * 9));
+
+    card.style.transition = "transform 70ms linear";
+    card.style.transform = `perspective(720px) translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg) rotateZ(${tiltZ.toFixed(2)}deg)`;
+  };
+
+  const handleCardPointerRelease = () => {
+    if (!tiltStateRef.current.active) return;
+    tiltStateRef.current.active = false;
+    const card = cardRef.current;
+    if (!card) return;
+    card.style.transition = "transform 420ms cubic-bezier(0.22, 1, 0.36, 1)";
+    card.style.transform = "";
+  };
+
   return (
     <>
       {layout === "grid" ? (
-        <article className="group flex flex-col justify-between p-2.5 rounded-md bg-[var(--bg-card)] border border-[var(--border-color)] hover:border-[var(--accent-primary)] transition-colors min-w-0 max-w-full overflow-hidden h-full select-none">
+        <article
+          ref={cardRef}
+          onPointerDown={handleCardPointerDown}
+          onPointerMove={handleCardPointerMove}
+          onPointerUp={handleCardPointerRelease}
+          onPointerCancel={handleCardPointerRelease}
+          onPointerLeave={handleCardPointerRelease}
+          className="glass-panel-interactive group flex flex-col justify-between p-2 rounded-xl min-w-0 max-w-full overflow-hidden h-full select-none cursor-grab active:cursor-grabbing"
+        >
           <button
             type="button"
             onClick={() => setShowPreview(true)}
             aria-label={`Preview ${file.originalName}`}
-            className="w-full h-24 rounded bg-[var(--input-bg)] border border-[var(--border-color)] group-hover:border-[var(--accent-primary)]/40 overflow-hidden flex items-center justify-center shrink-0 cursor-pointer transition-colors relative"
+            className="w-full h-24 rounded-lg bg-[var(--input-bg)] border border-[var(--border-color)] group-hover:border-[var(--accent-primary)]/40 overflow-hidden flex items-center justify-center shrink-0 cursor-pointer transition-colors relative"
           >
             {renderThumbnail(28)}
           </button>
 
           {renderFileInfo("mt-2")}
 
-          <div className="flex items-center justify-between gap-1 mt-2 pt-2 border-t border-[var(--border-color)] shrink-0">
-            <div className="flex items-center gap-1">
+          <div className="flex items-center justify-between gap-2 mt-2 pt-2 border-t border-[var(--border-color)] shrink-0">
+            <div className="flex items-center gap-2">
               {previewButton}
               {copyButton}
             </div>
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-2">
               {downloadButton}
               {deleteButton}
             </div>
           </div>
         </article>
       ) : (
-        <article className="group flex items-center justify-between gap-2.5 px-3 py-2 rounded-md min-h-[48px] bg-[var(--bg-card)] border border-[var(--border-color)] hover:border-[var(--accent-primary)] transition-colors min-w-0 max-w-full overflow-hidden">
-          <div className="flex items-center gap-2.5 min-w-0 flex-1">
+        <article
+          ref={cardRef}
+          onPointerDown={handleCardPointerDown}
+          onPointerMove={handleCardPointerMove}
+          onPointerUp={handleCardPointerRelease}
+          onPointerCancel={handleCardPointerRelease}
+          onPointerLeave={handleCardPointerRelease}
+          className="glass-panel-interactive group flex items-center justify-between gap-2 px-4 py-2 rounded-xl min-h-12 min-w-0 max-w-full overflow-hidden cursor-grab active:cursor-grabbing"
+        >
+          <div className="flex items-center gap-2 min-w-0 flex-1">
             <button
               type="button"
               onClick={() => setShowPreview(true)}
               aria-label={`Preview ${file.originalName}`}
-              className="w-9 h-9 min-h-[36px] min-w-[36px] rounded bg-[var(--input-bg)] border border-[var(--border-color)] hover:border-[var(--accent-primary)] flex items-center justify-center shrink-0 transition-colors cursor-pointer overflow-hidden"
+              className="w-10 h-10 min-h-10 min-w-10 rounded-lg bg-[var(--input-bg)] border border-[var(--border-color)] hover:border-[var(--accent-primary)] flex items-center justify-center shrink-0 transition-colors cursor-pointer overflow-hidden"
               title="Click to preview file"
             >
               {renderThumbnail()}

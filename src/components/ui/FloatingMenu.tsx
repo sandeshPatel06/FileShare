@@ -25,10 +25,11 @@ export function FloatingMenu({
   const arrowRef = useRef<HTMLDivElement>(null);
   const arrowMaskRef = useRef<HTMLDivElement>(null);
   const [positioned, setPositioned] = useState(false);
+  const animatedOpenRef = useRef(false);
 
   useLayoutEffect(() => {
     if (!open || !anchorRef.current || !menuRef.current) {
-      setPositioned(false);
+      animatedOpenRef.current = false;
       return;
     }
 
@@ -36,6 +37,7 @@ export function FloatingMenu({
     const menu = menuRef.current;
     const arrowElement = arrowRef.current;
     if (!arrowElement) return;
+
     const update = () => {
       computePosition(anchor, menu, {
         strategy: "fixed",
@@ -43,10 +45,11 @@ export function FloatingMenu({
         middleware: [offset(distance), flip({ padding: 8 }), shift({ padding: 8 }), arrow({ element: arrowElement, padding: 6 })],
       }).then(({ x, y, placement: resolvedPlacement, middlewareData }) => {
         Object.assign(menu.style, { left: `${x}px`, top: `${y}px` });
+        const side = resolvedPlacement.split("-")[0] as "top" | "right" | "bottom" | "left";
+        const staticSide = { top: "bottom", right: "left", bottom: "top", left: "right" }[side];
         const arrowData = middlewareData.arrow;
+
         if (arrowData) {
-          const side = resolvedPlacement.split("-")[0];
-          const staticSide = { top: "bottom", right: "left", bottom: "top", left: "right" }[side as "top" | "right" | "bottom" | "left"];
           Object.assign(arrowElement.style, {
             left: arrowData.x != null ? `${arrowData.x}px` : "",
             top: arrowData.y != null ? `${arrowData.y}px` : "",
@@ -67,12 +70,40 @@ export function FloatingMenu({
             });
           }
         }
+
+        // Origin-aware animation anchors directly to the arrow / click source
+        const originX =
+          side === "left"
+            ? "100%"
+            : side === "right"
+              ? "0%"
+              : arrowData?.x != null
+                ? `${Math.round(arrowData.x + 6)}px`
+                : "50%";
+        const originY =
+          side === "top"
+            ? "100%"
+            : side === "bottom"
+              ? "0%"
+              : arrowData?.y != null
+                ? `${Math.round(arrowData.y + 6)}px`
+                : "50%";
+        menu.style.transformOrigin = `${originX} ${originY}`;
+
+        if (!animatedOpenRef.current) {
+          animatedOpenRef.current = true;
+          menu.classList.add("animate-origin-menu");
+        }
         setPositioned(true);
       });
     };
 
     update();
-    return autoUpdate(anchor, menu, update);
+    const cleanupAutoUpdate = autoUpdate(anchor, menu, update);
+    return () => {
+      cleanupAutoUpdate();
+      setPositioned(false);
+    };
   }, [anchorRef, distance, open, placement]);
 
   if (!open || typeof document === "undefined") return null;

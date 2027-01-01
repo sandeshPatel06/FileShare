@@ -1,0 +1,13 @@
+/* TEAM */
+Creator & Lead Engineer: Sandesh Patel
+Organization: SHP Technology
+Contact: sandeshpatel.sp.93@gmail.com
+X: https://x.com/SandeshPat007
+GitHub: https://github.com/sandeshPatel06/file-share
+Location: Jabalpur, Madhya Pradesh, India
+
+/* SITE */
+Name: FileShare
+URL: https://filesp.pages.dev
+Standards: HTML5, CSS3, TypeScript, Schema.org, RFC 9116
+Stack: Next.js 16 (App Router), React 19, Tailwind CSS v4, PostgreSQL / SQLite, Backblaze B2, SSE

@@ -1,0 +1,6 @@
+Contact: mailto:sandeshpatel.sp.93@gmail.com
+Contact: https://filesp.pages.dev/contact
+Expires: 2027-12-31T23:59:59Z
+Preferred-Languages: en
+Canonical: https://filesp.pages.dev/.well-known/security.txt
+Policy: https://filesp.pages.dev/privacy

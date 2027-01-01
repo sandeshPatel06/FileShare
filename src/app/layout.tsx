@@ -98,6 +98,9 @@ export const metadata: Metadata = {
   category: "Productivity",
   alternates: {
     canonical: appUrl,
+    types: {
+      "application/rss+xml": `${appUrl}/feed.xml`,
+    },
   },
   icons: {
     icon: [

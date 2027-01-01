@@ -1,18 +1,45 @@
 # FileShare
 
-FileShare is a free, zero-registration web workspace for real-time Markdown notes and file sharing up to 500 MB. Workspaces can be shared by link, opened by QR code, and optionally protected with a password. FileShare is not end-to-end encrypted.
+> FileShare (`https://filesp.pages.dev`) is a zero-registration web workspace for live Markdown notes, Mermaid diagrams, QR cross-device handoffs, and file sharing up to 500 MB per file. No account or email is needed. Optional passwords can lock individual spaces, though workspaces are not end-to-end encrypted and inactive workspaces may be cleaned up after 30 days.
 
-## Product
+## Core Pages
 
-- Home: https://filesp.pages.dev/
-- User guide: https://filesp.pages.dev/guide
-- About the project: https://filesp.pages.dev/about
-- Contact and support: https://filesp.pages.dev/contact
+- [Home](https://filesp.pages.dev/): Create or open an instant workspace, drop a file up to 500 MB, or compare FileShare workflows.
+- [User Guide](https://filesp.pages.dev/guide): Step-by-step manual covering live notes, one-click Markdown formatting, Mermaid diagrams, 500 MB vault uploads, QR code phone handoff, passwords, and keyboard shortcuts.
+- [Engineering Resources](https://filesp.pages.dev/resources): Long-form technical guides on real-time collaboration, Markdown best practices, and cross-device workflows.
+- [RSS Feed](https://filesp.pages.dev/feed.xml): Full RSS 2.0 feed of published guides and technical articles.
+- [About FileShare](https://filesp.pages.dev/about): Architecture overview (SSE sync, hybrid PostgreSQL/SQLite persistence, Backblaze B2 object vault) and SHP Technology publisher details.
+- [Contact & Support](https://filesp.pages.dev/contact): Support, DPDP/GDPR privacy requests, and DMCA/abuse reporting channels.
 
-## Resources
+## Use-Case Guides
 
-- Resource library: https://filesp.pages.dev/resources
-- Privacy policy: https://filesp.pages.dev/privacy
-- Terms of service: https://filesp.pages.dev/terms
+- [Phone to PC File Transfer by QR Code](https://filesp.pages.dev/phone-to-pc-transfer): Browser-based cross-device transfer without installing apps.
+- [Share Large Files Up to 500 MB Online](https://filesp.pages.dev/share-large-files): Streamed file uploads beside Markdown notes without registration.
+- [Shared Online Notepad Without Login](https://filesp.pages.dev/shared-online-notepad): Instant shared writing links with optional password locking.
+- [Online Markdown Editor with Live Preview](https://filesp.pages.dev/markdown-editor-online): Split-pane Markdown, checklists, syntax-highlighted code blocks, and Mermaid diagrams.
+- [Workspace Sharing for Workshops and Classrooms](https://filesp.pages.dev/for-workshops): Fast attendee access via short memorable URLs and QR codes.
+- [Lightweight Alternative to HackMD](https://filesp.pages.dev/hackmd-alternative): Comparison for ephemeral no-account Markdown sessions.
 
-Workspace URLs contain user-created content and should not be indexed.
+## Engineering Articles
+
+- [Remote Team Note-Taking: 5 Rules](https://filesp.pages.dev/resources/best-practices-collaborative-note-taking): Eliminating documentation debt in distributed engineering teams.
+- [Zero-Login Collaboration & Security](https://filesp.pages.dev/resources/security-without-sign-ups-anonymous-collaboration): Practical access boundaries and password protection for no-account spaces.
+- [500 MB Transfers Without Email Limits](https://filesp.pages.dev/resources/sharing-large-files-without-account): Bypassing email caps using streamed workspace vaults.
+- [Phone-to-PC Transfer by QR Code](https://filesp.pages.dev/resources/qr-code-cross-device-transfers-phone-to-pc): Cross-device file and note handoffs.
+- [Developer Markdown & Mermaid Guide](https://filesp.pages.dev/resources/markdown-guide-developers): GFM tables, code blocks, checklists, and live flowcharts.
+- [Online Notepad vs. Docs: When to Use](https://filesp.pages.dev/resources/temporary-workspace-vs-traditional-cloud-drives): Choosing lightweight temporary links over permanent folders.
+- [Remote Collaboration Tools Compared](https://filesp.pages.dev/resources/collaborative-tools-comparison): Comparing browser scratchpads and team suites.
+- [Mermaid Diagrams for Architects](https://filesp.pages.dev/resources/visualizing-architecture-mermaid-diagrams): Embedding flowcharts, sequence diagrams, and state machines in Markdown.
+
+## Policies & Expanded Documentation
+
+- [Expanded LLM Documentation](https://filesp.pages.dev/llms-full.txt): Full markdown summary including FAQ and complete resource abstracts.
+- [Privacy Policy](https://filesp.pages.dev/privacy): EU GDPR and India DPDP Act 2023 compliance details.
+- [Terms & Conditions](https://filesp.pages.dev/terms): Acceptable use, retention expectations, and service terms.
+- [Cookie Policy](https://filesp.pages.dev/cookies): Essential storage vs. opt-in analytics and AdSense details.
+- [Security Contact (RFC 9116)](https://filesp.pages.dev/.well-known/security.txt): Vulnerability disclosure contact and policy links.
+
+## Crawl Boundaries
+
+- Private / ephemeral user workspace URLs (`/s/*`, `/projects/*`), utility routes (`/refund`), and API endpoints (`/api/*`) are excluded from search indexing and sitemap discovery.
+- Automated AI model training crawlers (`GPTBot`, `ClaudeBot`, `Google-Extended`, `Applebot-Extended`, `CCBot`) are disallowed via `robots.txt`.

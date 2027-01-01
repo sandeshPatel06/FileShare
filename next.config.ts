@@ -85,6 +85,27 @@ const nextConfig: NextConfig = {
         source: "/projects/:path*",
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }],
       },
+      {
+        source: "/api/:path*",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }],
+      },
+      ...( [
+        "/robots.txt",
+        "/sitemap.xml",
+        "/sitemap-index.xml",
+        "/sitemap-pages.xml",
+        "/sitemap-posts.xml",
+        "/sitemap-images.xml",
+        "/feed.xml",
+        "/llms.txt",
+        "/llms-full.txt",
+        "/humans.txt",
+        "/ads.txt",
+        "/.well-known/security.txt",
+      ].map((source) => ({
+        source,
+        headers: [{ key: "X-Robots-Tag", value: "noindex" }],
+      })) ),
 
       {
         source: "/:path*(png|jpg|jpeg|gif|webp|svg|ico|woff|woff2)",

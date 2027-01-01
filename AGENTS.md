@@ -67,15 +67,20 @@ src/
     usePageContent.ts     # SSE + local-edit guard + fallback poll
     useFileList.ts        # SSE files_updated + poll
   lib/
-    db.ts                 # Hybrid PG / SQLite / memory
+    db.ts                 # Hybrid PG / SQLite / memory + transaction & ping helpers
+    cache.ts              # Bounded TTL-LRU cache & dedupeInFlight coalescing
+    workspaceService.ts   # Cached slug checks/gen, page/file queries & cache invalidation
+    apiHelpers.ts         # Shared auth guard, Zod JSON parser & UTC timestamp parser
+    storage.ts            # Unified uploads dir (cwd vs /tmp serverless) & async local/B2 cleanup
     events.ts             # EventEmitter singleton (pageEvents)
+    pageEventsClient.ts   # Single-EventSource-per-tab SSE multiplexer
     jwt.ts                # jose HS256, 24h, slug-scoped
-    b2.ts                 # S3-compatible B2 client
-    validators.ts         # Zod schemas + MIME allowlist
-    rateLimiter.ts        # verify 5/60s · general 300/60s (memory)
+    b2.ts                 # S3-compatible B2 client with request timeout
+    validators.ts         # Zod schemas + MIME allowlist + MAX_FILE_SIZE
+    rateLimiter.ts        # globalThis-pinned limiters (verify 5/60s · general 300/60s)
     slugGenerator.ts      # adj-noun-NN
     seo.ts                # canonical production host lock
-    caret.ts|clipboard.ts|articles.ts
+    caret.ts|clipboard.ts|articles.ts|exportZip.ts|fonts.ts
   middleware.ts           # DEPRECATED in Next 16 → see src/proxy.ts (301 old onrender host → canonical domain)
 ```
 
@@ -253,6 +258,7 @@ Production canonical host is forced in `src/lib/seo.ts` when `NODE_ENV=productio
 
 | File | Role |
 |------|------|
+| `ARCHITECTURE.md` | Detailed system design, module map, DB indexes, caching & deduplication flows |
 | `README.md` | Human setup & feature list |
 | `MINT.md` | Product/architecture atlas, route map, data flows, known gaps |
 | `task.md` | Prioritized fix backlog (UX, contrast, collab, vault) |

@@ -18,7 +18,7 @@ import {
 import dynamic from "next/dynamic";
 import { Footer } from "@/components/Footer";
 import { SiteHeader } from "@/components/SiteHeader";
-import { getAppUrl, getDefaultOgImages } from "@/lib/seo";
+import { buildPageMetadata, getAppUrl } from "@/lib/seo";
 import { ADSENSE_SLOTS } from "@/lib/ads";
 
 const AdSenseScript = dynamic(() => import("@/components/ads/AdSenseScript").then((m) => m.AdSenseScript));
@@ -28,9 +28,12 @@ const appUrl = getAppUrl();
 
 export const revalidate = 86400;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
+  path: "/guide",
   title: "FileShare Guide: Notes, Files & QR Transfer",
-  description: "Learn how to use FileShare: real-time notes, one-click formatting, simple diagrams, file sharing up to 500 MB, and password protection without creating an account.",
+  socialTitle: "FileShare Guide: Notes, Files & QR Transfer",
+  description:
+    "Learn how to use FileShare: real-time notes, one-click formatting, simple diagrams, file sharing up to 500 MB, and password protection without creating an account.",
   keywords: [
     "FileShare user guide",
     "FileShare documentation",
@@ -41,30 +44,9 @@ export const metadata: Metadata = {
     "file vault manual",
     "private temporary workspace guide",
   ],
-  alternates: {
-    canonical: `${appUrl}/guide`,
-  },
-  openGraph: {
-    title: "FileShare Guide: Notes, Files & QR Transfer",
-    description: "Learn how to use FileShare: real-time notes, one-click formatting, simple diagrams, file sharing up to 500 MB, and password protection without creating an account.",
-    url: `${appUrl}/guide`,
-    siteName: "FileShare",
-    locale: "en_US",
-    type: "website",
-    images: getDefaultOgImages(
-      appUrl,
-      "FileShare Documentation & User Guide"
-    ),
-  },
-  twitter: {
-    card: "summary_large_image",
-    site: "@SandeshPat007",
-    creator: "@SandeshPat007",
-    title: "FileShare Guide: Notes, Files & QR Transfer",
-    description: "Learn how to use FileShare: real-time notes, one-click formatting, simple diagrams, file sharing up to 500 MB, and password protection without creating an account.",
-    images: [`${appUrl}/og-image.png`],
-  },
-};
+  imagePath: "/guide/opengraph-image",
+  imageAlt: "FileShare Documentation & User Guide",
+});
 
 export default function GuidePage() {
   // NOTE: must match the visible Section-10 FAQ copy exactly.
@@ -116,7 +98,7 @@ export default function GuidePage() {
     "name": "How to Use FileShare: Fast Notes and Easy File Sharing",
     "description": "Simple step-by-step instructions for creating a workspace, taking notes, sharing files up to 500MB, and protecting your work on FileShare.",
     "url": `${appUrl}/guide`,
-    "image": `${appUrl}/logo.png`,
+    "image": `${appUrl}/guide/opengraph-image`,
     "totalTime": "PT5M",
     "step": [
       {
@@ -199,6 +181,12 @@ export default function GuidePage() {
 
       {/* Main Guide Content */}
       <main className="flex-1 max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-10 w-full">
+        <nav aria-label="Breadcrumb" className="mb-6 text-xs text-[var(--text-muted)]">
+          <Link href="/" className="hover:underline">Home</Link>
+          <span aria-hidden="true"> / </span>
+          <span>User Guide</span>
+        </nav>
+
         {/* Title & Introduction */}
         <div className="mb-12 border-b border-[var(--border-color)] pb-8">
           <div className="glass-layer-1 inline-flex items-center gap-2 px-4 py-1 rounded-md text-xs font-mono text-[var(--text-muted)] mb-4">

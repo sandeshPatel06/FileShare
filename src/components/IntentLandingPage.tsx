@@ -3,47 +3,20 @@ import type { Metadata } from "next";
 import { Footer } from "@/components/Footer";
 import { SiteHeader } from "@/components/SiteHeader";
 import { getAllArticles } from "@/lib/articles";
-import { getAppUrl } from "@/lib/seo";
+import { buildPageMetadata, getAppUrl } from "@/lib/seo";
 import type { IntentLanding } from "@/lib/intentLandings";
 
 const appUrl = getAppUrl();
 
 export function getIntentLandingMetadata(page: IntentLanding): Metadata {
-  const canonicalUrl = `${appUrl}/${page.slug}`;
-
-  return {
-    title: {
-      absolute: `${page.seoTitle} | FileShare`,
-    },
+  return buildPageMetadata({
+    path: `/${page.slug}`,
+    title: `${page.seoTitle} | FileShare`,
+    absoluteTitle: true,
+    socialTitle: `${page.seoTitle} | FileShare`,
     description: page.description,
-    alternates: {
-      canonical: canonicalUrl,
-    },
-    openGraph: {
-      title: page.seoTitle,
-      description: page.description,
-      url: canonicalUrl,
-      siteName: "FileShare",
-      locale: "en_US",
-      type: "website",
-      images: [
-        {
-          url: `${appUrl}/og-image.png`,
-          width: 1200,
-          height: 630,
-          alt: `FileShare: ${page.title}`,
-        },
-      ],
-    },
-    twitter: {
-      card: "summary_large_image",
-      site: "@SandeshPat007",
-      creator: "@SandeshPat007",
-      title: page.seoTitle,
-      description: page.description,
-      images: [`${appUrl}/og-image.png`],
-    },
-  };
+    imageAlt: `FileShare: ${page.title}`,
+  });
 }
 
 export function IntentLandingPage({ page }: { page: IntentLanding }) {

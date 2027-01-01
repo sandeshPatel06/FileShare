@@ -1,6 +1,6 @@
 import { generateSlug } from "@/lib/slugGenerator";
 import { LandingPage } from "@/components/LandingPage";
-import { getAppUrl, getDefaultOgImages } from "@/lib/seo";
+import { getAppUrl, getDefaultOgImages, getDefaultTwitter } from "@/lib/seo";
 import { HOMEPAGE_FAQ } from "@/lib/homepageFaq";
 import { getAllArticles } from "@/lib/articles";
 import { INTENT_LANDINGS } from "@/lib/intentLandings";
@@ -58,14 +58,11 @@ export const metadata: Metadata = {
       "FileShare Logo: Real-Time Notes & File Vault"
     ),
   },
-  twitter: {
-    card: "summary_large_image",
-    site: "@SandeshPat007",
-    creator: "@SandeshPat007",
+  twitter: getDefaultTwitter({
     title: "Live Notes & 500MB File Sharing, No Sign-Up | FileShare",
     description: "Write Markdown notes together in real time and share files up to 500MB from one link. No account or email needed.",
-    images: [`${appUrl}/og-image.png`],
-  },
+    imageAlt: "FileShare Logo: Real-Time Notes & File Vault",
+  }),
 };
 
 export default function Home() {
@@ -87,7 +84,7 @@ export default function Home() {
       "@id": `${appUrl}/#software`,
       name: "FileShare",
       url: appUrl,
-      image: `${appUrl}/logo.png`,
+      image: `${appUrl}/og-image.png`,
       description:
         "A free web workspace for real-time Markdown notes and file sharing up to 500MB, with no account required.",
       applicationCategory: "ProductivityApplication",

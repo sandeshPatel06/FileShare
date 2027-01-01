@@ -22,16 +22,22 @@ export function useFileList(slug: string, token?: string | null) {
 
   useEffect(() => {
     let active = true;
+    let inFlightFetch = false;
+    const fetchAbort = new AbortController();
 
     async function fetchFiles() {
-      if (document.hidden) return;
+      if (document.hidden || inFlightFetch) return;
+      inFlightFetch = true;
       try {
         const headers: Record<string, string> = {};
         if (token) {
           headers["Authorization"] = `Bearer ${token}`;
         }
 
-        const res = await fetch(`/api/pages/${slug}/files`, { headers });
+        const res = await fetch(`/api/pages/${slug}/files`, {
+          headers,
+          signal: fetchAbort.signal,
+        });
         if (res.ok) {
           const data = await res.json();
           if (active && Array.isArray(data)) {
@@ -44,8 +50,11 @@ export function useFileList(slug: string, token?: string | null) {
           }
         }
       } catch (err) {
-        console.error("Failed to fetch file list:", err);
+        if ((err as Error)?.name !== "AbortError") {
+          console.error("Failed to fetch file list:", err);
+        }
       } finally {
+        inFlightFetch = false;
         if (active) setLoading(false);
       }
     }
@@ -74,6 +83,7 @@ export function useFileList(slug: string, token?: string | null) {
 
     return () => {
       active = false;
+      fetchAbort.abort();
       clearTimeout(timer);
       unsubscribeSSE();
       clearInterval(fallbackInterval);

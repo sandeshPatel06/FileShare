@@ -1,49 +1,47 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { CheckCircle2, AlertTriangle, ShieldAlert, Scale, Globe, Building2, HardDrive, Shield } from "lucide-react";
 import { Footer } from "@/components/Footer";
 import { SiteHeader } from "@/components/SiteHeader";
-import { getAppUrl, getDefaultOgImages } from "@/lib/seo";
+import { buildPageMetadata, createBreadcrumbSchema, getAppUrl } from "@/lib/seo";
 
 const appUrl = getAppUrl();
 
 export const revalidate = 86400;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
+  path: "/terms",
   title: "Terms and Conditions",
-  description: "Terms and Conditions for FileShare (SHP Technology). Compliant with the Indian Information Technology Act, 2000 and global digital service regulations.",
-  alternates: {
-    canonical: `${appUrl}/terms`,
-  },
-  openGraph: {
-    title: "Terms and Conditions | FileShare",
-    description: "Terms of Service, Intermediary Guidelines, and Acceptable Use Policy for FileShare.",
-    url: `${appUrl}/terms`,
-    siteName: "FileShare",
-    locale: "en_US",
-    type: "website",
-    images: getDefaultOgImages(
-      appUrl,
-      "FileShare: Terms and Conditions & Intermediary Guidelines"
-    ),
-  },
-  twitter: {
-    card: "summary_large_image",
-    site: "@SandeshPat007",
-    creator: "@SandeshPat007",
-    title: "Terms and Conditions | FileShare",
-    description: "Terms of Service, Intermediary Guidelines, and Acceptable Use Policy for FileShare.",
-    images: [`${appUrl}/og-image.png`],
-  },
-};
+  socialTitle: "Terms and Conditions | FileShare",
+  description:
+    "Terms and Conditions for FileShare (SHP Technology). Compliant with the Indian Information Technology Act, 2000 and global digital service regulations.",
+  imageAlt: "FileShare: Terms and Conditions & Intermediary Guidelines",
+});
 
 export default function TermsPage() {
+  const breadcrumbSchema = createBreadcrumbSchema([
+    { name: "Home", url: appUrl },
+    { name: "Terms & Conditions", url: `${appUrl}/terms` },
+  ]);
+
   return (
     <div className="min-h-dvh bg-transparent text-[var(--text-main)] flex flex-col transition-colors duration-200">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(breadcrumbSchema).replace(/</g, "\\u003c"),
+        }}
+      />
       {/* Header */}
       <SiteHeader maxWidthClass="max-w-4xl" />
 
       {/* Main Content */}
       <main className="flex-1 max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10 w-full">
+        <nav aria-label="Breadcrumb" className="mb-6 text-xs text-[var(--text-muted)]">
+          <Link href="/" className="hover:underline">Home</Link>
+          <span aria-hidden="true"> / </span>
+          <span>Terms &amp; Conditions</span>
+        </nav>
         <div className="mb-8 border-b border-[var(--border-color)] pb-6">
           <div className="glass-layer-1 inline-flex items-center gap-2 px-4 py-1 rounded-md text-xs font-mono text-[var(--text-muted)] mb-4">
             <Scale className="w-4 h-4 text-[var(--accent-primary)]" />

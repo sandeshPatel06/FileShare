@@ -23,26 +23,33 @@ function getB2Config() {
   };
 }
 
+const globalForB2 = globalThis as unknown as {
+  __fileshareB2Warned?: boolean;
+  __fileshareS3Client?: S3Client;
+};
+
 export function hasB2Storage(): boolean {
   const config = getB2Config();
   if (!config) {
-    console.warn(`[Storage] hasB2Storage: false (endpoint=${Boolean(process.env.B2_ENDPOINT)}, keyId=${Boolean(process.env.B2_KEY_ID)}, applicationKey=${Boolean(process.env.B2_APPLICATION_KEY)}, bucketName=${Boolean(process.env.B2_BUCKET_NAME)})`);
+    if (!globalForB2.__fileshareB2Warned) {
+      globalForB2.__fileshareB2Warned = true;
+      console.info("[Storage] Backblaze B2 unconfigured; using local uploads directory.");
+    }
     return false;
   }
   return true;
 }
 
-let s3ClientInstance: S3Client | null = null;
-
 function getS3Client(): { client: S3Client; bucketName: string } | null {
   const config = getB2Config();
   if (!config) return null;
 
-  if (!s3ClientInstance) {
-    s3ClientInstance = new S3Client({
+  if (!globalForB2.__fileshareS3Client) {
+    globalForB2.__fileshareS3Client = new S3Client({
       endpoint: config.endpoint,
       region: config.region,
       forcePathStyle: true,
+      maxAttempts: 2,
       credentials: {
         accessKeyId: config.keyId,
         secretAccessKey: config.applicationKey,
@@ -50,12 +57,10 @@ function getS3Client(): { client: S3Client; bucketName: string } | null {
     });
   }
 
-  return { client: s3ClientInstance, bucketName: config.bucketName };
+  return { client: globalForB2.__fileshareS3Client, bucketName: config.bucketName };
 }
 
-/**
- * Upload a file object to Backblaze B2
- */
+/** Upload a file object to Backblaze B2 */
 export async function uploadToB2(
   storedName: string,
   body: Buffer | Readable | Uint8Array,
@@ -63,13 +68,10 @@ export async function uploadToB2(
   contentLength?: number
 ): Promise<boolean> {
   const b2 = getS3Client();
-  if (!b2) {
-    console.warn(`[Storage] Cannot upload ${storedName} to B2: B2 credentials not configured.`);
-    return false;
-  }
+  if (!b2) return false;
 
   try {
-    console.log(`[Storage] Uploading ${storedName} (${contentLength ?? "unknown"} bytes) to Backblaze B2 bucket: ${b2.bucketName}...`);
+    console.log(`[Storage] Uploading ${storedName} (${contentLength ?? "unknown"} bytes) to B2 (${b2.bucketName})...`);
     const command = new PutObjectCommand({
       Bucket: b2.bucketName,
       Key: storedName,
@@ -79,7 +81,6 @@ export async function uploadToB2(
     });
 
     await b2.client.send(command);
-    console.log(`[Storage] Successfully uploaded ${storedName} to Backblaze B2!`);
     return true;
   } catch (err) {
     console.error("[Storage] Backblaze B2 Upload Error:", err);
@@ -87,9 +88,7 @@ export async function uploadToB2(
   }
 }
 
-/**
- * Stream / Download a file object from Backblaze B2 with optional HTTP Range header
- */
+/** Stream / Download a file object from Backblaze B2 with optional HTTP Range header */
 export async function getFromB2(
   storedName: string,
   range?: string | null
@@ -104,7 +103,6 @@ export async function getFromB2(
   if (!b2) return null;
 
   try {
-    console.log(`[Storage] Fetching/streaming ${storedName} from Backblaze B2...`);
     const command = new GetObjectCommand({
       Bucket: b2.bucketName,
       Key: storedName,
@@ -122,28 +120,31 @@ export async function getFromB2(
       statusCode: response.$metadata.httpStatusCode || 200,
     };
   } catch (err) {
-    console.error("Backblaze B2 Download Error:", err);
+    console.error("[Storage] Backblaze B2 Download Error:", err);
     return null;
   }
 }
 
-/**
- * Delete a file object from Backblaze B2
- */
+/** Delete a file object from Backblaze B2 (bounded 15s timeout). */
 export async function deleteFromB2(storedName: string): Promise<boolean> {
-  const b2 = getS3Client();
+  const b2 = getB2Config();
   if (!b2) return false;
+
+  const clientWrapper = getS3Client();
+  if (!clientWrapper) return false;
 
   try {
     const command = new DeleteObjectCommand({
-      Bucket: b2.bucketName,
+      Bucket: clientWrapper.bucketName,
       Key: storedName,
     });
 
-    await b2.client.send(command);
+    await clientWrapper.client.send(command, {
+      abortSignal: AbortSignal.timeout(15000),
+    });
     return true;
   } catch (err) {
-    console.error("Backblaze B2 Delete Error:", err);
+    console.error("[Storage] Backblaze B2 Delete Error:", err);
     return false;
   }
 }

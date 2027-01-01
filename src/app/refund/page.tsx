@@ -3,43 +3,20 @@ import Link from "next/link";
 import { CheckCircle2, ShieldAlert, ArrowLeft, Mail, RefreshCcw } from "lucide-react";
 import { Footer } from "@/components/Footer";
 import { SiteHeader } from "@/components/SiteHeader";
-import { getAppUrl, getDefaultOgImages } from "@/lib/seo";
-
-const appUrl = getAppUrl();
+import { buildPageMetadata } from "@/lib/seo";
 
 export const revalidate = 86400;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
+  path: "/refund",
   title: "Refund Policy",
-  description: "Official Refund and Cancellation Policy for FileShare, operated by SHP Technology. Learn about our free service tier, voluntary contributions, and dispute resolutions.",
-  alternates: {
-    canonical: `${appUrl}/refund`,
-  },
-  robots: {
-    index: false,
-    follow: true,
-  },
-  openGraph: {
-    title: "Refund Policy | FileShare",
-    description: "Read the transparent Refund and Cancellation terms for FileShare.",
-    url: `${appUrl}/refund`,
-    siteName: "FileShare",
-    locale: "en_US",
-    type: "website",
-    images: getDefaultOgImages(
-      appUrl,
-      "FileShare: Refund & Cancellation Policy"
-    ),
-  },
-  twitter: {
-    card: "summary_large_image",
-    site: "@SandeshPat007",
-    creator: "@SandeshPat007",
-    title: "Refund Policy | FileShare",
-    description: "Read the transparent Refund and Cancellation terms for FileShare.",
-    images: [`${appUrl}/og-image.png`],
-  },
-};
+  socialTitle: "Refund Policy | FileShare",
+  description:
+    "Official Refund and Cancellation Policy for FileShare, operated by SHP Technology. Learn about our free service tier, voluntary contributions, and dispute resolutions.",
+  imageAlt: "FileShare: Refund & Cancellation Policy",
+  noIndex: true,
+  follow: true,
+});
 
 export default function RefundPolicyPage() {
   return (

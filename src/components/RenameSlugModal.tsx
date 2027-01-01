@@ -1,7 +1,7 @@
 "use client";
 import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { showToast } from "@/components/ui/Toast";
 import { slugSchema } from "@/lib/validators";
 import { useRouter } from "next/navigation";
@@ -25,8 +25,16 @@ export function RenameSlugModal({ open, onClose, slug, token }: RenameSlugModalP
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [deleting,  setDeleting]  = useState(false);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const checkAbortRef = useRef<AbortController | null>(null);
   const router = useRouter();
   const { removeRecentSpace } = useRecentSpaces();
+
+  useEffect(() => {
+    return () => {
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+      checkAbortRef.current?.abort();
+    };
+  }, []);
 
   async function handleDelete() {
     setDeleting(true);
@@ -71,16 +79,27 @@ export function RenameSlugModal({ open, onClose, slug, token }: RenameSlugModalP
     if (val === slug) return;
 
     if (debounceRef.current) clearTimeout(debounceRef.current);
+    checkAbortRef.current?.abort();
     setChecking(true);
     debounceRef.current = setTimeout(async () => {
+      const controller = new AbortController();
+      checkAbortRef.current = controller;
       try {
-        const res = await fetch(`/api/pages/create?slug=${encodeURIComponent(val)}`);
+        const res = await fetch(`/api/pages/create?slug=${encodeURIComponent(val)}`, {
+          signal: controller.signal,
+        });
         const data = await res.json();
-        setAvailable(data.available);
-      } catch {
-        setAvailable(null);
+        if (!controller.signal.aborted) {
+          setAvailable(data.available);
+        }
+      } catch (err) {
+        if ((err as Error)?.name !== "AbortError") {
+          setAvailable(null);
+        }
       } finally {
-        setChecking(false);
+        if (!controller.signal.aborted) {
+          setChecking(false);
+        }
       }
     }, 350);
   }

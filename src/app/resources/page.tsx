@@ -4,52 +4,55 @@ import { BookOpen, Clock, Tag, ArrowRight, ShieldCheck, Sparkles, Compass } from
 import { getAllArticles } from "@/lib/articles";
 import { Footer } from "@/components/Footer";
 import { SiteHeader } from "@/components/SiteHeader";
-import { getAppUrl, getDefaultOgImages } from "@/lib/seo";
+import { buildPageMetadata, getAppUrl } from "@/lib/seo";
 
 const appUrl = getAppUrl();
 
 export const revalidate = 86400;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
+  path: "/resources",
   title: "Engineering Resources & Guides",
-  description: "Explore in-depth engineering articles on real-time collaborative note-taking, secure file vaults, modern Markdown syntax, and privacy-first remote productivity.",
-  alternates: {
-    canonical: `${appUrl}/resources`,
-  },
-  openGraph: {
-    title: "Knowledge Hub & Guides | FileShare",
-    description: "Explore comprehensive guides on collaborative note-taking, file sharing, security, and developer productivity.",
-    url: `${appUrl}/resources`,
-    siteName: "FileShare",
-    locale: "en_US",
-    type: "website",
-    images: getDefaultOgImages(
-      appUrl,
-      "FileShare Knowledge Hub: Engineering Resources & Guides"
-    ),
-  },
-  twitter: {
-    card: "summary_large_image",
-    site: "@SandeshPat007",
-    creator: "@SandeshPat007",
-    title: "Knowledge Hub & Guides | FileShare",
-    description: "Explore in-depth engineering articles on real-time collaborative note-taking, secure file vaults, modern Markdown syntax, and privacy-first remote productivity.",
-    images: [`${appUrl}/og-image.png`],
-  },
-};
+  socialTitle: "Engineering Resources & Guides | FileShare",
+  description:
+    "Explore in-depth engineering articles on real-time collaborative note-taking, secure file vaults, modern Markdown syntax, and privacy-first remote productivity.",
+  imagePath: "/resources/opengraph-image",
+  imageAlt: "FileShare Knowledge Hub: Engineering Resources & Guides",
+});
 
 export default function ResourcesPage() {
   const articles = getAllArticles();
-  const breadcrumbSchema = {
+  const collectionSchema = {
     "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: appUrl },
+    "@graph": [
       {
-        "@type": "ListItem",
-        position: 2,
-        name: "Resources",
-        item: `${appUrl}/resources`,
+        "@type": "CollectionPage",
+        "@id": `${appUrl}/resources#collection`,
+        url: `${appUrl}/resources`,
+        name: "FileShare Resources & Practical Guides",
+        description:
+          "Practical workflows, security best practices, and productivity blueprints for teams, students, and privacy-conscious collaborators.",
+        mainEntity: {
+          "@type": "ItemList",
+          itemListElement: articles.map((article, idx) => ({
+            "@type": "ListItem",
+            position: idx + 1,
+            url: `${appUrl}/resources/${article.slug}`,
+            name: article.title,
+          })),
+        },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: appUrl },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: "Resources",
+            item: `${appUrl}/resources`,
+          },
+        ],
       },
     ],
   };
@@ -59,7 +62,7 @@ export default function ResourcesPage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(breadcrumbSchema).replace(/</g, "\\u003c"),
+          __html: JSON.stringify(collectionSchema).replace(/</g, "\\u003c"),
         }}
       />
       {/* Header */}
@@ -67,6 +70,11 @@ export default function ResourcesPage() {
 
       {/* Hero Section */}
       <main className="flex-1 max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-10 w-full">
+        <nav aria-label="Breadcrumb" className="mb-6 text-xs text-[var(--text-muted)]">
+          <Link href="/" className="hover:underline">Home</Link>
+          <span aria-hidden="true"> / </span>
+          <span>Resources</span>
+        </nav>
         <div className="mb-12 border-b border-[var(--border-color)] pb-8">
           <div className="glass-layer-1 inline-flex items-center gap-2 px-4 py-1 rounded-md text-xs font-mono text-[var(--text-muted)] mb-4">
             <BookOpen className="w-4 h-4 text-[var(--accent-primary)]" />

@@ -1,60 +1,48 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Cookie, ShieldCheck, CheckCircle2, Lock, Eye, ArrowLeft } from "lucide-react";
+import { Cookie, ShieldCheck, CheckCircle2, Lock, Eye } from "lucide-react";
 import { CookieSettingsButton } from "@/components/ui/CookieSettingsButton";
 import { Footer } from "@/components/Footer";
 import { SiteHeader } from "@/components/SiteHeader";
-import { getAppUrl, getDefaultOgImages } from "@/lib/seo";
+import { buildPageMetadata, createBreadcrumbSchema, getAppUrl } from "@/lib/seo";
 
 const appUrl = getAppUrl();
 
 export const revalidate = 86400;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
+  path: "/cookies",
   title: "Cookie Policy",
-  description: "Detailed Cookie Policy for FileShare. Understand what cookies and browser storage technologies we use, why we use them, and how to manage your privacy preferences.",
-  alternates: {
-    canonical: `${appUrl}/cookies`,
-  },
-  openGraph: {
-    title: "Cookie Policy | FileShare",
-    description: "Learn about the cookies and storage technologies used by FileShare.",
-    url: `${appUrl}/cookies`,
-    siteName: "FileShare",
-    locale: "en_US",
-    type: "website",
-    images: getDefaultOgImages(
-      appUrl,
-      "FileShare: Cookie Policy & Storage Technologies"
-    ),
-  },
-  twitter: {
-    card: "summary_large_image",
-    site: "@SandeshPat007",
-    creator: "@SandeshPat007",
-    title: "Cookie Policy | FileShare",
-    description: "Learn about the cookies and storage technologies used by FileShare.",
-    images: [`${appUrl}/og-image.png`],
-  },
-};
+  socialTitle: "Cookie Policy | FileShare",
+  description:
+    "Detailed Cookie Policy for FileShare. Understand what cookies and browser storage technologies we use, why we use them, and how to manage your privacy preferences.",
+  imageAlt: "FileShare: Cookie Policy & Storage Technologies",
+});
 
 export default function CookiePolicyPage() {
+  const breadcrumbSchema = createBreadcrumbSchema([
+    { name: "Home", url: appUrl },
+    { name: "Cookie Policy", url: `${appUrl}/cookies` },
+  ]);
+
   return (
     <div className="min-h-dvh bg-transparent text-[var(--text-main)] flex flex-col transition-colors duration-200">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(breadcrumbSchema).replace(/</g, "\\u003c"),
+        }}
+      />
       {/* Header */}
       <SiteHeader maxWidthClass="max-w-4xl" />
 
       {/* Main Content */}
       <main className="flex-1 max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10 w-full">
-        <div className="mb-6">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 text-xs text-[var(--text-muted)] hover:text-[var(--text-main)] transition-colors font-mono"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            Back to Home
-          </Link>
-        </div>
+        <nav aria-label="Breadcrumb" className="mb-6 text-xs text-[var(--text-muted)]">
+          <Link href="/" className="hover:underline">Home</Link>
+          <span aria-hidden="true"> / </span>
+          <span>Cookie Policy</span>
+        </nav>
 
         <div className="mb-12 border-b border-[var(--border-color)] pb-8">
           <div className="glass-layer-1 inline-flex items-center gap-2 px-4 py-1 rounded-md text-xs font-mono text-[var(--text-muted)] mb-4">

@@ -14,7 +14,7 @@ import {
 import dynamic from "next/dynamic";
 import { Footer } from "@/components/Footer";
 import { SiteHeader } from "@/components/SiteHeader";
-import { getAppUrl, getDefaultOgImages } from "@/lib/seo";
+import { buildPageMetadata, getAppUrl } from "@/lib/seo";
 import { ADSENSE_SLOTS } from "@/lib/ads";
 
 const AdSenseScript = dynamic(() => import("@/components/ads/AdSenseScript").then((m) => m.AdSenseScript));
@@ -24,33 +24,15 @@ const appUrl = getAppUrl();
 
 export const revalidate = 86400;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
+  path: "/about",
   title: "About Us | Architecture & Privacy",
-  description: "Learn why FileShare was created: our mission, how it works, our privacy values, and what makes it different.",
-  alternates: {
-    canonical: `${appUrl}/about`,
-  },
-  openGraph: {
-    title: "About Us | Architecture & Privacy",
-    description: "Learn why FileShare was created: our mission, how it works, and our privacy values.",
-    url: `${appUrl}/about`,
-    siteName: "FileShare",
-    locale: "en_US",
-    type: "website",
-    images: getDefaultOgImages(
-      appUrl,
-      "About FileShare: Mission, Architecture & Privacy Values"
-    ),
-  },
-  twitter: {
-    card: "summary_large_image",
-    site: "@SandeshPat007",
-    creator: "@SandeshPat007",
-    title: "About Us | Architecture & Privacy",
-    description: "Learn why FileShare was created: our mission, how it works, and our privacy values.",
-    images: [`${appUrl}/og-image.png`],
-  },
-};
+  socialTitle: "About FileShare: Architecture & Privacy | FileShare",
+  description:
+    "Learn why FileShare was created: our mission, how it works, our privacy values, and what makes it different.",
+  imagePath: "/about/opengraph-image",
+  imageAlt: "About FileShare: Mission, Architecture & Privacy Values",
+});
 
 export default function AboutPage() {
   const aboutSchema = {
@@ -105,6 +87,12 @@ export default function AboutPage() {
 
       {/* Main Content */}
       <main className="flex-1 max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10 w-full">
+        <nav aria-label="Breadcrumb" className="mb-6 text-xs text-[var(--text-muted)]">
+          <Link href="/" className="hover:underline">Home</Link>
+          <span aria-hidden="true"> / </span>
+          <span>About</span>
+        </nav>
+
         {/* Hero Title */}
         <div className="mb-12 border-b border-[var(--border-color)] pb-8">
           <div className="glass-layer-1 inline-flex items-center gap-2 px-4 py-1 rounded-md text-xs font-mono text-[var(--text-muted)] mb-4">

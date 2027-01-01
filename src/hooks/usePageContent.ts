@@ -89,18 +89,24 @@ export function usePageContent(
 
   useEffect(() => {
     let active = true;
+    let inFlightFetch = false;
+    const fetchAbort = new AbortController();
 
     async function fetchContent() {
-      if (document.hidden) return;
+      if (document.hidden || inFlightFetch) return;
       if (Date.now() - lastLocalEditAt.current < 2500) return;
 
+      inFlightFetch = true;
       try {
         const headers: Record<string, string> = {};
         if (token) {
           headers["Authorization"] = `Bearer ${token}`;
         }
 
-        const res = await fetch(`/api/pages/${slug}`, { headers });
+        const res = await fetch(`/api/pages/${slug}`, {
+          headers,
+          signal: fetchAbort.signal,
+        });
         if (res.ok) {
           const data = await res.json();
           const newText = data.content ?? "";
@@ -109,8 +115,11 @@ export function usePageContent(
           }
         }
       } catch (err) {
-        console.error("Failed to fetch page content:", err);
+        if ((err as Error)?.name !== "AbortError") {
+          console.error("Failed to fetch page content:", err);
+        }
       } finally {
+        inFlightFetch = false;
         if (active) setLoading(false);
       }
     }
@@ -173,6 +182,7 @@ export function usePageContent(
 
     return () => {
       active = false;
+      fetchAbort.abort();
       unsubscribeSSE();
       clearInterval(fallbackInterval);
     };

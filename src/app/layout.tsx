@@ -5,7 +5,7 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 import { AdaptiveFontLoader } from "@/components/AdaptiveFontLoader";
 import { AmbientBackground } from "@/components/AmbientBackground";
 import { GoogleAnalytics } from "@/components/analytics/GoogleAnalytics";
-import { getAppUrl, getDefaultOgImages } from "@/lib/seo";
+import { getAppUrl, getDefaultOgImages, getDefaultTwitter } from "@/lib/seo";
 
 const ToastProvider = dynamic(() => import("@/components/ui/Toast").then((m) => m.ToastProvider));
 const CookieConsent = dynamic(() => import("@/components/ui/CookieConsent").then((m) => m.CookieConsent));
@@ -127,14 +127,11 @@ export const metadata: Metadata = {
       "FileShare: Real-Time Notes & File Sharing Vault"
     ),
   },
-  twitter: {
-    card: "summary_large_image",
-    site: "@SandeshPat007",
-    creator: "@SandeshPat007",
+  twitter: getDefaultTwitter({
     title: "Live Notes & 500MB File Sharing, No Sign-Up | FileShare",
     description: "Real-time Markdown notes and secure 500MB file sharing with no sign-up required.",
-    images: [`${appUrl}/og-image.png`],
-  },
+    imageAlt: "FileShare: Real-Time Notes & File Sharing Vault",
+  }),
   robots: {
     index: true,
     follow: true,
@@ -176,7 +173,12 @@ export default function RootLayout({
         "@id": `${appUrl}/#organization`,
         "name": "SHP Technology",
         "url": appUrl,
-        "logo": `${appUrl}/logo.png`,
+        "logo": {
+          "@type": "ImageObject",
+          "url": `${appUrl}/icon-512.png`,
+          "width": 512,
+          "height": 512,
+        },
         "sameAs": [
           "https://github.com/sandeshPatel06/file-share",
           "https://x.com/SandeshPat007",

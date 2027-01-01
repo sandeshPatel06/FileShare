@@ -1,12 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
 import db from "@/lib/db";
-import { verifyPageToken } from "@/lib/jwt";
 import { rateLimit } from "@/lib/rateLimiter";
-import { ALLOWED_MIME_TYPES } from "@/lib/validators";
+import { ALLOWED_MIME_TYPES, MAX_FILE_SIZE } from "@/lib/validators";
 import { pageEvents } from "@/lib/events";
 import { hasB2Storage, uploadToB2 } from "@/lib/b2";
+import { isAuthorizedForPage, unauthorizedResponse } from "@/lib/apiHelpers";
+import {
+  ensureUploadsDir,
+  resolveUploadPath,
+  statLocalUpload,
+  unlinkLocalFile,
+} from "@/lib/storage";
+import {
+  ensurePublicPageExists,
+  invalidateFileListCache,
+} from "@/lib/workspaceService";
 import { randomUUID } from "crypto";
-import path from "path";
 import fs from "fs";
 import { Readable } from "stream";
 import busboy from "busboy";
@@ -17,21 +26,6 @@ export const maxDuration = 300; // 5-minute upload duration limit for large file
 interface RouteContext {
   params: Promise<{ slug: string }>;
 }
-
-interface PageRow {
-  isProtected: number;
-}
-
-async function isAuthorized(req: NextRequest, slug: string, isProtected: boolean) {
-  if (!isProtected) return true;
-  const authHeader = req.headers.get("authorization") ?? "";
-  const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : null;
-  if (!token) return false;
-  const payload = await verifyPageToken(token);
-  return payload?.slug === slug;
-}
-
-const MAX_FILE_SIZE = 500 * 1024 * 1024; // 500 MB limit
 
 // POST /api/pages/[slug]/files/upload — stream file upload up to 500 MB
 export async function POST(req: NextRequest, ctx: RouteContext) {
@@ -44,15 +38,10 @@ export async function POST(req: NextRequest, ctx: RouteContext) {
   }
 
   const { slug } = await ctx.params;
+  const page = await ensurePublicPageExists(slug);
 
-  let page = (await db.prepare("SELECT isProtected FROM pages WHERE slug = ?").get(slug)) as PageRow | undefined;
-  if (!page) {
-    await db.prepare("INSERT OR IGNORE INTO pages (slug, content, isProtected) VALUES (?, '', 0)").run(slug);
-    page = { isProtected: 0 };
-  }
-
-  if (!(await isAuthorized(req, slug, Boolean(page.isProtected)))) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!(await isAuthorizedForPage(req, slug, Boolean(page.isProtected)))) {
+    return unauthorizedResponse();
   }
 
   const contentType = req.headers.get("content-type") ?? "";
@@ -60,22 +49,20 @@ export async function POST(req: NextRequest, ctx: RouteContext) {
     return NextResponse.json({ error: "Content-Type must be multipart/form-data" }, { status: 400 });
   }
 
+  let filePath = "";
+
   try {
+    await ensureUploadsDir();
+
     const bb = busboy({
       headers: { "content-type": contentType },
       limits: { fileSize: MAX_FILE_SIZE, files: 1 },
     });
 
-    const uploadsDir = path.join(process.cwd(), "uploads");
-    if (!fs.existsSync(uploadsDir)) {
-      fs.mkdirSync(uploadsDir, { recursive: true });
-    }
-
     const fileId = randomUUID();
     let originalName = "file";
     let storedName = "";
     let mimetype = "application/octet-stream";
-    let filePath = "";
     let fileSize = 0;
     let limitExceeded = false;
     let fileFound = false;
@@ -89,8 +76,6 @@ export async function POST(req: NextRequest, ctx: RouteContext) {
       mimetype: string;
       size: number;
     }>((resolve, reject) => {
-      // Single-settlement guard: stream 'error' events after a reject would
-      // otherwise surface as uncaughtExceptions and crash the process.
       let settled = false;
       const fail = (err: unknown) => {
         if (settled) return;
@@ -99,13 +84,19 @@ export async function POST(req: NextRequest, ctx: RouteContext) {
           bb.destroy();
         } catch {}
         if (pendingWriteStream) {
-          try { pendingWriteStream.destroy(); } catch {}
+          try {
+            pendingWriteStream.destroy();
+          } catch {}
         }
         reject(err instanceof Error ? err : new Error("File upload failed"));
       };
-      const done = (
-        value: { fileId: string; originalName: string; storedName: string; mimetype: string; size: number }
-      ) => {
+      const done = (value: {
+        fileId: string;
+        originalName: string;
+        storedName: string;
+        mimetype: string;
+        size: number;
+      }) => {
         if (settled) return;
         settled = true;
         resolve(value);
@@ -122,7 +113,13 @@ export async function POST(req: NextRequest, ctx: RouteContext) {
         }
         const safeName = originalName.replace(/[^a-zA-Z0-9._-]/g, "_");
         storedName = `${fileId}-${safeName}`;
-        filePath = path.join(uploadsDir, storedName);
+        const resolved = resolveUploadPath(storedName);
+        if (!resolved) {
+          fileStream.resume();
+          fail(new Error("Invalid upload filename"));
+          return;
+        }
+        filePath = resolved.filePath;
 
         const writeStream = fs.createWriteStream(filePath);
         pendingWriteStream = writeStream;
@@ -139,12 +136,8 @@ export async function POST(req: NextRequest, ctx: RouteContext) {
         });
 
         fileStream.on("error", (err) => fail(err));
-
         fileStream.pipe(writeStream);
-
-        writeStream.on("error", (err) => {
-          fail(err);
-        });
+        writeStream.on("error", (err) => fail(err));
       });
 
       bb.on("finish", () => {
@@ -153,11 +146,9 @@ export async function POST(req: NextRequest, ctx: RouteContext) {
           return;
         }
 
-        const finalize = () => {
+        const finalize = async () => {
           if (limitExceeded || fileSize > MAX_FILE_SIZE) {
-            if (filePath && fs.existsSync(filePath)) {
-              try { fs.unlinkSync(filePath); } catch {}
-            }
+            await unlinkLocalFile(filePath);
             fail(new Error("File size exceeds the 500 MB limit"));
             return;
           }
@@ -171,9 +162,11 @@ export async function POST(req: NextRequest, ctx: RouteContext) {
         };
 
         if (pendingWriteStream && !pendingWriteStream.closed && !pendingWriteStream.writableFinished) {
-          pendingWriteStream.on("finish", finalize);
+          pendingWriteStream.on("finish", () => {
+            void finalize();
+          });
         } else {
-          finalize();
+          void finalize();
         }
       });
 
@@ -182,8 +175,6 @@ export async function POST(req: NextRequest, ctx: RouteContext) {
 
     if (req.body) {
       const nodeStream = Readable.fromWeb(req.body as import("stream/web").ReadableStream);
-      // A request-stream error after busboy already failed would otherwise
-      // escape as an uncaughtException — route it into the same settlement.
       nodeStream.on("error", () => {
         try {
           bb.destroy();
@@ -197,21 +188,17 @@ export async function POST(req: NextRequest, ctx: RouteContext) {
     const uploadedInfo = await parsePromise;
     const downloadURL = `/api/uploads/${uploadedInfo.storedName}`;
 
-    // Enforce the MIME allowlist (declared multipart content type). Files
-    // outside the set are deleted before any DB row is written → 422.
     if (!ALLOWED_MIME_TYPES.has(uploadedInfo.mimetype)) {
-      if (filePath && fs.existsSync(filePath)) {
-        try { fs.unlinkSync(filePath); } catch {}
-      }
+      await unlinkLocalFile(filePath);
       return NextResponse.json({ error: "File type not allowed" }, { status: 422 });
     }
 
-    // Upload to Backblaze B2 Object Storage if B2 credentials are set
     const b2Active = hasB2Storage();
-    if (b2Active && filePath && fs.existsSync(filePath)) {
-      // Use direct buffer for small files (<=10MB) for highest reliability; stream for large files to conserve RAM
+    if (b2Active && filePath && (await statLocalUpload(filePath))) {
       const isLarge = uploadedInfo.size > 10 * 1024 * 1024;
-      const b2Payload = isLarge ? fs.createReadStream(filePath) : fs.readFileSync(filePath);
+      const b2Payload = isLarge
+        ? fs.createReadStream(filePath)
+        : await fs.promises.readFile(filePath);
       const b2Uploaded = await uploadToB2(
         uploadedInfo.storedName,
         b2Payload,
@@ -219,41 +206,47 @@ export async function POST(req: NextRequest, ctx: RouteContext) {
         uploadedInfo.size
       );
       if (!b2Uploaded) {
-        console.warn(`[Storage] Warning: Backblaze B2 upload failed for ${uploadedInfo.storedName}; file remains on local disk.`);
+        console.warn(
+          `[Storage] Warning: Backblaze B2 upload failed for ${uploadedInfo.storedName}; file remains on local disk.`
+        );
       }
     }
 
-    await db.prepare(`
-      INSERT INTO files (fileId, slug, originalName, storedName, mimetype, size, downloadURL)
-      VALUES (?, ?, ?, ?, ?, ?, ?)
-    `).run(
-      uploadedInfo.fileId,
-      slug,
-      uploadedInfo.originalName,
-      uploadedInfo.storedName,
-      uploadedInfo.mimetype,
-      uploadedInfo.size,
-      downloadURL
-    );
+    await db
+      .prepare(`
+        INSERT INTO files (fileId, slug, originalName, storedName, mimetype, size, downloadURL)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+      `)
+      .run(
+        uploadedInfo.fileId,
+        slug,
+        uploadedInfo.originalName,
+        uploadedInfo.storedName,
+        uploadedInfo.mimetype,
+        uploadedInfo.size,
+        downloadURL
+      );
 
-    // Broadcast real-time file addition to all connected clients
+    invalidateFileListCache(slug);
+
     pageEvents.emit(slug, {
       type: "files_updated",
       action: "uploaded",
       fileId: uploadedInfo.fileId,
     });
 
-    return NextResponse.json({
-      fileId: uploadedInfo.fileId,
-      originalName: uploadedInfo.originalName,
-      downloadURL,
-      mimetype: uploadedInfo.mimetype,
-      size: uploadedInfo.size,
-    }, { status: 201 });
-
+    return NextResponse.json(
+      {
+        fileId: uploadedInfo.fileId,
+        originalName: uploadedInfo.originalName,
+        downloadURL,
+        mimetype: uploadedInfo.mimetype,
+        size: uploadedInfo.size,
+      },
+      { status: 201 }
+    );
   } catch (err: unknown) {
-    // Only expose stable client errors. Busboy/DB/B2 messages can leak
-    // internals and are not safe to reflect to an attacker.
+    await unlinkLocalFile(filePath);
     const message = err instanceof Error ? err.message : "";
     if (message === "File type not allowed") {
       return NextResponse.json({ error: message }, { status: 422 });

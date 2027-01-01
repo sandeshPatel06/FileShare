@@ -1,10 +1,9 @@
 import path from "path";
 import fs from "fs";
+import { getRuntimeDataRoot, getUploadsDir } from "@/lib/storage";
 
-const isServerless = Boolean(process.env.NETLIFY || process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
-const baseDir = isServerless ? "/tmp" : process.cwd();
-
-const uploadsDir = path.join(baseDir, "uploads");
+const baseDir = getRuntimeDataRoot();
+const uploadsDir = getUploadsDir();
 if (!fs.existsSync(uploadsDir)) {
   try {
     fs.mkdirSync(uploadsDir, { recursive: true });
@@ -13,8 +12,16 @@ if (!fs.existsSync(uploadsDir)) {
   }
 }
 
+export type DbBackend = "pg" | "sqlite" | "memory";
+
+interface PgQueryResult {
+  rows: Record<string, unknown>[];
+  rowCount: number | null;
+}
+
 interface PgPoolClient {
-  query: (sql: string, params?: unknown[]) => Promise<{ rows: Record<string, unknown>[]; rowCount: number | null }>;
+  query: (sql: string, params?: unknown[]) => Promise<PgQueryResult>;
+  connect?: () => Promise<PgPoolClient & { release: () => void }>;
   on?: (event: string, listener: (err: Error) => void) => void;
 }
 
@@ -30,9 +37,18 @@ interface SqliteDbClient {
   prepare: (sql: string) => SqlitePrepared;
 }
 
-// Global DB client abstraction supporting PostgreSQL (via DATABASE_URL), SQLite, or Memory Store fallback
+export interface DbExecutor {
+  prepare: (sql: string) => {
+    get: (...params: unknown[]) => Promise<unknown>;
+    run: (...params: unknown[]) => Promise<{ changes: number }>;
+    all: (...params: unknown[]) => Promise<unknown[]>;
+  };
+}
+
 let pgPool: PgPoolClient | null = null;
+let pgReadyPromise: Promise<void> | null = null;
 let sqliteDb: SqliteDbClient | null = null;
+let sqliteTxChain: Promise<unknown> = Promise.resolve();
 
 const globalForDb = globalThis as unknown as {
   __fileshareMemoryStore?: {
@@ -56,8 +72,7 @@ if (hasPg) {
   try {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const { Pool, types } = require("pg");
-    // Force TIMESTAMP WITHOUT TIME ZONE (OID 1114) to be parsed as UTC, preventing
-    // node-postgres from misinterpreting UTC server timestamps as local timezone (e.g. IST +05:30)
+    // Force TIMESTAMP WITHOUT TIME ZONE (OID 1114) to parse as UTC.
     types?.setTypeParser?.(1114, (str: string) => {
       if (!str) return null;
       const iso = str.includes("T") ? (str.endsWith("Z") ? str : `${str}Z`) : `${str.replace(" ", "T")}Z`;
@@ -68,7 +83,7 @@ if (hasPg) {
       const sep = connectionString.includes("?") ? "&" : "?";
       connectionString = `${connectionString}${sep}uselibpqcompat=true`;
     }
-    const isLocal = connectionString?.includes("localhost") || connectionString?.includes("127.0.0.1");
+    const isLocal = connectionString.includes("localhost") || connectionString.includes("127.0.0.1");
     pgPool = new Pool({
       connectionString,
       ssl: isLocal ? false : { rejectUnauthorized: false },
@@ -81,8 +96,8 @@ if (hasPg) {
       console.warn("PostgreSQL pool background error caught:", err.message);
     });
 
-    // Provision PostgreSQL tables sequentially
-    (async () => {
+    // Awaitable schema + index initialization to avoid cold-start query races.
+    pgReadyPromise = (async () => {
       if (!pgPool) return;
       try {
         await pgPool.query(`
@@ -126,8 +141,8 @@ if (hasPg) {
           );
         `);
 
-        // High-performance query indexes
         await pgPool.query(`CREATE INDEX IF NOT EXISTS idx_files_slug ON files(slug);`);
+        await pgPool.query(`CREATE INDEX IF NOT EXISTS idx_files_slug_uploadedAt ON files(slug, "uploadedAt" DESC);`);
         await pgPool.query(`CREATE INDEX IF NOT EXISTS idx_files_storedName ON files("storedName");`);
         await pgPool.query(`CREATE INDEX IF NOT EXISTS idx_redirects_oldSlug ON redirects("oldSlug");`);
       } catch (err) {
@@ -157,8 +172,9 @@ if (hasPg) {
       sqliteDb?.pragma("synchronous = NORMAL");
       sqliteDb?.pragma("temp_store = MEMORY");
       sqliteDb?.pragma("cache_size = -64000");
+      sqliteDb?.pragma("foreign_keys = ON");
     } catch {
-      // WAL pragma may fail on ephemeral filesystems
+      // Ephemeral filesystems may ignore WAL pragmas
     }
 
     sqliteDb?.exec(`
@@ -190,12 +206,19 @@ if (hasPg) {
       );
 
       CREATE INDEX IF NOT EXISTS idx_files_slug ON files(slug);
+      CREATE INDEX IF NOT EXISTS idx_files_slug_uploadedAt ON files(slug, uploadedAt DESC);
       CREATE INDEX IF NOT EXISTS idx_files_storedName ON files(storedName);
       CREATE INDEX IF NOT EXISTS idx_redirects_oldSlug ON redirects(oldSlug);
     `);
   } catch (err) {
     console.warn("better-sqlite3 unavailable, using in-memory fallback store:", err);
   }
+}
+
+export function getDbBackend(): DbBackend {
+  if (pgPool) return "pg";
+  if (sqliteDb) return "sqlite";
+  return "memory";
 }
 
 function convertSqlForPg(sql: string): string {
@@ -219,7 +242,6 @@ function convertSqlForPg(sql: string): string {
     }
   }
 
-  // Quote camelCase identifiers for PostgreSQL case sensitivity
   pgSql = pgSql
     .replace(/(?<!")\bisProtected\b(?!")/gi, '"isProtected"')
     .replace(/(?<!")\bpasswordHash\b(?!")/gi, '"passwordHash"')
@@ -236,7 +258,9 @@ function convertSqlForPg(sql: string): string {
   return pgSql;
 }
 
-function normalizeRow(row: Record<string, unknown> | null | undefined): Record<string, unknown> | null | undefined {
+function normalizeRow(
+  row: Record<string, unknown> | null | undefined
+): Record<string, unknown> | null | undefined {
   if (!row) return row;
   const normalized: Record<string, unknown> = {};
   for (const key of Object.keys(row)) {
@@ -275,6 +299,10 @@ function memoryRun(sql: string, params: unknown[]) {
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
       });
+    } else if (!lower.includes("insert or ignore")) {
+      throw new Error(`UNIQUE constraint failed: pages.slug (${slug})`);
+    } else {
+      return { changes: 0 };
     }
   } else if (lower.includes("update pages")) {
     if (lower.includes("content =")) {
@@ -332,7 +360,15 @@ function memoryRun(sql: string, params: unknown[]) {
       }
     }
   } else if (lower.includes("insert into files")) {
-    const [fileId, slug, originalName, storedName, mimetype, size, downloadURL] = params as [string, string, string, string, string, number, string];
+    const [fileId, slug, originalName, storedName, mimetype, size, downloadURL] = params as [
+      string,
+      string,
+      string,
+      string,
+      string,
+      number,
+      string
+    ];
     memoryStore.files.set(fileId, {
       fileId,
       slug,
@@ -408,6 +444,20 @@ function memoryGet(sql: string, params: unknown[]) {
 
 function memoryAll(sql: string, params: unknown[]) {
   const lower = sql.toLowerCase().replace(/\s+/g, " ").trim();
+  if (lower.includes("from pages")) {
+    if (lower.includes("where slug in (")) {
+      const slugs = params.map(String);
+      return slugs
+        .filter((s) => memoryStore.pages.has(s))
+        .map((s) => memoryStore.pages.get(s) as Record<string, unknown>);
+    }
+    if (lower.includes("where slug = ?")) {
+      const s = String(params[0] ?? "");
+      const p = memoryStore.pages.get(s);
+      return p ? [p] : [];
+    }
+    return Array.from(memoryStore.pages.values());
+  }
   if (lower.includes("from files")) {
     const [slug] = params as [string];
     return Array.from(memoryStore.files.values())
@@ -417,29 +467,39 @@ function memoryAll(sql: string, params: unknown[]) {
   return [];
 }
 
-async function queryPgWithRetry(sql: string, params: unknown[]) {
-  if (!pgPool) throw new Error("pgPool unavailable");
+async function queryPgWithRetry(sql: string, params: unknown[], client?: PgPoolClient) {
+  const target = client ?? pgPool;
+  if (!target) throw new Error("pgPool unavailable");
+  if (pgReadyPromise) {
+    await pgReadyPromise;
+  }
   const pgSql = convertSqlForPg(sql);
   const flattenedParams = params.flat();
 
   try {
-    return await pgPool.query(pgSql, flattenedParams);
+    return await target.query(pgSql, flattenedParams);
   } catch (err: unknown) {
     const msg = String(err);
-    if (msg.includes("terminated unexpectedly") || msg.includes("closed") || msg.includes("ECONNRESET") || msg.includes("socket")) {
+    if (
+      !client &&
+      (msg.includes("terminated unexpectedly") ||
+        msg.includes("closed") ||
+        msg.includes("ECONNRESET") ||
+        msg.includes("socket"))
+    ) {
       await new Promise((r) => setTimeout(r, 200));
-      return await pgPool.query(pgSql, flattenedParams);
+      return await target.query(pgSql, flattenedParams);
     }
     throw err;
   }
 }
 
-const db = {
-  prepare: (sql: string) => {
-    return {
+function createExecutor(pgClient?: PgPoolClient): DbExecutor {
+  return {
+    prepare: (sql: string) => ({
       get: async (...params: unknown[]) => {
-        if (pgPool) {
-          const res = await queryPgWithRetry(sql, params);
+        if (pgClient || pgPool) {
+          const res = await queryPgWithRetry(sql, params, pgClient);
           return res.rows.length > 0 ? normalizeRow(res.rows[0]) : undefined;
         }
         if (sqliteDb) {
@@ -448,8 +508,8 @@ const db = {
         return memoryGet(sql, params);
       },
       run: async (...params: unknown[]) => {
-        if (pgPool) {
-          const res = await queryPgWithRetry(sql, params);
+        if (pgClient || pgPool) {
+          const res = await queryPgWithRetry(sql, params, pgClient);
           return { changes: res.rowCount ?? 0 };
         }
         if (sqliteDb) {
@@ -458,8 +518,8 @@ const db = {
         return memoryRun(sql, params);
       },
       all: async (...params: unknown[]) => {
-        if (pgPool) {
-          const res = await queryPgWithRetry(sql, params);
+        if (pgClient || pgPool) {
+          const res = await queryPgWithRetry(sql, params, pgClient);
           return res.rows.map(normalizeRow);
         }
         if (sqliteDb) {
@@ -467,8 +527,81 @@ const db = {
         }
         return memoryAll(sql, params);
       },
+    }),
+  };
+}
+
+const baseExecutor = createExecutor();
+
+/**
+ * Executes multiple database operations atomically where supported (PG pool client
+ * `BEGIN`/`COMMIT`/`ROLLBACK`; SQLite serialized `BEGIN IMMEDIATE`/`COMMIT`/`ROLLBACK`).
+ */
+export async function runInTransaction<T>(fn: (tx: DbExecutor) => Promise<T>): Promise<T> {
+  if (pgPool && pgPool.connect) {
+    if (pgReadyPromise) await pgReadyPromise;
+    const client = await pgPool.connect();
+    try {
+      await client.query("BEGIN");
+      const txExecutor = createExecutor(client);
+      const result = await fn(txExecutor);
+      await client.query("COMMIT");
+      return result;
+    } catch (err) {
+      try {
+        await client.query("ROLLBACK");
+      } catch {}
+      throw err;
+    } finally {
+      client.release();
+    }
+  }
+
+  if (sqliteDb) {
+    const runTx = async () => {
+      sqliteDb!.exec("BEGIN IMMEDIATE");
+      try {
+        const result = await fn(baseExecutor);
+        sqliteDb!.exec("COMMIT");
+        return result;
+      } catch (err) {
+        try {
+          sqliteDb!.exec("ROLLBACK");
+        } catch {}
+        throw err;
+      }
     };
-  },
+    const next = sqliteTxChain.then(runTx, runTx);
+    sqliteTxChain = next.catch(() => undefined);
+    return next;
+  }
+
+  return fn(baseExecutor);
+}
+
+/** Lightweight database connectivity check for `/api/health`. */
+export async function pingDatabase(): Promise<boolean> {
+  try {
+    if (pgPool) {
+      if (pgReadyPromise) await pgReadyPromise;
+      await pgPool.query("SELECT 1");
+      return true;
+    }
+    if (sqliteDb) {
+      sqliteDb.prepare("SELECT 1").get();
+      return true;
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+const db = {
+  prepare: baseExecutor.prepare,
+  transaction: runInTransaction,
+  getBackend: getDbBackend,
+  ping: pingDatabase,
 };
 
 export default db;

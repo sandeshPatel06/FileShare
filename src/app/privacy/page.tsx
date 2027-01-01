@@ -4,48 +4,45 @@ import { Shield, Lock, Globe, Database, Cookie, AlertCircle, Scale, UserCheck } 
 import { CookieSettingsButton } from "@/components/ui/CookieSettingsButton";
 import { Footer } from "@/components/Footer";
 import { SiteHeader } from "@/components/SiteHeader";
-import { getAppUrl, getDefaultOgImages } from "@/lib/seo";
+import { buildPageMetadata, createBreadcrumbSchema, getAppUrl } from "@/lib/seo";
 
 const appUrl = getAppUrl();
 
 export const revalidate = 86400;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
+  path: "/privacy",
   title: "Privacy Policy (GDPR & DPDP)",
-  description: "Privacy policy for FileShare (SHP Technology). Plain-language data protection notice compliant with the EU GDPR and India's DPDP Act, 2023.",
-  alternates: {
-    canonical: `${appUrl}/privacy`,
-  },
-  openGraph: {
-    title: "Privacy Policy | GDPR & DPDP Compliant",
-    description: "Learn how FileShare handles your data: no accounts required, instant file deletion, and full GDPR and India DPDP Act compliance.",
-    url: `${appUrl}/privacy`,
-    siteName: "FileShare",
-    locale: "en_US",
-    type: "website",
-    images: getDefaultOgImages(
-      appUrl,
-      "FileShare: Privacy Policy & Data Protection Notice"
-    ),
-  },
-  twitter: {
-    card: "summary_large_image",
-    site: "@SandeshPat007",
-    creator: "@SandeshPat007",
-    title: "Privacy Policy | GDPR & DPDP Compliant",
-    description: "Learn how FileShare handles your data: no accounts required, instant file deletion, and full GDPR and India DPDP Act compliance.",
-    images: [`${appUrl}/og-image.png`],
-  },
-};
+  socialTitle: "Privacy Policy | GDPR & DPDP Compliant",
+  description:
+    "Privacy policy for FileShare (SHP Technology). Plain-language data protection notice compliant with the EU GDPR and India's DPDP Act, 2023.",
+  imageAlt: "FileShare: Privacy Policy & Data Protection Notice",
+});
 
 export default function PrivacyPage() {
+  const breadcrumbSchema = createBreadcrumbSchema([
+    { name: "Home", url: appUrl },
+    { name: "Privacy Policy", url: `${appUrl}/privacy` },
+  ]);
+
   return (
     <div className="min-h-dvh bg-transparent text-[var(--text-main)] flex flex-col transition-colors duration-200">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(breadcrumbSchema).replace(/</g, "\\u003c"),
+        }}
+      />
       {/* Header */}
       <SiteHeader maxWidthClass="max-w-4xl" />
 
       {/* Main Content */}
       <main className="flex-1 max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10 w-full">
+        <nav aria-label="Breadcrumb" className="mb-6 text-xs text-[var(--text-muted)]">
+          <Link href="/" className="hover:underline">Home</Link>
+          <span aria-hidden="true"> / </span>
+          <span>Privacy Policy</span>
+        </nav>
         {/* Title & Badge */}
         <div className="mb-8 border-b border-[var(--border-color)] pb-6">
           <div className="glass-layer-1 inline-flex items-center gap-2 px-4 py-1 rounded-md text-xs font-mono text-[var(--text-muted)] mb-4">

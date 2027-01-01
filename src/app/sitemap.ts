@@ -3,65 +3,71 @@ import { getAllArticles } from "@/lib/articles";
 import { INTENT_LANDINGS } from "@/lib/intentLandings";
 import { getAppUrl } from "@/lib/seo";
 
+const GUIDE_UPDATED = new Date("2026-11-30T00:00:00Z");
+const LEGAL_UPDATED = new Date("2026-09-29T00:00:00Z");
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const appUrl = getAppUrl();
   const articles = getAllArticles();
 
-  // Primary static images for Google Image Sitemap indexing
-  const defaultImages = [`${appUrl}/og-image.png`, `${appUrl}/logo.png`];
-  const brandImages = [`${appUrl}/logo.png`, `${appUrl}/icon.png`];
+  const latestArticleDate = articles.reduce((latest, article) => {
+    const parsed = new Date(article.date);
+    return !Number.isNaN(parsed.getTime()) && parsed > latest ? parsed : latest;
+  }, GUIDE_UPDATED);
+
+  const defaultPreview = [`${appUrl}/og-image.png`];
 
   const routes: MetadataRoute.Sitemap = [
     {
       url: appUrl,
-      lastModified: new Date(),
-      changeFrequency: "daily",
+      lastModified: latestArticleDate,
+      changeFrequency: "weekly",
       priority: 1.0,
-      images: defaultImages,
+      images: defaultPreview,
     },
     {
       url: `${appUrl}/guide`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
+      lastModified: GUIDE_UPDATED,
+      changeFrequency: "monthly",
       priority: 0.9,
-      images: defaultImages,
+      images: [`${appUrl}/guide/opengraph-image`],
     },
     {
       url: `${appUrl}/resources`,
-      lastModified: new Date(),
-      changeFrequency: "daily",
+      lastModified: latestArticleDate,
+      changeFrequency: "weekly",
       priority: 0.9,
-      images: defaultImages,
+      images: [`${appUrl}/resources/opengraph-image`],
     },
     {
       url: `${appUrl}/about`,
-      lastModified: new Date(),
+      lastModified: LEGAL_UPDATED,
       changeFrequency: "monthly",
       priority: 0.85,
-      images: brandImages,
+      images: [`${appUrl}/about/opengraph-image`],
     },
     {
       url: `${appUrl}/contact`,
-      lastModified: new Date(),
+      lastModified: LEGAL_UPDATED,
       changeFrequency: "monthly",
       priority: 0.8,
-      images: brandImages,
+      images: defaultPreview,
     },
     {
       url: `${appUrl}/privacy`,
-      lastModified: new Date(),
+      lastModified: LEGAL_UPDATED,
       changeFrequency: "monthly",
       priority: 0.7,
     },
     {
       url: `${appUrl}/terms`,
-      lastModified: new Date(),
+      lastModified: LEGAL_UPDATED,
       changeFrequency: "monthly",
       priority: 0.7,
     },
     {
       url: `${appUrl}/cookies`,
-      lastModified: new Date(),
+      lastModified: LEGAL_UPDATED,
       changeFrequency: "monthly",
       priority: 0.7,
     },
@@ -70,20 +76,19 @@ export default function sitemap(): MetadataRoute.Sitemap {
   for (const page of INTENT_LANDINGS) {
     routes.push({
       url: `${appUrl}/${page.slug}`,
-      lastModified: new Date(),
+      lastModified: GUIDE_UPDATED,
       changeFrequency: "monthly",
       priority: 0.8,
-      images: defaultImages,
+      images: defaultPreview,
     });
   }
 
-  // Use each article's publication date and route-specific share image.
   for (const article of articles) {
     const published = new Date(article.date);
     routes.push({
       url: `${appUrl}/resources/${article.slug}`,
-      lastModified: Number.isNaN(published.getTime()) ? new Date() : published,
-      changeFrequency: "weekly",
+      lastModified: Number.isNaN(published.getTime()) ? GUIDE_UPDATED : published,
+      changeFrequency: "monthly",
       priority: 0.85,
       images: [`${appUrl}/resources/${article.slug}/opengraph-image`],
     });

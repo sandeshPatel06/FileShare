@@ -2,7 +2,6 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
-  ArrowLeft,
   Clock,
   Tag,
   Calendar,
@@ -16,7 +15,7 @@ import { AdSenseScript } from "@/components/ads/AdSenseScript";
 import { AdBanner } from "@/components/ads/AdBanner";
 import { Footer } from "@/components/Footer";
 import { SiteHeader } from "@/components/SiteHeader";
-import { getAppUrl } from "@/lib/seo";
+import { getAppUrl, getDefaultOgImages, getDefaultTwitter } from "@/lib/seo";
 import { ADSENSE_SLOTS } from "@/lib/ads";
 
 interface Props {
@@ -47,6 +46,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   const canonicalUrl = `${appUrl}/resources/${slug}`;
+  const parsedDate = new Date(article.date);
+  const isoDate = Number.isNaN(parsedDate.getTime()) ? undefined : parsedDate.toISOString();
+  const ogImages = getDefaultOgImages(
+    appUrl,
+    `${article.title} — FileShare`,
+    `/resources/${slug}/opengraph-image`
+  );
 
   return {
     title: {
@@ -57,13 +63,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       canonical: canonicalUrl,
     },
     openGraph: {
-      title: article.seoTitle,
+      title: `${article.seoTitle} | FileShare`,
       description: article.description,
       url: canonicalUrl,
       siteName: "FileShare",
       locale: "en_US",
       type: "article",
-      publishedTime: article.date,
+      publishedTime: isoDate ?? article.date,
+      modifiedTime: isoDate ?? article.date,
       authors: [article.author],
       section: article.category,
       tags: [
@@ -73,14 +80,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         "File Sharing",
         "Engineering",
       ],
+      images: ogImages,
     },
-    twitter: {
-      card: "summary_large_image",
-      site: "@SandeshPat007",
-      creator: "@SandeshPat007",
-      title: article.seoTitle,
+    twitter: getDefaultTwitter({
+      title: `${article.seoTitle} | FileShare`,
       description: article.description,
-    },
+      image: ogImages[0].url,
+      imageAlt: ogImages[0].alt,
+    }),
   };
 }
 
@@ -134,12 +141,20 @@ export default async function ArticlePage({ params }: Props) {
       url: appUrl,
       logo: {
         "@type": "ImageObject",
-        url: `${appUrl}/logo.png`,
+        url: `${appUrl}/icon-512.png`,
+        width: 512,
+        height: 512,
       },
     },
     datePublished: new Date(article.date).toISOString(),
+    dateModified: new Date(article.date).toISOString(),
     wordCount: article.wordCount,
-    image: `${appUrl}/logo.png`,
+    image: {
+      "@type": "ImageObject",
+      url: `${appUrl}/resources/${slug}/opengraph-image`,
+      width: 1200,
+      height: 630,
+    },
   };
 
   const breadcrumbJsonLd = {
@@ -209,16 +224,13 @@ export default async function ArticlePage({ params }: Props) {
 
       {/* Article Content */}
       <main className="flex-1 max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10 w-full">
-        {/* Back Link */}
-        <div className="mb-6">
-          <Link
-            href="/resources"
-            className="inline-flex items-center gap-2 text-xs text-[var(--text-muted)] hover:text-[var(--text-main)] transition-colors font-mono"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            Back to All Resources
-          </Link>
-        </div>
+        <nav aria-label="Breadcrumb" className="mb-6 text-xs text-[var(--text-muted)]">
+          <Link href="/" className="hover:underline">Home</Link>
+          <span aria-hidden="true"> / </span>
+          <Link href="/resources" className="hover:underline">Resources</Link>
+          <span aria-hidden="true"> / </span>
+          <span className="text-[var(--text-main)]">{article.category}</span>
+        </nav>
 
         {/* Article Header */}
         <div className="border-b border-[var(--border-color)] pb-6 mb-8">

@@ -39,7 +39,7 @@ export function ConfirmModal({
             size="md"
             onClick={onClose}
             disabled={loading}
-            className="font-bold w-full sm:w-auto min-h-12 sm:min-h-10"
+            className="font-bold w-full sm:w-auto"
           >
             {cancelText}
           </Button>
@@ -57,7 +57,7 @@ export function ConfirmModal({
               variant={variant}
               size="md"
               loading={loading}
-              className="font-bold w-full sm:w-auto min-h-12 sm:min-h-10"
+              className="font-bold w-full sm:w-auto"
               onClick={onConfirm}
             >
               {confirmText}

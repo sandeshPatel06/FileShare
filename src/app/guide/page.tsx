@@ -198,7 +198,7 @@ export default function GuidePage() {
       <SiteHeader maxWidthClass="max-w-5xl" />
 
       {/* Main Guide Content */}
-      <main className="flex-1 max-w-5xl mx-auto px-4 sm:px-6 py-12 w-full">
+      <main className="flex-1 max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-10 w-full">
         {/* Title & Introduction */}
         <div className="mb-12 border-b border-[var(--border-color)] pb-8">
           <div className="glass-layer-1 inline-flex items-center gap-2 px-4 py-1 rounded-md text-xs font-mono text-[var(--text-muted)] mb-4">
@@ -527,39 +527,39 @@ sequenceDiagram
             Speed up your writing with these handy keyboard shortcuts:
           </p>
           <div className="glass-layer-2 overflow-x-auto max-w-full rounded-2xl">
-            <table className="w-full min-w-[640px] text-left text-xs overflow-hidden">
+            <table className="w-full min-w-[540px] text-left text-xs overflow-hidden">
               <thead className="font-mono text-[var(--text-subtle)] dark:text-[var(--text-muted)] border-b border-[var(--border-color)]">
                 <tr>
-                  <th className="p-4">Action</th>
-                  <th className="p-4">Mac</th>
-                  <th className="p-4">Windows / Linux</th>
-                  <th className="p-4">What it does</th>
+                  <th className="p-3 sm:p-4">Action</th>
+                  <th className="p-3 sm:p-4">Mac</th>
+                  <th className="p-3 sm:p-4">Windows / Linux</th>
+                  <th className="p-3 sm:p-4">What it does</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--border-color)] text-[var(--text-muted)]">
                 <tr>
-                  <td className="p-4 font-semibold text-[var(--text-main)]">Format Document</td>
-                  <td className="p-4 font-mono whitespace-nowrap">Cmd + Shift + F</td>
-                  <td className="p-4 font-mono whitespace-nowrap">Ctrl + Shift + F</td>
-                  <td className="p-4">Cleans headings, lists, and spacing in one click</td>
+                  <td className="p-3 sm:p-4 font-semibold text-[var(--text-main)]">Format Document</td>
+                  <td className="p-3 sm:p-4 font-mono whitespace-nowrap">Cmd + Shift + F</td>
+                  <td className="p-3 sm:p-4 font-mono whitespace-nowrap">Ctrl + Shift + F</td>
+                  <td className="p-3 sm:p-4">Cleans headings, lists, and spacing in one click</td>
                 </tr>
                 <tr>
-                  <td className="p-4 font-semibold text-[var(--text-main)]">Force Save Notes</td>
-                  <td className="p-4 font-mono whitespace-nowrap">Cmd + S</td>
-                  <td className="p-4 font-mono whitespace-nowrap">Ctrl + S</td>
-                  <td className="p-4">Instantly saves notes to server without waiting for debounce</td>
+                  <td className="p-3 sm:p-4 font-semibold text-[var(--text-main)]">Force Save Notes</td>
+                  <td className="p-3 sm:p-4 font-mono whitespace-nowrap">Cmd + S</td>
+                  <td className="p-3 sm:p-4 font-mono whitespace-nowrap">Ctrl + S</td>
+                  <td className="p-3 sm:p-4">Instantly saves notes to server without waiting for debounce</td>
                 </tr>
                 <tr>
-                  <td className="p-4 font-semibold text-[var(--text-main)]">Command Palette</td>
-                  <td className="p-4 font-mono whitespace-nowrap">/ (Slash)</td>
-                  <td className="p-4 font-mono whitespace-nowrap">/ (Slash)</td>
-                  <td className="p-4">Opens insert menu for headings, tables, checklists, and diagrams</td>
+                  <td className="p-3 sm:p-4 font-semibold text-[var(--text-main)]">Command Palette</td>
+                  <td className="p-3 sm:p-4 font-mono whitespace-nowrap">/ (Slash)</td>
+                  <td className="p-3 sm:p-4 font-mono whitespace-nowrap">/ (Slash)</td>
+                  <td className="p-3 sm:p-4">Opens insert menu for headings, tables, checklists, and diagrams</td>
                 </tr>
                 <tr>
-                  <td className="p-4 font-semibold text-[var(--text-main)]">Dismiss / Exit Zen</td>
-                  <td className="p-4 font-mono whitespace-nowrap">Esc</td>
-                  <td className="p-4 font-mono whitespace-nowrap">Esc</td>
-                  <td className="p-4">Exits full-screen Zen mode and closes open popups</td>
+                  <td className="p-3 sm:p-4 font-semibold text-[var(--text-main)]">Dismiss / Exit Zen</td>
+                  <td className="p-3 sm:p-4 font-mono whitespace-nowrap">Esc</td>
+                  <td className="p-3 sm:p-4 font-mono whitespace-nowrap">Esc</td>
+                  <td className="p-3 sm:p-4">Exits full-screen Zen mode and closes open popups</td>
                 </tr>
               </tbody>
             </table>

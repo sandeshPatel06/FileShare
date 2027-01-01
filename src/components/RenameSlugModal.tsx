@@ -126,7 +126,7 @@ export function RenameSlugModal({ open, onClose, slug, token }: RenameSlugModalP
       maxWidth="max-w-sm sm:max-w-md"
       footer={
         <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2 w-full">
-          <Button variant="secondary" size="md" onClick={onClose} className="font-bold w-full sm:w-auto min-h-12 sm:min-h-10">
+          <Button variant="secondary" size="md" onClick={onClose} className="font-bold w-full sm:w-auto">
             Cancel
           </Button>
           <Button
@@ -136,7 +136,7 @@ export function RenameSlugModal({ open, onClose, slug, token }: RenameSlugModalP
             loading={saving}
             onClick={handleSave}
             icon={available === false ? <ArrowRight size={16} /> : <Check size={16} />}
-            className="font-bold w-full sm:w-auto min-h-12 sm:min-h-10"
+            className="font-bold w-full sm:w-auto"
           >
             {available === false ? "Open Existing Space" : "Save New URL"}
           </Button>
@@ -181,7 +181,7 @@ export function RenameSlugModal({ open, onClose, slug, token }: RenameSlugModalP
               }}
               placeholder="my-custom-space"
               className={`
-                glass-input w-full min-w-0 max-w-full pl-9 pr-24 py-2 rounded-xl text-sm text-[var(--text-main)] placeholder-[var(--text-subtle)] dark:placeholder-[var(--text-muted)] font-mono min-h-12 sm:min-h-10
+                glass-input w-full min-w-0 max-w-full pl-9 pr-24 py-2 rounded-xl text-sm text-[var(--text-main)] placeholder-[var(--text-subtle)] dark:placeholder-[var(--text-muted)] font-mono min-h-11 sm:min-h-10
                 outline-none shadow-inner font-bold
                 ${slugError
                   ? "border-[var(--status-danger-border)] focus:ring-2 focus:ring-[var(--status-danger-border)]"
@@ -230,7 +230,7 @@ export function RenameSlugModal({ open, onClose, slug, token }: RenameSlugModalP
             size="md"
             onClick={() => setShowDeleteConfirm(true)}
             icon={<Trash2 size={16} />}
-            className="w-full sm:w-auto min-h-12 sm:min-h-10 shrink-0"
+            className="w-full sm:w-auto shrink-0"
           >
             Delete
           </Button>

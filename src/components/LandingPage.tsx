@@ -233,7 +233,7 @@ function RecentSpacesModal({
             disabled={recentSpaces.length === 0}
             variant="danger"
           />
-          <Button size="sm" variant="secondary" onClick={onClose}>
+          <Button size="md" variant="secondary" onClick={onClose} className="font-bold">
             Close
           </Button>
         </div>
@@ -241,7 +241,7 @@ function RecentSpacesModal({
     >
       <div className="space-y-4">
         {recentSpaces.length > 0 && (
-          <div className="flex items-center gap-2 rounded-xl border border-[var(--border-color)] bg-[var(--input-bg)] px-4 py-2">
+          <div className="flex items-center gap-2 rounded-xl border border-[var(--border-color)] bg-[var(--input-bg)] px-4 min-h-11 sm:min-h-10">
             <Search className="h-4 w-4 shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
             <input
               type="text"
@@ -259,7 +259,7 @@ function RecentSpacesModal({
             No matching workspaces found in this browser.
           </div>
         ) : (
-          <ul className="m-0 max-h-72 list-none space-y-2 overflow-y-auto p-0">
+          <ul className="m-0 list-none space-y-2 p-0">
             {sorted.map((space) => (
               <li
                 key={space.slug}
@@ -895,7 +895,7 @@ export function LandingPage({
       <main className="flex-1">
         {/* ── HERO: Clear typographic hierarchy + floating glass launcher + monumental live workspace ── */}
         <section className="relative overflow-x-clip">
-          <div className="relative mx-auto max-w-[1200px] px-4 pt-12 pb-16 sm:px-6 sm:pt-16 sm:pb-24">
+          <div className="relative mx-auto max-w-[1200px] px-4 pt-10 pb-12 sm:px-6 sm:pt-14 sm:pb-16">
             <div className="mx-auto max-w-3xl text-center">
               <h1 className="text-4xl font-semibold tracking-tight text-[var(--hp-ink)]">
                 Live notes and 500 MB files.{" "}
@@ -1097,7 +1097,7 @@ export function LandingPage({
             </div>
 
             {/* Monumental Live Interactive Product Frame */}
-            <div className="mx-auto mt-12 max-w-[1080px]">
+            <div className="mx-auto mt-10 max-w-[1160px]">
               <HomepageHeroShowcase
                 previewSlug={effectivePreviewSlug}
                 onSaveDraft={handleSaveDraft}
@@ -1139,7 +1139,7 @@ export function LandingPage({
         {/* ── FEATURES: Three distinct editorial chapters ── */}
         <section id="features" className="mx-auto max-w-[1200px] px-4 sm:px-6">
           {/* Chapter 1: Notes & Diagrams */}
-          <div className="grid items-center gap-8 border-b border-[var(--hp-border)] py-16 lg:grid-cols-12 lg:gap-12 lg:py-24">
+          <div className="grid items-center gap-8 border-b border-[var(--hp-border)] py-12 lg:grid-cols-12 lg:gap-12 lg:py-16">
             <div className="space-y-4 lg:col-span-5">
               <p className="font-mono text-xs uppercase tracking-wider text-[var(--hp-accent-ink)]">
                 01 · Notes &amp; diagrams
@@ -1176,7 +1176,7 @@ export function LandingPage({
           </div>
 
           {/* Chapter 2: Files beside Context */}
-          <div className="grid items-center gap-8 border-b border-[var(--hp-border)] py-16 lg:grid-cols-12 lg:gap-12 lg:py-24">
+          <div className="grid items-center gap-8 border-b border-[var(--hp-border)] py-12 lg:grid-cols-12 lg:gap-12 lg:py-16">
             <div className="order-2 lg:order-1 lg:col-span-7">
               <HomepageFilesVisual />
             </div>
@@ -1207,7 +1207,7 @@ export function LandingPage({
           </div>
 
           {/* Chapter 3: Laptop to Phone Handoff */}
-          <div className="py-16 lg:py-24">
+          <div className="py-12 lg:py-16">
             <div className="mb-12 grid gap-6 lg:grid-cols-12 lg:items-end">
               <div className="space-y-4 lg:col-span-7">
                 <p className="font-mono text-xs uppercase tracking-wider text-[var(--hp-accent-ink)]">
@@ -1267,7 +1267,7 @@ export function LandingPage({
         </section>
 
         {/* ── COMPARISON: Floating glass table ── */}
-        <section id="compare" className="border-t border-[var(--hp-border)] py-16 lg:py-24">
+        <section id="compare" className="border-t border-[var(--hp-border)] py-12 lg:py-16">
           <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
             <div className="mb-8 max-w-2xl space-y-2">
               <p className="font-mono text-xs uppercase tracking-wider text-[var(--hp-faint)]">
@@ -1282,22 +1282,22 @@ export function LandingPage({
             </div>
 
             <div className="glass-layer-2 overflow-x-auto rounded-2xl">
-              <table className="w-full min-w-[680px] border-collapse text-left text-sm">
+              <table className="w-full min-w-[600px] border-collapse text-left text-sm">
                 <thead>
                   <tr className="border-b border-[var(--hp-border-strong)]">
-                    <th className="p-4 font-mono text-xs font-medium uppercase tracking-wider text-[var(--hp-faint)]">
+                    <th className="px-3 py-3 sm:p-4 font-mono text-xs font-medium uppercase tracking-wider text-[var(--hp-faint)]">
                       Capability
                     </th>
-                    <th className="p-4 font-medium text-[var(--hp-ink)]">
+                    <th className="px-3 py-3 sm:p-4 font-medium text-[var(--hp-ink)]">
                       <span className="inline-flex items-center gap-2">
                         <span className="h-2 w-2 rounded-full bg-[var(--hp-accent)]" aria-hidden="true" />
                         FileShare
                       </span>
                     </th>
-                    <th className="p-4 font-medium text-[var(--hp-muted)]">Email</th>
-                    <th className="p-4 font-medium text-[var(--hp-muted)]">WeTransfer</th>
-                    <th className="p-4 font-medium text-[var(--hp-muted)]">Google Drive</th>
-                    <th className="p-4 font-medium text-[var(--hp-muted)]">Pastebin</th>
+                    <th className="px-3 py-3 sm:p-4 font-medium text-[var(--hp-muted)]">Email</th>
+                    <th className="px-3 py-3 sm:p-4 font-medium text-[var(--hp-muted)]">WeTransfer</th>
+                    <th className="px-3 py-3 sm:p-4 font-medium text-[var(--hp-muted)]">Google Drive</th>
+                    <th className="px-3 py-3 sm:p-4 font-medium text-[var(--hp-muted)]">Pastebin</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--hp-border)]">
@@ -1306,16 +1306,16 @@ export function LandingPage({
                       key={row.capability}
                       className="transition-colors hover:bg-[var(--hp-panel-hover)]"
                     >
-                      <td className="p-4 font-medium text-[var(--hp-body)]">
+                      <td className="px-3 py-3 sm:p-4 font-medium text-[var(--hp-body)]">
                         {row.capability}
                       </td>
-                      <td className="p-4 font-medium text-[var(--hp-ink)]">
+                      <td className="px-3 py-3 sm:p-4 font-medium text-[var(--hp-ink)]">
                         {row.fileshare}
                       </td>
-                      <td className="p-4 text-[var(--hp-muted)]">{row.email}</td>
-                      <td className="p-4 text-[var(--hp-muted)]">{row.wetransfer}</td>
-                      <td className="p-4 text-[var(--hp-muted)]">{row.drive}</td>
-                      <td className="p-4 text-[var(--hp-muted)]">{row.pastebin}</td>
+                      <td className="px-3 py-3 sm:p-4 text-[var(--hp-muted)]">{row.email}</td>
+                      <td className="px-3 py-3 sm:p-4 text-[var(--hp-muted)]">{row.wetransfer}</td>
+                      <td className="px-3 py-3 sm:p-4 text-[var(--hp-muted)]">{row.drive}</td>
+                      <td className="px-3 py-3 sm:p-4 text-[var(--hp-muted)]">{row.pastebin}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -1329,7 +1329,7 @@ export function LandingPage({
         </section>
 
         {/* ── WORKFLOWS & GUIDES ── */}
-        <section className="border-t border-[var(--hp-border)] py-16 lg:py-24">
+        <section className="border-t border-[var(--hp-border)] py-12 lg:py-16">
           <div className="mx-auto grid max-w-[1200px] gap-12 px-4 sm:px-6 lg:grid-cols-12">
             <div className="lg:col-span-5">
               <p className="font-mono text-xs uppercase tracking-wider text-[var(--hp-faint)]">
@@ -1404,7 +1404,7 @@ export function LandingPage({
         </section>
 
         {/* ── FAQ ── */}
-        <section id="faq" className="border-t border-[var(--hp-border)] py-16 lg:py-24">
+        <section id="faq" className="border-t border-[var(--hp-border)] py-12 lg:py-16">
           <div className="mx-auto grid max-w-[1200px] gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12">
             <header className="space-y-4 lg:col-span-4">
               <p className="font-mono text-xs uppercase tracking-wider text-[var(--hp-faint)]">
@@ -1447,7 +1447,7 @@ export function LandingPage({
         </section>
 
         {/* ── CLOSING CTA ── */}
-        <section className="relative overflow-x-clip border-t border-[var(--hp-border)] py-16 sm:py-24">
+        <section className="relative overflow-x-clip border-t border-[var(--hp-border)] py-12 sm:py-16">
           <div className="relative mx-auto max-w-2xl px-4 text-center sm:px-6">
             <h2 className="text-4xl font-semibold tracking-tight text-[var(--hp-ink)]">
               Ready when you are.{" "}

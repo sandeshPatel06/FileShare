@@ -1100,13 +1100,13 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
       )}
 
       {/* Sleek IDE Top Toolbar (Layer 1 Glass) */}
-      <header className="glass-layer-1 relative z-30 border-x-0 border-t-0 flex flex-col lg:flex-row items-stretch lg:items-center justify-between px-2 sm:px-4 py-2 shrink-0 gap-2 select-none min-h-12 w-full min-w-0 max-w-full">
+      <header className="glass-layer-1 relative z-30 border-x-0 border-t-0 flex flex-col lg:flex-row items-stretch lg:items-center justify-between px-2 sm:px-4 py-1.5 sm:py-2 shrink-0 gap-1.5 sm:gap-2 select-none min-h-12 w-full min-w-0 max-w-full">
         {/* Left: Markdown Format Icons Toolbar */}
         <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap flex-none w-full lg:w-auto lg:flex-1 min-w-0 max-w-full">
           {TOOLBAR_FORMAT_GROUPS.map((group, gIdx) => (
             <div key={group.name} className="flex items-center shrink-0">
               {gIdx > 0 && <div className="hidden sm:block w-px h-4 bg-[var(--border-color)] mx-1.5 shrink-0" />}
-              <div className="glass-layer-2 flex items-center gap-1 p-1 rounded-lg shrink-0">
+              <div className="glass-layer-2 flex items-center gap-0.5 sm:gap-1 p-1 rounded-lg shrink-0">
                 {group.items.map((btn) => (
                   <button
                     key={btn.label}
@@ -1114,7 +1114,7 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
                     onClick={() => applyFormatting(btn.prefix, btn.suffix ?? "")}
                     title={btn.title}
                     aria-label={btn.label}
-                    className="min-h-11 min-w-11 sm:min-h-8 sm:min-w-8 p-2 sm:p-1 flex items-center justify-center rounded-lg text-[var(--text-main)] hover:bg-[var(--hover-overlay)] border border-transparent hover:border-[var(--border-color)] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+                    className="min-h-10 min-w-10 sm:min-h-8 sm:min-w-8 p-1.5 sm:p-1 flex items-center justify-center rounded-lg text-[var(--text-main)] hover:bg-[var(--hover-overlay)] border border-transparent hover:border-[var(--border-color)] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                   >
                     {btn.icon}
                   </button>
@@ -1462,7 +1462,7 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
             {/* Formatted Markdown Live Preview Pane */}
             {(viewMode === "preview" || viewMode === "split") && (
               <section className="flex-1 min-h-0 min-w-0 h-full flex flex-col bg-transparent overflow-hidden">
-                <div ref={previewRef} className="flex-1 min-h-0 min-w-0 p-4 sm:p-6 md:p-8 overflow-y-auto overflow-x-hidden overscroll-contain max-w-full lg:max-w-4xl lg:mx-auto scroll-smooth w-full">
+                <div ref={previewRef} className="flex-1 min-h-0 min-w-0 p-4 sm:p-6 md:p-8 overflow-y-auto overflow-x-hidden overscroll-contain max-w-full lg:max-w-5xl lg:mx-auto scroll-smooth w-full">
                   <MarkdownRenderer content={displayContent} onToggleTask={handleToggleTask} />
                 </div>
               </section>

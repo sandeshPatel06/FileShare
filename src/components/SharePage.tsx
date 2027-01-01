@@ -270,7 +270,7 @@ export function SharePage({ pageData }: SharePageProps) {
             transition-[transform,width,opacity] duration-200 ease-in-out
             w-[min(20rem,88vw)] sm:max-w-full
             ${showFilePanel
-              ? "translate-x-0 opacity-100 sm:w-[19rem] md:w-[20rem] shadow-xl sm:shadow-none"
+              ? "translate-x-0 opacity-100 sm:w-[19rem] md:w-[20rem] lg:w-[22rem] shadow-xl sm:shadow-none"
               : "translate-x-full opacity-0 sm:opacity-0 sm:translate-x-0 sm:w-0 sm:border-l-0 sm:overflow-hidden pointer-events-none sm:pointer-events-auto"
             }
           `}

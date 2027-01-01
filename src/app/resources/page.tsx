@@ -66,7 +66,7 @@ export default function ResourcesPage() {
       <SiteHeader maxWidthClass="max-w-5xl" />
 
       {/* Hero Section */}
-      <main className="flex-1 max-w-5xl mx-auto px-4 sm:px-6 py-12 w-full">
+      <main className="flex-1 max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-10 w-full">
         <div className="mb-12 border-b border-[var(--border-color)] pb-8">
           <div className="glass-layer-1 inline-flex items-center gap-2 px-4 py-1 rounded-md text-xs font-mono text-[var(--text-muted)] mb-4">
             <BookOpen className="w-4 h-4 text-[var(--accent-primary)]" />

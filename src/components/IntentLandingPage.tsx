@@ -89,7 +89,7 @@ export function IntentLandingPage({ page }: { page: IntentLanding }) {
       />
       <SiteHeader maxWidthClass="max-w-5xl" />
 
-      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-12 sm:px-6">
+      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
         <nav aria-label="Breadcrumb" className="mb-6 text-xs text-[var(--text-muted)]">
           <Link href="/" className="hover:underline">Home</Link>
           <span aria-hidden="true"> / </span>
@@ -153,20 +153,20 @@ export function IntentLandingPage({ page }: { page: IntentLanding }) {
         <section className="my-12">
           <h2 className="mb-4 text-xl font-bold">{page.comparisonTitle}</h2>
           <div className="glass-layer-2 overflow-x-auto rounded-2xl">
-            <table className="w-full min-w-[35rem] border-collapse text-left text-sm">
+            <table className="w-full min-w-[32rem] border-collapse text-left text-sm">
               <thead className="border-b border-[var(--border-color)]">
                 <tr>
-                  <th scope="col" className="p-4 text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">Feature</th>
-                  <th scope="col" className="p-4 text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">FileShare</th>
-                  <th scope="col" className="p-4 text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">{page.alternativeLabel}</th>
+                  <th scope="col" className="p-3 sm:p-4 text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">Feature</th>
+                  <th scope="col" className="p-3 sm:p-4 text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">FileShare</th>
+                  <th scope="col" className="p-3 sm:p-4 text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">{page.alternativeLabel}</th>
                 </tr>
               </thead>
               <tbody>
                 {page.comparisonRows.map((row) => (
                   <tr key={row.feature} className="border-t border-[var(--border-color)]">
-                    <th scope="row" className="p-4 font-medium">{row.feature}</th>
-                    <td className="p-4 text-[var(--text-muted)]">{row.fileShare}</td>
-                    <td className="p-4 text-[var(--text-muted)]">{row.alternative}</td>
+                    <th scope="row" className="p-3 sm:p-4 font-medium">{row.feature}</th>
+                    <td className="p-3 sm:p-4 text-[var(--text-muted)]">{row.fileShare}</td>
+                    <td className="p-3 sm:p-4 text-[var(--text-muted)]">{row.alternative}</td>
                   </tr>
                 ))}
               </tbody>

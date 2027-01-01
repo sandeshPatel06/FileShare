@@ -42,7 +42,7 @@ export function QRCodeModal({ open, onClose, slug }: QRCodeModalProps) {
       footer={
         <div className="flex flex-col gap-2 w-full">
           <a href={url} target="_blank" rel="noopener noreferrer" className="w-full min-w-0 max-w-full shrink-0 block">
-            <Button variant="outline" size="md" icon={<ExternalLink size={16} />} className="w-full text-sm font-bold min-h-12 sm:min-h-10">
+            <Button variant="outline" size="md" icon={<ExternalLink size={16} />} className="w-full text-sm font-bold">
               Open in new tab
             </Button>
           </a>

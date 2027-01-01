@@ -103,7 +103,7 @@ export function ProjectsClient() {
       />
 
       {/* Main Content */}
-      <main className="flex-1 max-w-5xl mx-auto w-full px-4 sm:px-6 py-12 space-y-8">
+      <main className="flex-1 max-w-5xl mx-auto w-full px-4 sm:px-6 py-8 sm:py-10 space-y-8">
         {/* Page Hero */}
         <div className="space-y-2 text-center sm:text-left">
           <div className="glass-layer-1 inline-flex items-center gap-2 px-4 py-1 rounded-full text-xs font-mono text-[var(--text-muted)]">

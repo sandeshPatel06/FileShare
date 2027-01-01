@@ -112,7 +112,7 @@ export function FloatingMenu({
     <div
       ref={menuRef}
       onMouseDown={(event) => event.stopPropagation()}
-      className={`fixed z-[100] ${className}`}
+      className={`fixed z-[100] max-w-[calc(100vw-1rem)] max-h-[calc(100dvh-5rem)] ${className}`}
       style={{ visibility: positioned ? "visible" : "hidden" }}
     >
       <div ref={arrowRef} className="absolute z-0 h-3 w-3 rotate-45 bg-[var(--modal-bg)]" aria-hidden="true" />

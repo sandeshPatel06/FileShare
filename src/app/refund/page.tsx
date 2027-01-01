@@ -48,7 +48,7 @@ export default function RefundPolicyPage() {
       <SiteHeader maxWidthClass="max-w-4xl" />
 
       {/* Main Content */}
-      <main className="flex-1 max-w-4xl mx-auto px-4 sm:px-6 py-12 w-full">
+      <main className="flex-1 max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10 w-full">
         <div className="mb-6">
           <Link
             href="/"

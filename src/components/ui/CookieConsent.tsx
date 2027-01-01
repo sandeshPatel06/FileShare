@@ -158,7 +158,7 @@ export function CookieConsent() {
         <aside
           role="region"
           aria-label="Cookie and Privacy Notice"
-          className="glass-layer-3 fixed bottom-0 inset-x-0 z-50 border-x-0 border-b-0 px-4 py-3 sm:px-6 sm:py-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] animate-fade-in"
+          className="glass-layer-3 fixed bottom-0 inset-x-0 z-50 border-x-0 border-b-0 px-3 py-2.5 sm:px-6 sm:py-3 pb-[calc(0.625rem+env(safe-area-inset-bottom))] animate-fade-in"
         >
           <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-2 sm:gap-4 min-w-0">
             <div className="flex items-center gap-2 min-w-0 flex-1">
@@ -217,9 +217,9 @@ export function CookieConsent() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="glass-layer-3 w-full max-w-[min(42rem,calc(100vw-1.5rem))] min-w-0 rounded-2xl p-4 sm:p-6 space-y-4 my-auto max-h-[calc(100dvh-2rem)] flex flex-col overflow-hidden animate-origin-menu"
+            className="glass-layer-3 w-full max-w-[min(42rem,calc(100vw-1.5rem))] min-w-0 rounded-2xl p-4 sm:p-5 space-y-3 sm:space-y-4 my-auto max-h-[88dvh] flex flex-col overflow-hidden animate-origin-menu"
           >
-            <header className="flex items-center justify-between gap-4 border-b border-[var(--border-color)] pb-4 shrink-0 min-w-0 select-none">
+            <header className="flex items-center justify-between gap-4 border-b border-[var(--border-color)] pb-3 shrink-0 min-w-0 select-none">
               <div className="flex items-center gap-2 min-w-0 flex-1">
                 <Settings className="w-5 h-5 text-[var(--accent-text)] shrink-0" aria-hidden="true" />
                 <h2 id="cookie-preferences-title" className="font-bold text-xl text-[var(--text-main)] min-w-0">
@@ -229,7 +229,7 @@ export function CookieConsent() {
               <button
                 type="button"
                 onClick={() => setIsCustomizeOpen(false)}
-                className="p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--hover-overlay)] transition-colors cursor-pointer min-h-12 min-w-12 sm:min-h-10 sm:min-w-10 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+                className="p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--hover-overlay)] transition-colors cursor-pointer min-h-11 min-w-11 sm:min-h-9 sm:min-w-9 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                 aria-label="Close customization modal"
               >
                 <X className="w-5 h-5" />
@@ -281,7 +281,7 @@ export function CookieConsent() {
               </article>
             </div>
 
-            <footer className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pt-4 shrink-0 min-w-0 border-t border-[var(--border-color)]">
+            <footer className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pt-3 shrink-0 min-w-0 border-t border-[var(--border-color)]">
               <span className="text-xs text-[var(--text-muted)]">
                 You can change these preferences at any time via the &quot;Cookie Preferences&quot; link in the footer.
               </span>

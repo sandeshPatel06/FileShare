@@ -62,7 +62,7 @@ export default function ContactPage() {
       <SiteHeader maxWidthClass="max-w-4xl" />
 
       {/* Main Content */}
-      <main className="flex-1 max-w-4xl mx-auto px-4 sm:px-6 py-12 w-full">
+      <main className="flex-1 max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10 w-full">
         <div className="mb-6">
           <Link
             href="/"
@@ -242,7 +242,7 @@ export default function ContactPage() {
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Your name"
                   aria-required="true"
-                  className="glass-input w-full px-4 py-2 min-h-10 rounded-lg text-sm text-[var(--text-main)] placeholder-[var(--text-subtle)] dark:placeholder-[var(--text-muted)] focus:outline-none"
+                  className="glass-input w-full px-4 py-2 min-h-11 sm:min-h-10 rounded-lg text-sm text-[var(--text-main)] placeholder-[var(--text-subtle)] dark:placeholder-[var(--text-muted)] focus:outline-none"
                 />
               </div>
 
@@ -259,7 +259,7 @@ export default function ContactPage() {
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
                   aria-required="true"
-                  className="glass-input w-full px-4 py-2 min-h-10 rounded-lg text-sm text-[var(--text-main)] placeholder-[var(--text-subtle)] dark:placeholder-[var(--text-muted)] focus:outline-none"
+                  className="glass-input w-full px-4 py-2 min-h-11 sm:min-h-10 rounded-lg text-sm text-[var(--text-main)] placeholder-[var(--text-subtle)] dark:placeholder-[var(--text-muted)] focus:outline-none"
                 />
               </div>
             </div>
@@ -273,7 +273,7 @@ export default function ContactPage() {
                 name="category"
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="glass-input w-full px-4 py-2 min-h-10 rounded-lg text-sm text-[var(--text-main)] focus:outline-none"
+                className="glass-input w-full px-4 py-2 min-h-11 sm:min-h-10 rounded-lg text-sm text-[var(--text-main)] focus:outline-none"
               >
                 <option value="support">General Support &amp; Help</option>
                 <option value="grievance">Data Privacy / DPDP Act</option>

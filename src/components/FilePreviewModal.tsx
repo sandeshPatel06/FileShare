@@ -122,25 +122,25 @@ export function FilePreviewModal({ file, token, open, onClose }: FilePreviewModa
       maxWidth="max-w-lg sm:max-w-xl md:max-w-2xl"
       footer={
         <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center sm:justify-end gap-2 w-full">
-          <Button variant="secondary" size="md" onClick={onClose} className="font-bold w-full sm:w-auto min-h-12 sm:min-h-10">
+          <Button variant="secondary" size="md" onClick={onClose} className="font-bold w-full sm:w-auto">
             Close
           </Button>
           <a href={fullDownloadUrl} target="_blank" rel="noopener noreferrer" className="w-full sm:w-auto block">
-            <Button variant="outline" size="md" icon={<ExternalLink size={16} />} className="font-bold w-full min-h-12 sm:min-h-10">
+            <Button variant="outline" size="md" icon={<ExternalLink size={16} />} className="font-bold w-full">
               Open<span className="hidden sm:inline"> in New Tab</span>
             </Button>
           </a>
           <a href={fullDownloadUrl} download={file.originalName} target="_blank" rel="noopener noreferrer" className="w-full sm:w-auto sm:flex-1 block">
-            <Button variant="primary" size="md" icon={<Download size={16} />} className="w-full font-extrabold min-h-12 sm:min-h-10">
+            <Button variant="primary" size="md" icon={<Download size={16} />} className="w-full font-extrabold">
               Download<span className="hidden sm:inline"> File</span>
             </Button>
           </a>
         </div>
       }
     >
-      <div className="flex flex-col items-center gap-4 text-center pt-2 w-full min-w-0 max-w-full overflow-x-hidden">
+      <div className="flex flex-col items-center gap-4 text-center pt-1 w-full min-w-0 max-w-full">
         {/* Preview Frame — single bounded media area */}
-        <div className="glass-layer-1 w-full min-w-0 max-w-full min-h-[160px] max-h-[45dvh] sm:max-h-[50vh] rounded-xl flex items-center justify-center overflow-hidden p-4 relative shadow-inner shrink-0">
+        <div className="glass-layer-1 w-full min-w-0 max-w-full min-h-[160px] max-h-[54dvh] rounded-xl flex items-center justify-center overflow-hidden p-3 sm:p-4 relative shadow-inner shrink-0">
           {isImage ? (
             /* eslint-disable-next-line @next/next/no-img-element */
             <img
@@ -148,14 +148,14 @@ export function FilePreviewModal({ file, token, open, onClose }: FilePreviewModa
               alt={file.originalName}
               decoding="async"
               loading="lazy"
-              className="max-h-[40dvh] sm:max-h-[46vh] w-auto max-w-full object-contain rounded-lg shadow-md"
+              className="max-h-[48dvh] w-auto max-w-full object-contain rounded-lg shadow-md"
             />
           ) : isVideo ? (
             <video
               src={previewUrl}
               controls
               autoPlay={false}
-              className="max-h-[40dvh] sm:max-h-[46vh] w-full h-auto max-w-full rounded-lg"
+              className="max-h-[48dvh] w-full h-auto max-w-full rounded-lg"
             />
           ) : isAudio ? (
             <div className="glass-layer-2 w-full min-w-0 p-4 sm:p-6 flex flex-col items-center justify-center gap-4 rounded-lg">
@@ -178,14 +178,14 @@ export function FilePreviewModal({ file, token, open, onClose }: FilePreviewModa
               </div>
               <div className="w-full flex items-center justify-center gap-2 mt-2">
                 <a href={fullDownloadUrl} target="_blank" rel="noopener noreferrer" className="flex-1 max-w-xs">
-                  <Button variant="primary" size="md" icon={<ExternalLink size={16} />} className="w-full font-extrabold min-h-12 sm:min-h-10">
+                  <Button variant="primary" size="md" icon={<ExternalLink size={16} />} className="w-full font-extrabold">
                     Open PDF Document
                   </Button>
                 </a>
               </div>
             </div>
           ) : isTextLike ? (
-            <div className="glass-layer-2 w-full min-w-0 max-w-full h-[36vh] min-h-[160px] max-h-[280px] overflow-y-auto overflow-x-hidden overscroll-contain p-4 font-mono text-xs text-[var(--text-main)] rounded-lg text-left select-text">
+            <div className="glass-layer-2 w-full min-w-0 max-w-full max-h-[48dvh] overflow-y-auto overflow-x-hidden overscroll-contain p-4 font-mono text-xs text-[var(--text-main)] rounded-lg text-left select-text">
               {loadingText ? (
                 <div className="h-full flex flex-col items-center justify-center text-[var(--text-muted)] gap-2">
                   <Loader2 size={20} className="animate-spin text-[var(--accent-indigo)]" />

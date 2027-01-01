@@ -150,7 +150,7 @@ export function Modal({
 
   const modalContent = (
     <div
-      className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-5 bg-[var(--backdrop-scrim)] overflow-y-auto overscroll-contain animate-fade-in"
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-5 bg-[var(--backdrop-scrim)] overflow-hidden animate-fade-in"
       onClick={onClose}
     >
       {/* Modal Dialog Box */}
@@ -162,22 +162,22 @@ export function Modal({
         onClick={(e) => e.stopPropagation()}
         tabIndex={-1}
         className={`
-          glass-layer-3 relative w-full ${maxWidth} max-w-[calc(100vw-1.5rem)] min-w-0 max-h-[90dvh] text-[var(--text-main)]
-          rounded-2xl p-4 sm:p-6
+          glass-layer-3 relative w-full ${maxWidth} max-w-[calc(100vw-1.5rem)] min-w-0 max-h-[88dvh] text-[var(--text-main)]
+          rounded-2xl p-4 sm:p-5
           z-[10000] my-auto flex flex-col animate-origin-menu outline-none overflow-hidden
           ${className}
         `}
       >
         {/* Header */}
         {title ? (
-          <header className="flex items-center justify-between mb-4 pb-2 border-b border-[var(--border-color)] shrink-0 select-none">
+          <header className="flex items-center justify-between mb-3 pb-2 border-b border-[var(--border-color)] shrink-0 select-none">
             <h2 id="modal-title" className="text-xl font-bold text-[var(--text-main)] truncate pr-2 min-w-0 flex-1">
               {title}
             </h2>
             <button
               type="button"
               onClick={onClose}
-              className="p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--hover-overlay)] active:scale-95 transition-all cursor-pointer shrink-0 min-h-12 min-w-12 sm:min-h-10 sm:min-w-10 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+              className="p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--hover-overlay)] active:scale-95 transition-all cursor-pointer shrink-0 min-h-11 min-w-11 sm:min-h-9 sm:min-w-9 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
               aria-label="Close dialog"
             >
               <X size={18} />
@@ -187,7 +187,7 @@ export function Modal({
           <button
             type="button"
             onClick={onClose}
-            className="absolute top-3 right-3 p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--hover-overlay)] active:scale-95 transition-all cursor-pointer z-10 min-h-12 min-w-12 sm:min-h-10 sm:min-w-10 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+            className="absolute top-3 right-3 p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--hover-overlay)] active:scale-95 transition-all cursor-pointer z-10 min-h-11 min-w-11 sm:min-h-9 sm:min-w-9 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
             aria-label="Close dialog"
           >
             <X size={18} />
@@ -201,7 +201,7 @@ export function Modal({
 
         {/* Pinned Footer (Action Controls) */}
         {footer && (
-          <footer className="pt-4 mt-4 border-t border-[var(--border-color)] shrink-0">
+          <footer className="pt-3 mt-3 border-t border-[var(--border-color)] shrink-0">
             {footer}
           </footer>
         )}

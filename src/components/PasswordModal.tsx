@@ -92,7 +92,7 @@ export function PasswordModal({ open, onClose, slug, isProtected, token, onSucce
               reset();
               onClose();
             }}
-            className="font-bold w-full sm:w-auto min-h-12 sm:min-h-10"
+            className="font-bold w-full sm:w-auto"
           >
             Cancel
           </Button>
@@ -104,7 +104,7 @@ export function PasswordModal({ open, onClose, slug, isProtected, token, onSucce
               icon={<Unlock size={16} />}
               loading={loading}
               onClick={handleRemove}
-              className="font-bold w-full sm:w-auto min-h-12 sm:min-h-10"
+              className="font-bold w-full sm:w-auto"
             >
               Remove Password
             </Button>
@@ -116,7 +116,7 @@ export function PasswordModal({ open, onClose, slug, isProtected, token, onSucce
             variant="primary"
             icon={<KeyRound size={16} />}
             loading={loading}
-            className="font-bold w-full sm:w-auto min-h-12 sm:min-h-10"
+            className="font-bold w-full sm:w-auto"
           >
             {isProtected ? "Update Password" : "Set Password"}
           </Button>
@@ -147,13 +147,13 @@ export function PasswordModal({ open, onClose, slug, isProtected, token, onSucce
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Min. 6 characters"
-                className="glass-input w-full rounded-xl px-4 py-2 pr-12 text-sm text-[var(--text-main)] placeholder-[var(--text-subtle)] dark:placeholder-[var(--text-muted)] outline-none font-mono font-bold min-h-12 sm:min-h-10"
+                className="glass-input w-full rounded-xl px-4 py-2 pr-12 text-sm text-[var(--text-main)] placeholder-[var(--text-subtle)] dark:placeholder-[var(--text-muted)] outline-none font-mono font-bold min-h-11 sm:min-h-10"
               />
               <button
                 type="button"
                 onClick={() => setShowPw(!showPw)}
                 aria-label={showPw ? "Hide password" : "Show password"}
-                className="absolute right-1 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-main)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] transition-colors cursor-pointer p-2 rounded-lg min-h-12 min-w-12 flex items-center justify-center"
+                className="absolute right-1 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-main)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] transition-colors cursor-pointer p-2 rounded-lg min-h-11 min-w-11 sm:min-h-9 sm:min-w-9 flex items-center justify-center"
               >
                 {showPw ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
@@ -172,13 +172,13 @@ export function PasswordModal({ open, onClose, slug, isProtected, token, onSucce
                 value={confirm}
                 onChange={(e) => setConfirm(e.target.value)}
                 placeholder="Re-enter password"
-                className="glass-input w-full rounded-xl px-4 py-2 pr-12 text-sm text-[var(--text-main)] placeholder-[var(--text-subtle)] dark:placeholder-[var(--text-muted)] outline-none font-mono font-bold min-h-12 sm:min-h-10"
+                className="glass-input w-full rounded-xl px-4 py-2 pr-12 text-sm text-[var(--text-main)] placeholder-[var(--text-subtle)] dark:placeholder-[var(--text-muted)] outline-none font-mono font-bold min-h-11 sm:min-h-10"
               />
               <button
                 type="button"
                 onClick={() => setShowPw(!showPw)}
                 aria-label={showPw ? "Hide password" : "Show password"}
-                className="absolute right-1 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-main)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] transition-colors cursor-pointer p-2 rounded-lg min-h-12 min-w-12 flex items-center justify-center"
+                className="absolute right-1 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-main)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] transition-colors cursor-pointer p-2 rounded-lg min-h-11 min-w-11 sm:min-h-9 sm:min-w-9 flex items-center justify-center"
               >
                 {showPw ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>

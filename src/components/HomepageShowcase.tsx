@@ -406,7 +406,7 @@ export function HomepageHeroShowcase({
           type="button"
           disabled={savingDraft}
           onClick={() => void onSaveDraft(draft, scenario.prefix)}
-          className="hidden cursor-pointer items-center gap-2 py-2 text-xs font-medium text-[var(--hp-accent-ink)] transition-opacity hover:opacity-80 disabled:opacity-50 sm:inline-flex"
+          className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[var(--hp-accent-border)] bg-[var(--hp-accent-soft)] px-3 py-1.5 min-h-11 sm:min-h-8 text-xs font-medium text-[var(--hp-accent-ink)] transition-colors hover:brightness-110 disabled:opacity-55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
         >
           <span>{savingDraft ? "Creating..." : edited ? "Save edits to live link" : "Open as live link"}</span>
           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -460,15 +460,6 @@ export function HomepageHeroShowcase({
                     setEdited(true);
                   }}
                 />
-                <button
-                  type="button"
-                  disabled={savingDraft}
-                  onClick={() => void onSaveDraft(draft, scenario.prefix)}
-                  className="mt-4 inline-flex min-h-11 cursor-pointer items-center gap-2 self-start rounded-lg px-2 text-xs font-medium text-[var(--hp-accent-ink)] hover:underline sm:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
-                >
-                  <span>{savingDraft ? "Creating..." : "Open as live link"}</span>
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
               </div>
             )}
           </div>

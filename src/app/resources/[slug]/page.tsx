@@ -302,7 +302,7 @@ export default async function ArticlePage({ params }: Props) {
           </div>
           <Link
             href="/"
-            className="w-full sm:w-auto shrink-0 px-4 py-2 min-h-10 rounded-xl bg-[var(--accent-primary)] text-white text-xs font-semibold hover:opacity-90 transition-opacity inline-flex items-center justify-center"
+            className="w-full sm:w-auto shrink-0 px-4 py-2 min-h-11 sm:min-h-10 rounded-xl bg-[var(--btn-primary-bg)] hover:bg-[var(--btn-primary-hover)] border border-[var(--btn-primary-border)] text-white text-xs font-semibold transition-colors inline-flex items-center justify-center"
           >
             Try FileShare Free
           </Link>

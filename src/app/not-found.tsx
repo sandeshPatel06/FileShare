@@ -18,7 +18,7 @@ export default function NotFound() {
         <Link
           href="/"
           className="inline-flex items-center gap-2 px-6 py-2 min-h-12 rounded-xl
-            bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-white text-sm font-bold
+            bg-[var(--btn-primary-bg)] hover:bg-[var(--btn-primary-hover)] border border-[var(--btn-primary-border)] text-white text-sm font-bold
             transition-all duration-200 shadow-md active:scale-[0.97]"
         >
           <ArrowLeft size={16} />

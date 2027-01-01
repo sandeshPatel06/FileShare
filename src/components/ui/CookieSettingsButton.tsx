@@ -22,7 +22,7 @@ export function CookieSettingsButton({
       <button
         type="button"
         onClick={trigger}
-        className={`w-full sm:w-auto px-4 py-2 min-h-11 sm:min-h-10 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-white text-xs font-semibold transition-colors inline-flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] ${className}`}
+        className={`w-full sm:w-auto px-4 py-2 min-h-11 sm:min-h-10 rounded-xl bg-[var(--btn-primary-bg)] hover:bg-[var(--btn-primary-hover)] border border-[var(--btn-primary-border)] text-white text-xs font-semibold transition-colors inline-flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] ${className}`}
       >
         <Settings className="w-4 h-4 shrink-0" aria-hidden="true" />
         <span>Cookie Preferences</span>

@@ -117,7 +117,6 @@ export function FilePanel({ slug, token }: FilePanelProps) {
   const { files, loading } = useFileList(slug, token);
   const [dragging,       setDragging]       = useState(false);
   const [searchQuery,    setSearchQuery]    = useState("");
-  const [searchOpen,     setSearchOpen]     = useState(false);
   const [activeCategory, setActiveCategory] = useState<FileCategory>("all");
   const [viewLayout,     setViewLayout]     = useState<"list" | "grid">("list");
   const [uploadProgress, setUploadProgress] = useState<Record<string, UploadProgressItem>>({});
@@ -412,19 +411,19 @@ export function FilePanel({ slug, token }: FilePanelProps) {
               onClick={handleDownloadAllZip}
               disabled={downloadingZip}
               aria-label={downloadingZip ? (zipStatus || "Archiving files") : "Download all files as ZIP archive"}
-              className={`relative overflow-hidden flex items-center justify-center gap-2 min-h-11 sm:min-h-8 border text-xs font-semibold cursor-pointer disabled:cursor-wait transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] ${
+              className={`relative overflow-hidden flex items-center justify-center gap-1.5 min-h-11 sm:min-h-8 border text-xs font-semibold cursor-pointer disabled:cursor-wait transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] ${
                 downloadingZip
-                  ? "w-28 px-3 py-1 rounded-full bg-[var(--input-bg)] border-[var(--accent-primary)]/60 text-white"
+                  ? "w-28 px-3 py-1 rounded-full bg-[var(--input-bg)] border-[var(--accent-primary)] text-[var(--text-main)]"
                   : zipDone
-                    ? "w-24 px-3 py-1 rounded-lg bg-[var(--accent-primary)] border-[var(--accent-primary)] text-white"
-                    : "px-3 py-1 rounded-lg bg-[var(--badge-bg)] hover:bg-[var(--accent-primary)]/15 border-[var(--badge-border)] text-[var(--accent-primary)]"
+                    ? "w-24 px-3 py-1 rounded-lg bg-[var(--btn-primary-bg)] border-[var(--btn-primary-border)] text-white"
+                    : "min-w-11 sm:min-w-0 px-3 py-1 rounded-lg bg-[var(--badge-bg)] hover:bg-[var(--accent-primary)]/20 border-[var(--badge-border)] text-[var(--accent-text)]"
               }`}
               title={downloadingZip ? (zipStatus || "Zipping archive…") : "Download all files as ZIP archive"}
             >
               {downloadingZip && (
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-y-0 left-0 bg-[var(--accent-primary)] transition-[width] duration-200 ease-out"
+                  className="pointer-events-none absolute inset-y-0 left-0 bg-[var(--accent-primary)]/30 border-r border-[var(--accent-primary)] transition-[width] duration-200 ease-out"
                   style={{ width: `${Math.max(8, zipPercent)}%` }}
                 />
               )}
@@ -441,6 +440,7 @@ export function FilePanel({ slug, token }: FilePanelProps) {
                 ) : (
                   <>
                     <Download size={14} />
+                    <span className="sm:hidden">ZIP</span>
                     <span className="hidden sm:inline">ZIP All</span>
                   </>
                 )}
@@ -461,25 +461,26 @@ export function FilePanel({ slug, token }: FilePanelProps) {
         </div>
       </header>
 
-      {/* Search Expand & Category Filter Strip (1 compact row when collapsed, wraps smoothly on expand) */}
+      {/* Search Expand & Category Filter Strip (wrapping tabs so no category is clipped) */}
       {files.length > 0 && (
         <section aria-label="Search and category filters" className="px-4 py-2 shrink-0 border-b border-[var(--border-color)]">
-          <div className={`flex items-center gap-2 min-w-0 ${searchOpen || searchQuery ? "flex-col items-stretch" : ""}`}>
-            <div className={searchOpen || searchQuery ? "w-full" : "shrink-0"}>
+          <div className="flex flex-col items-stretch gap-2 min-w-0">
+            <div className="w-full">
               <SearchExpand
                 value={searchQuery}
                 onChange={setSearchQuery}
-                onExpandedChange={setSearchOpen}
                 placeholder="Search files…"
                 ariaLabel="Search files"
               />
             </div>
 
-            <div className="min-w-0 flex-1 overflow-x-auto no-scrollbar">
+            <div className="min-w-0 w-full">
               <GlidingTabs
                 value={activeCategory}
                 onChange={setActiveCategory}
                 ariaLabel="File category filter"
+                wrap
+                className="w-full"
                 options={CATEGORIES.map((cat) => ({
                   value: cat.id,
                   label: cat.label,
@@ -624,14 +625,14 @@ export function FilePanel({ slug, token }: FilePanelProps) {
                 <button
                   type="button"
                   onClick={() => inputRef.current?.click()}
-                  className="inline-flex items-center justify-center min-h-12 px-4 py-2 rounded-xl text-xs font-semibold bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-white transition-colors"
+                  className="inline-flex items-center justify-center min-h-11 sm:min-h-10 px-5 py-2 rounded-xl text-xs font-semibold bg-[var(--btn-primary-bg)] hover:bg-[var(--btn-primary-hover)] border border-[var(--btn-primary-border)] text-white shadow-sm transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                 >
                   Browse Files
                 </button>
                 <button
                   type="button"
                   onClick={() => window.dispatchEvent(new Event("fileshare:open-qr"))}
-                  className="inline-flex items-center justify-center gap-2 min-h-12 px-4 text-xs font-medium text-[var(--accent-text)] hover:text-[var(--text-main)] transition-colors"
+                  className="inline-flex items-center justify-center gap-2 min-h-11 sm:min-h-9 px-4 py-1.5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-surface)] hover:bg-[var(--bg-card-hover)] text-xs font-medium text-[var(--accent-text)] hover:text-[var(--text-main)] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                 >
                   <QrCode size={14} aria-hidden="true" />
                   Scan QR to upload from phone

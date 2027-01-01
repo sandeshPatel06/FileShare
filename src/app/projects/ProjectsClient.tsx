@@ -89,8 +89,12 @@ export function ProjectsClient() {
             disabled={Boolean(loadingState)}
             size="sm"
             variant="primary"
+            aria-label="Create new workspace"
             icon={loadingState === "random" ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
           >
+            <span className="min-[380px]:hidden">
+              {loadingState === "random" ? "..." : "New"}
+            </span>
             <span className="hidden min-[380px]:inline">
               {loadingState === "random" ? "Creating..." : "New Space"}
             </span>
@@ -198,7 +202,7 @@ export function ProjectsClient() {
                     type="button"
                     disabled={Boolean(loadingState)}
                     onClick={() => handleCreateSpace(item.prefix)}
-                    className="glass-layer-1 p-3 rounded-xl hover:border-[var(--accent-primary)] text-left transition-colors cursor-pointer disabled:opacity-50"
+                    className="glass-layer-1 min-h-11 p-3 rounded-xl hover:border-[var(--accent-primary)] text-left transition-colors cursor-pointer disabled:opacity-55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                   >
                     <item.icon className="w-4 h-4 mb-1 text-[var(--accent-text)]" aria-hidden="true" />
                     <div className="text-xs font-semibold text-[var(--text-main)]">{item.title}</div>
@@ -316,7 +320,7 @@ export function ProjectsClient() {
                       <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
                         <Link
                           href={`/s/${item.slug}`}
-                          className="px-3 sm:px-4 py-1 min-h-11 sm:min-h-8 text-xs font-semibold rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-white inline-flex items-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+                          className="px-3 sm:px-4 py-1 min-h-11 sm:min-h-8 text-xs font-semibold rounded-xl bg-[var(--btn-primary-bg)] hover:bg-[var(--btn-primary-hover)] border border-[var(--btn-primary-border)] text-white inline-flex items-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                         >
                           Open
                           <ExternalLink className="w-3 h-3" aria-hidden="true" />

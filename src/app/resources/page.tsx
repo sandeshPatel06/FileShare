@@ -142,7 +142,7 @@ export default function ResourcesPage() {
           </p>
           <Link
             href="/"
-            className="inline-flex items-center gap-2 px-6 py-2 min-h-12 rounded-xl bg-[var(--accent-primary)] text-white text-sm font-semibold hover:opacity-90 transition-opacity"
+            className="inline-flex items-center gap-2 px-6 py-2 min-h-12 rounded-xl bg-[var(--btn-primary-bg)] hover:bg-[var(--btn-primary-hover)] border border-[var(--btn-primary-border)] text-white text-sm font-semibold transition-colors"
           >
             Launch Instant Workspace
             <ArrowRight className="w-4 h-4" />

@@ -111,7 +111,7 @@ export function IntentLandingPage({ page }: { page: IntentLanding }) {
           </p>
           <Link
             href="/#workspace-launcher"
-            className="mt-6 inline-flex min-h-12 items-center justify-center rounded-xl bg-[var(--accent-primary)] px-6 py-2 text-sm font-semibold text-white hover:opacity-90"
+            className="mt-6 inline-flex min-h-12 items-center justify-center rounded-xl bg-[var(--btn-primary-bg)] hover:bg-[var(--btn-primary-hover)] border border-[var(--btn-primary-border)] px-6 py-2 text-sm font-semibold text-white transition-colors"
           >
             Try a workspace
           </Link>
@@ -136,7 +136,7 @@ export function IntentLandingPage({ page }: { page: IntentLanding }) {
           <ol className="space-y-4">
             {page.steps.map((step, index) => (
               <li key={step.title} className="flex gap-4">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--accent-primary)] text-xs font-bold text-white">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--btn-primary-bg)] text-xs font-bold text-white">
                   {index + 1}
                 </span>
                 <div>
@@ -223,7 +223,7 @@ export function IntentLandingPage({ page }: { page: IntentLanding }) {
           </p>
           <Link
             href="/#workspace-launcher"
-            className="inline-flex min-h-12 items-center justify-center rounded-xl bg-[var(--accent-primary)] px-6 py-2 text-sm font-semibold text-white hover:opacity-90"
+            className="inline-flex min-h-12 items-center justify-center rounded-xl bg-[var(--btn-primary-bg)] hover:bg-[var(--btn-primary-hover)] border border-[var(--btn-primary-border)] px-6 py-2 text-sm font-semibold text-white transition-colors"
           >
             Create a free workspace
           </Link>

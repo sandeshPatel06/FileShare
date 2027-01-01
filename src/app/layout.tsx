@@ -256,7 +256,7 @@ export default function RootLayout({
       <body className="relative antialiased bg-[var(--bg-main)] text-[var(--text-main)] min-h-dvh font-sans transition-colors duration-200">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:bg-[var(--accent-primary)] focus:text-white focus:rounded-md focus:shadow-lg focus:outline-none text-sm font-semibold"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:bg-[var(--btn-primary-bg)] focus:text-white focus:rounded-md focus:shadow-lg focus:outline-none text-sm font-semibold"
         >
           Skip to main content
         </a>

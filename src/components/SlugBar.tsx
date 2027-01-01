@@ -329,7 +329,7 @@ export function SlugBar({ slug, isProtected, token, onLockClick, onToggleFilePan
             className={`
               min-h-11 min-w-11 h-11 w-11 sm:min-h-9 sm:min-w-9 sm:h-9 sm:w-9 flex items-center justify-center shrink-0 rounded-xl border transition-colors cursor-pointer touch-manipulation flex-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]
               ${filePanelOpen
-                ? "bg-[var(--accent-primary)]/15 text-[var(--accent-primary)] border-[var(--accent-primary)]/40 hover:bg-[var(--accent-primary)]/25"
+                ? "bg-[var(--badge-bg)] text-[var(--accent-text)] border-[var(--badge-border)] hover:brightness-110"
                 : "glass-layer-2 text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-card-hover)]"
               }
             `}

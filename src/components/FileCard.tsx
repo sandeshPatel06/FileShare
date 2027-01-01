@@ -103,7 +103,7 @@ function withToken(url: string, token: string | null): string {
   return `${url}${url.includes("?") ? "&" : "?"}token=${encodeURIComponent(token)}`;
 }
 
-const BTN_BASE = "p-1 min-h-11 min-w-11 sm:min-h-8 sm:min-w-8 flex items-center justify-center rounded-lg transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]";
+const BTN_BASE = "p-1 min-h-11 min-w-11 sm:min-h-8 sm:min-w-8 flex items-center justify-center rounded-lg border transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]";
 
 export function FileCard({ file, slug, token, layout = "list" }: FileCardProps) {
   const [deleting, setDeleting] = useState(false);
@@ -174,16 +174,13 @@ export function FileCard({ file, slug, token, layout = "list" }: FileCardProps) 
     </div>
   );
 
-  const isList = layout === "list";
-  const hiddenOnMobileList = isList ? "hidden sm:flex" : "";
-
   const previewButton = (
     <button
       type="button"
       onClick={() => setShowPreview(true)}
       title="Preview"
       aria-label={`Preview ${file.originalName}`}
-      className={`${BTN_BASE} ${hiddenOnMobileList} text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-card-hover)]`}
+      className={`${BTN_BASE} border-[var(--border-color)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-card-hover)]`}
     >
       <Eye size={13} />
     </button>
@@ -195,10 +192,10 @@ export function FileCard({ file, slug, token, layout = "list" }: FileCardProps) 
       onClick={handleCopyUrl}
       title="Copy link"
       aria-label={copiedUrl ? "Copied download link" : "Copy download link"}
-      className={`${BTN_BASE} ${hiddenOnMobileList} border ${
+      className={`${BTN_BASE} ${
         copiedUrl
           ? "bg-[var(--status-success-bg)] text-[var(--status-success-text)] border-[var(--status-success-border)]"
-          : "border-transparent text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-card-hover)]"
+          : "border-[var(--border-color)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-card-hover)]"
       }`}
     >
       {copiedUrl ? <Check size={13} className="text-[var(--status-success-text)]" /> : <Copy size={13} />}
@@ -213,7 +210,7 @@ export function FileCard({ file, slug, token, layout = "list" }: FileCardProps) 
       rel="noopener noreferrer"
       title="Download"
       aria-label={`Download ${file.originalName}`}
-      className={`${BTN_BASE} bg-[var(--badge-bg)] text-[var(--accent-primary)] hover:bg-[var(--accent-primary)] hover:text-white border border-[var(--badge-border)]`}
+      className={`${BTN_BASE} bg-[var(--badge-bg)] text-[var(--accent-text)] hover:bg-[var(--btn-primary-bg)] hover:text-white border-[var(--badge-border)]`}
     >
       <Download size={13} />
     </a>
@@ -225,7 +222,7 @@ export function FileCard({ file, slug, token, layout = "list" }: FileCardProps) 
       onClick={() => setShowConfirmDelete(true)}
       title="Delete"
       aria-label={`Delete ${file.originalName}`}
-      className={`${BTN_BASE} text-[var(--status-danger-text)] hover:bg-[var(--status-danger-bg)] border border-transparent hover:border-[var(--status-danger-border)]`}
+      className={`${BTN_BASE} border-[var(--border-color)] bg-[var(--bg-surface)] text-[var(--status-danger-text)] hover:bg-[var(--status-danger-bg)] hover:border-[var(--status-danger-border)]`}
     >
       <Trash2 size={13} />
     </button>
@@ -330,9 +327,9 @@ export function FileCard({ file, slug, token, layout = "list" }: FileCardProps) 
           onPointerUp={handleCardPointerRelease}
           onPointerCancel={handleCardPointerRelease}
           onPointerLeave={handleCardPointerRelease}
-          className="glass-panel-interactive group flex items-center justify-between gap-2 px-4 py-2 rounded-xl min-h-12 min-w-0 max-w-full overflow-hidden cursor-grab active:cursor-grabbing"
+          className="glass-panel-interactive group flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-3 sm:px-4 py-2 rounded-xl min-h-12 min-w-0 max-w-full overflow-hidden cursor-grab active:cursor-grabbing"
         >
-          <div className="flex items-center gap-2 min-w-0 flex-1">
+          <div className="flex items-center gap-2 min-w-0 w-full sm:w-auto sm:flex-1">
             <button
               type="button"
               onClick={() => setShowPreview(true)}
@@ -345,7 +342,7 @@ export function FileCard({ file, slug, token, layout = "list" }: FileCardProps) 
             {renderFileInfo("flex-1")}
           </div>
 
-          <div className="flex items-center gap-1 shrink-0">
+          <div className="flex items-center justify-end gap-1.5 sm:gap-1 w-full sm:w-auto pt-1.5 sm:pt-0 border-t border-[var(--border-color)] sm:border-t-0 shrink-0">
             {previewButton}
             {copyButton}
             {downloadButton}

@@ -17,6 +17,7 @@ interface GlidingTabsProps<T extends string = string> {
   ariaLabel: string;
   className?: string;
   size?: "sm" | "md";
+  wrap?: boolean;
 }
 
 export function GlidingTabs<T extends string = string>({
@@ -26,12 +27,14 @@ export function GlidingTabs<T extends string = string>({
   ariaLabel,
   className = "",
   size = "sm",
+  wrap = false,
 }: GlidingTabsProps<T>) {
   const containerRef = useRef<HTMLDivElement>(null);
   const pillRef = useRef<HTMLSpanElement>(null);
   const buttonRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
-  const prevRef = useRef<{ left: number; width: number; initialized: boolean }>({
+  const prevRef = useRef<{ left: number; top: number; width: number; initialized: boolean }>({
     left: 0,
+    top: 0,
     width: 0,
     initialized: false,
   });
@@ -45,7 +48,9 @@ export function GlidingTabs<T extends string = string>({
     const updatePill = (animate: boolean) => {
       const containerWidth = container.clientWidth;
       const nextLeft = activeBtn.offsetLeft;
+      const nextTop = activeBtn.offsetTop;
       const nextWidth = activeBtn.offsetWidth;
+      const nextHeight = activeBtn.offsetHeight;
       const nextRight = Math.max(0, containerWidth - (nextLeft + nextWidth));
       const reducedMotion =
         typeof window !== "undefined" &&
@@ -56,8 +61,10 @@ export function GlidingTabs<T extends string = string>({
         pill.style.transition = "none";
         pill.style.left = `${nextLeft}px`;
         pill.style.right = `${nextRight}px`;
+        pill.style.top = `${nextTop}px`;
+        pill.style.height = `${nextHeight}px`;
         pill.style.opacity = "1";
-        prevRef.current = { left: nextLeft, width: nextWidth, initialized: true };
+        prevRef.current = { left: nextLeft, top: nextTop, width: nextWidth, initialized: true };
         return;
       }
 
@@ -66,14 +73,16 @@ export function GlidingTabs<T extends string = string>({
       const slowEase = "340ms cubic-bezier(0.32, 0.08, 0.24, 1) 45ms";
 
       pill.style.transition = movingRight
-        ? `right ${fastEase}, left ${slowEase}, opacity 150ms ease`
-        : `left ${fastEase}, right ${slowEase}, opacity 150ms ease`;
+        ? `right ${fastEase}, left ${slowEase}, top ${fastEase}, height ${fastEase}, opacity 150ms ease`
+        : `left ${fastEase}, right ${slowEase}, top ${fastEase}, height ${fastEase}, opacity 150ms ease`;
 
       pill.style.left = `${nextLeft}px`;
       pill.style.right = `${nextRight}px`;
+      pill.style.top = `${nextTop}px`;
+      pill.style.height = `${nextHeight}px`;
       pill.style.opacity = "1";
 
-      prevRef.current = { left: nextLeft, width: nextWidth, initialized: true };
+      prevRef.current = { left: nextLeft, top: nextTop, width: nextWidth, initialized: true };
     };
 
     updatePill(true);
@@ -114,12 +123,14 @@ export function GlidingTabs<T extends string = string>({
       ref={containerRef}
       role="tablist"
       aria-label={ariaLabel}
-      className={`glass-layer-1 relative inline-flex max-w-full items-center gap-0.5 rounded-xl p-1 select-none ${className}`}
+      className={`glass-layer-1 relative inline-flex max-w-full items-center gap-0.5 rounded-xl p-1 select-none ${
+        wrap ? "flex-wrap" : ""
+      } ${className}`}
     >
       <span
         ref={pillRef}
         aria-hidden="true"
-        className="pointer-events-none absolute top-1 bottom-1 rounded-lg bg-[var(--badge-bg)] border border-[var(--badge-border)] shadow-[0_2px_10px_-2px_var(--border-glow),inset_0_1px_0_rgba(255,255,255,0.2)] opacity-0"
+        className="pointer-events-none absolute rounded-lg bg-[var(--badge-bg)] border border-[var(--badge-border)] shadow-[0_2px_10px_-2px_var(--border-glow),inset_0_1px_0_rgba(255,255,255,0.2)] opacity-0"
       />
       {options.map((opt, index) => {
         const active = opt.value === value;

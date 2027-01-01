@@ -814,10 +814,11 @@ export function LandingPage({
 
       {/* Minimal sticky glass navbar (64px on 8px grid) */}
       <header className="glass-layer-1 sticky top-0 z-40 h-16 border-b border-[var(--hp-border)]">
-        <div className="mx-auto flex h-full max-w-[min(75rem,100%)] items-center justify-between gap-2 px-4 sm:px-6">
+      {/* Header inner container tuned to fit cleanly down to 320px with zero button clipping */}
+        <div className="mx-auto flex h-full max-w-[min(75rem,100%)] items-center justify-between gap-1.5 min-[360px]:gap-2 px-3 min-[360px]:px-4 sm:px-6">
           <Link
             href="/"
-            className="flex shrink-0 items-center gap-2 rounded-lg text-sm font-semibold tracking-tight text-[var(--hp-ink)] min-h-11 sm:min-h-10"
+            className="flex shrink-0 items-center gap-1.5 min-[360px]:gap-2 rounded-lg text-sm font-semibold tracking-tight text-[var(--hp-ink)] min-h-11 sm:min-h-10"
           >
             {/* Crops pale edge baked into logo.png without modifying the source asset */}
             <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg">
@@ -853,14 +854,14 @@ export function LandingPage({
             </a>
           </nav>
 
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <div className="flex shrink-0 items-center gap-1 min-[360px]:gap-1.5 sm:gap-2">
             {recentSpaces.length > 0 && (
               <button
                 type="button"
                 onClick={() => setIsRecentModalOpen(true)}
                 aria-label={`View ${recentSpaces.length} recent workspaces`}
                 title="Recent workspaces (shortcut: R)"
-                className="glass-layer-1 inline-flex min-h-11 sm:min-h-10 cursor-pointer items-center gap-1.5 rounded-xl px-2.5 sm:px-4 text-xs font-medium text-[var(--hp-muted)] transition-colors hover:border-[var(--hp-border-strong)] hover:text-[var(--hp-ink)]"
+                className="glass-layer-1 inline-flex min-h-11 min-w-11 sm:min-h-10 cursor-pointer items-center justify-center gap-1.5 rounded-xl px-2 min-[360px]:px-2.5 sm:px-4 text-xs font-medium text-[var(--hp-muted)] transition-colors hover:border-[var(--hp-border-strong)] hover:text-[var(--hp-ink)]"
               >
                 <History className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span className="hidden sm:inline">Recent</span>
@@ -877,15 +878,15 @@ export function LandingPage({
               disabled={creatingRandom}
               onClick={() => void handleRandomSpace()}
               title="Open a fresh random workspace (shortcut: N)"
-              className="inline-flex min-h-11 sm:min-h-10 cursor-pointer items-center gap-1.5 rounded-xl bg-[var(--hp-btn-primary-bg)] px-3 sm:px-4 text-sm font-medium text-[var(--hp-btn-primary-ink)] transition-colors hover:bg-[var(--hp-btn-primary-hover)] disabled:opacity-60"
+              className="inline-flex min-h-11 sm:min-h-10 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[var(--hp-btn-primary-bg)] border border-[var(--hp-border-strong)] px-2.5 min-[360px]:px-3 sm:px-4 text-sm font-medium text-[var(--hp-btn-primary-ink)] transition-colors hover:bg-[var(--hp-btn-primary-hover)] disabled:opacity-60"
             >
               {creatingRandom ? (
                 <Loader2 className="h-4 w-4 animate-spin shrink-0" aria-hidden="true" />
               ) : (
                 <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
               )}
-              <span className="min-[400px]:hidden">New</span>
-              <span className="hidden min-[400px]:inline">New space</span>
+              <span className="min-[420px]:hidden">New</span>
+              <span className="hidden min-[420px]:inline">New space</span>
             </button>
           </div>
         </div>
@@ -989,7 +990,7 @@ export function LandingPage({
                         type="button"
                         onClick={triggerFilePicker}
                         title="Choose a file up to 500 MB to share immediately"
-                        className="inline-flex h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl px-4 text-sm font-medium text-[var(--hp-muted)] transition-colors hover:bg-[var(--hp-panel-hover)] hover:text-[var(--hp-ink)] sm:flex-initial"
+                        className="inline-flex min-h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[var(--hp-border-strong)] bg-[var(--hp-panel-inset)] px-4 text-sm font-medium text-[var(--hp-ink)] transition-colors hover:bg-[var(--hp-panel-hover)] sm:border-transparent sm:bg-transparent sm:text-[var(--hp-muted)] sm:hover:border-[var(--hp-border)] sm:flex-initial focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                       >
                         <Paperclip className="h-4 w-4 shrink-0" aria-hidden="true" />
                         <span>Attach file</span>

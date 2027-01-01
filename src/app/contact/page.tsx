@@ -302,7 +302,7 @@ export default function ContactPage() {
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 pt-2">
               <button
                 type="submit"
-                className="px-6 py-2 min-h-12 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-white text-sm font-semibold transition-colors inline-flex items-center justify-center gap-2 cursor-pointer shadow-sm"
+                className="px-6 py-2 min-h-12 rounded-xl bg-[var(--btn-primary-bg)] hover:bg-[var(--btn-primary-hover)] border border-[var(--btn-primary-border)] text-white text-sm font-semibold transition-colors inline-flex items-center justify-center gap-2 cursor-pointer shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                 aria-label="Open in Email App"
               >
                 <Send className="w-4 h-4" />
@@ -312,7 +312,7 @@ export default function ContactPage() {
               <button
                 type="button"
                 onClick={handleCopyDraft}
-                className="glass-layer-1 px-6 py-2 min-h-12 rounded-xl hover:bg-[var(--bg-card-hover)] text-[var(--text-main)] text-sm font-semibold transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
+                className="glass-layer-2 px-6 py-2 min-h-12 rounded-xl hover:bg-[var(--bg-card-hover)] text-[var(--text-main)] text-sm font-semibold transition-colors inline-flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                 aria-label="Copy Draft to Clipboard"
               >
                 <Copy className="w-4 h-4 text-[var(--accent-primary)]" />

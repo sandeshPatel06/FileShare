@@ -198,7 +198,7 @@ export function CookieConsent() {
               <button
                 type="button"
                 onClick={handleAcceptAll}
-                className="flex-1 px-2 py-2 sm:flex-none sm:px-4 text-xs font-semibold rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-white min-h-11 sm:min-h-10 sm:w-auto whitespace-nowrap flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] cursor-pointer"
+                className="flex-1 px-2 py-2 sm:flex-none sm:px-4 text-xs font-semibold rounded-xl bg-[var(--btn-primary-bg)] hover:bg-[var(--btn-primary-hover)] border border-[var(--btn-primary-border)] text-white min-h-11 sm:min-h-10 sm:w-auto whitespace-nowrap flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] cursor-pointer"
               >
                 <span className="sm:hidden">Accept</span>
                 <span className="hidden sm:inline">Accept All</span>
@@ -296,7 +296,7 @@ export function CookieConsent() {
                 <button
                   type="button"
                   onClick={handleSaveCustom}
-                  className="px-4 py-2 text-xs font-semibold rounded-xl bg-[var(--accent-primary)] text-white hover:bg-[var(--accent-primary-hover)] inline-flex items-center justify-center gap-2 cursor-pointer min-h-11 sm:min-h-10 w-full sm:w-auto whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+                  className="px-4 py-2 text-xs font-semibold rounded-xl bg-[var(--btn-primary-bg)] hover:bg-[var(--btn-primary-hover)] border border-[var(--btn-primary-border)] text-white inline-flex items-center justify-center gap-2 cursor-pointer min-h-11 sm:min-h-10 w-full sm:w-auto whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                 >
                   <Check className="w-4 h-4" />
                   Save Preferences

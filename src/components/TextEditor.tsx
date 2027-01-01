@@ -1100,12 +1100,12 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
       )}
 
       {/* Sleek IDE Top Toolbar (Layer 1 Glass) */}
-      <header className="glass-layer-1 relative z-30 border-x-0 border-t-0 flex flex-col sm:flex-row items-stretch sm:items-center px-2 sm:px-4 py-2 shrink-0 gap-2 select-none min-h-12 w-full min-w-0 max-w-full">
+      <header className="glass-layer-1 relative z-30 border-x-0 border-t-0 flex flex-col lg:flex-row items-stretch lg:items-center justify-between px-2 sm:px-4 py-2 shrink-0 gap-2 select-none min-h-12 w-full min-w-0 max-w-full">
         {/* Left: Markdown Format Icons Toolbar */}
-        <div className="flex items-center gap-2 flex-nowrap flex-none w-full sm:flex-1 overflow-x-auto no-scrollbar min-w-0 max-w-full overscroll-x-contain">
+        <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap flex-none w-full lg:w-auto lg:flex-1 min-w-0 max-w-full">
           {TOOLBAR_FORMAT_GROUPS.map((group, gIdx) => (
             <div key={group.name} className="flex items-center shrink-0">
-              {gIdx > 0 && <div className="w-px h-4 bg-[var(--border-color)] mx-2 shrink-0" />}
+              {gIdx > 0 && <div className="hidden sm:block w-px h-4 bg-[var(--border-color)] mx-1.5 shrink-0" />}
               <div className="glass-layer-2 flex items-center gap-1 p-1 rounded-lg shrink-0">
                 {group.items.map((btn) => (
                   <button
@@ -1114,7 +1114,7 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
                     onClick={() => applyFormatting(btn.prefix, btn.suffix ?? "")}
                     title={btn.title}
                     aria-label={btn.label}
-                    className="min-h-11 min-w-11 sm:min-h-8 sm:min-w-8 p-2 sm:p-1 flex items-center justify-center rounded-lg text-[var(--text-main)] hover:bg-[var(--hover-overlay)] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+                    className="min-h-11 min-w-11 sm:min-h-8 sm:min-w-8 p-2 sm:p-1 flex items-center justify-center rounded-lg text-[var(--text-main)] hover:bg-[var(--hover-overlay)] border border-transparent hover:border-[var(--border-color)] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                   >
                     {btn.icon}
                   </button>
@@ -1124,8 +1124,8 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
           ))}
         </div>
 
-        {/* Right: Actions, Templates, Export, Zen & View Controls */}
-        <div className="flex items-center justify-start sm:justify-end gap-2 flex-nowrap flex-none w-full sm:w-auto min-w-0 sm:shrink-0 ml-0 sm:ml-auto overflow-x-auto max-w-full no-scrollbar overscroll-x-contain">
+        {/* Right: Actions, Templates, Export, Zen & View Controls (always wraps visibly, never clipped) */}
+        <div className="flex items-center justify-between sm:justify-end gap-1.5 sm:gap-2 flex-wrap flex-none w-full lg:w-auto min-w-0 max-w-full lg:shrink-0 ml-0 lg:ml-auto">
           {/* Starter Templates Button */}
           <button
             type="button"
@@ -1134,8 +1134,8 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
             className="glass-layer-2 flex items-center gap-2 px-3 py-1 min-h-11 sm:min-h-8 rounded-lg text-[var(--text-main)] hover:border-[var(--accent-primary)]/50 transition-all text-xs font-semibold cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
             title="Starter Templates Gallery"
           >
-            <FileText size={14} className="text-[var(--accent-primary)]" />
-            <span className="hidden lg:inline">Templates</span>
+            <FileText size={14} className="text-[var(--accent-text)]" />
+            <span className="hidden xl:inline">Templates</span>
           </button>
 
           {/* Clean Markdown Formatting Assistant */}
@@ -1146,7 +1146,7 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
             className="glass-layer-2 flex items-center gap-2 px-3 py-1 min-h-11 sm:min-h-8 rounded-lg text-[var(--text-main)] hover:border-[var(--accent-primary)]/50 transition-all text-xs font-semibold cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
             title="Format Document (Cmd/Ctrl+Shift+F)"
           >
-            <Sparkles size={14} className="text-[var(--accent-primary)]" />
+            <Sparkles size={14} className="text-[var(--accent-text)]" />
             <span className="hidden sm:inline">Format</span>
           </button>
 
@@ -1158,7 +1158,7 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
             aria-pressed={showOutline}
             className={`min-h-11 min-w-11 sm:min-h-8 sm:min-w-8 p-2 sm:p-1 flex items-center justify-center rounded-lg border transition-all cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] ${
               showOutline
-                ? "bg-[var(--accent-primary)] border-[var(--accent-primary)] text-white shadow-xs"
+                ? "bg-[var(--btn-primary-bg)] border-[var(--btn-primary-border)] text-white shadow-xs"
                 : "glass-layer-2 text-[var(--text-main)] hover:border-[var(--accent-primary)]/50"
             }`}
             title="Toggle Document Outline"
@@ -1183,7 +1183,7 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
             onClick={() => fileInputRef.current?.click()}
             disabled={uploading}
             aria-label="Attach file to notes"
-            className="glass-layer-2 min-h-11 min-w-11 sm:min-h-8 sm:min-w-8 p-2 sm:p-1 flex items-center justify-center rounded-lg text-[var(--text-main)] hover:border-[var(--accent-primary)]/50 transition-all cursor-pointer shrink-0 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+            className="glass-layer-2 min-h-11 min-w-11 sm:min-h-8 sm:min-w-8 p-2 sm:p-1 flex items-center justify-center rounded-lg text-[var(--text-main)] hover:border-[var(--accent-primary)]/50 transition-all cursor-pointer shrink-0 disabled:opacity-55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
             title="Attach file to notes"
           >
             <Upload size={14} />
@@ -1199,8 +1199,8 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
               className="glass-layer-2 px-3 py-1 min-h-11 sm:min-h-8 rounded-lg text-[var(--text-main)] hover:border-[var(--accent-primary)]/50 transition-all cursor-pointer flex items-center gap-2 text-xs font-semibold shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
               title="Export Document Options"
             >
-              <Download size={14} className="text-[var(--accent-primary)]" />
-              <span className="hidden min-[400px]:inline sm:inline">Export</span>
+              <Download size={14} className="text-[var(--accent-text)]" />
+              <span className="hidden min-[380px]:inline sm:inline">Export</span>
               <ChevronDown size={13} className={`transition-transform duration-200 ${showExportMenu ? "rotate-180" : ""}`} />
             </button>
             {showExportMenu && (
@@ -1208,9 +1208,9 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
                 <button
                   type="button"
                   onClick={handleExportAllZip}
-                  className="w-full text-left px-4 py-2 rounded-lg bg-[var(--badge-bg)] hover:bg-[var(--accent-primary)]/15 border border-[var(--badge-border)] flex items-center gap-2 text-[var(--accent-primary)] cursor-pointer font-bold mb-2 min-h-11 sm:min-h-8"
+                  className="w-full text-left px-4 py-2 rounded-lg bg-[var(--badge-bg)] hover:bg-[var(--accent-primary)]/15 border border-[var(--badge-border)] flex items-center gap-2 text-[var(--accent-text)] cursor-pointer font-bold mb-2 min-h-11 sm:min-h-8"
                 >
-                  <Archive size={14} className="text-[var(--accent-primary)]" />
+                  <Archive size={14} className="text-[var(--accent-text)]" />
                   <span>Export All (ZIP Archive)</span>
                 </button>
                 <button type="button" onClick={handleCopyContent} className={EXPORT_ITEM_CLASS}>
@@ -1254,7 +1254,7 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
             aria-pressed={zenMode}
             className={`min-h-11 min-w-11 sm:min-h-8 sm:min-w-8 p-2 sm:p-1 flex items-center justify-center rounded-lg border transition-all cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] ${
               zenMode
-                ? "bg-[var(--accent-primary)] text-white border-[var(--accent-primary)] shadow-xs"
+                ? "bg-[var(--btn-primary-bg)] text-white border-[var(--btn-primary-border)] shadow-xs"
                 : "glass-layer-2 text-[var(--text-main)] hover:border-[var(--accent-primary)]/50"
             }`}
             title={zenMode ? "Exit Zen Mode (Esc)" : "Zen Focus Mode"}
@@ -1549,7 +1549,7 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
               variant="secondary"
               size="md"
               onClick={() => setShowTemplateModal(false)}
-              className="w-full sm:w-auto font-bold min-h-12 sm:min-h-10"
+              className="w-full sm:w-auto font-bold"
             >
               Close
             </Button>

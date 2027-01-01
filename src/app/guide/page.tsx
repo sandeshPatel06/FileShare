@@ -629,14 +629,14 @@ sequenceDiagram
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <Link
               href="/"
-              className="w-full sm:w-auto px-6 py-2 min-h-12 rounded-xl bg-[var(--accent-primary)] text-white text-sm font-semibold hover:opacity-90 transition-opacity inline-flex items-center justify-center gap-2"
+              className="w-full sm:w-auto px-6 py-2 min-h-12 rounded-xl bg-[var(--btn-primary-bg)] hover:bg-[var(--btn-primary-hover)] border border-[var(--btn-primary-border)] text-white text-sm font-semibold transition-colors inline-flex items-center justify-center gap-2"
             >
               Open a Workspace
               <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
               href="/resources"
-              className="glass-layer-1 w-full sm:w-auto px-6 py-2 min-h-12 rounded-xl text-sm font-semibold hover:bg-[var(--bg-card-hover)] transition-colors inline-flex items-center justify-center"
+              className="glass-layer-2 w-full sm:w-auto px-6 py-2 min-h-12 rounded-xl text-sm font-semibold hover:bg-[var(--bg-card-hover)] transition-colors inline-flex items-center justify-center"
             >
               Browse Resources
             </Link>

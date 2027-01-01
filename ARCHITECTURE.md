@@ -27,8 +27,10 @@ Every layer has a clear home to prevent route handlers or UI components from acc
 
 | Layer | Location | Responsibilities |
 |---|---|---|
-| **App Routes / SSR** | `src/app/**/page.tsx` | SSR metadata, initial hydration (`/s/[slug]/page.tsx`), marketing/docs pages |
+| **App Routes / SSR** | `src/app/**/page.tsx`, `opengraph-image.tsx` | SSR metadata, `/s/[slug]` provisioning, `308` `/blog` redirect, marketing/docs & `1200×630` OG cards |
 | **API Route Handlers** | `src/app/api/**/route.ts` | HTTP boundary: rate limits, request parsing, auth guard, delegating to domain/storage |
+| **SEO & Discovery Routes** | `sitemap*.xml`, `feed.xml`, `llms-full.txt`, `robots.ts` | Search/AI crawler rules, XML sitemaps, RSS 2.0 feed, RFC 9116 `.well-known/security.txt`, `llms.txt` |
+| **Shared SEO & Feed Helpers** | `src/lib/seo.ts`, `src/lib/ogCard.tsx`, `src/lib/sitemaps.ts` | Canonical URL enforcement, `buildPageMetadata()`, `ImageResponse` card helper, XML serializers |
 | **Workspace Domain** | `src/lib/workspaceService.ts` | Cached slug availability, batched slug generation, page/file queries, cache invalidation |
 | **Caching & Coalescing** | `src/lib/cache.ts` | `TtlLruCache<V>`, `dedupeInFlight()`, `getCachedOrFetch()` |
 | **DB Abstraction** | `src/lib/db.ts` | Hybrid adapter (`pg` -> `better-sqlite3` -> memory), `db.transaction()`, `ping()` |
@@ -126,3 +128,14 @@ Implemented cleanly in `src/lib/cache.ts` + `src/lib/workspaceService.ts` with z
 - **Single-Instance In-Memory State:** `pageEvents` (SSE pub/sub), `TtlLruCache`, and `RateLimiterMemory` live inside the Node process. In a horizontal multi-instance deployment, instances do not share caches, rate counters, or SSE broadcasts without backing them with Redis/external storage.
 - **No End-to-End Encryption:** Notes and uploaded files are readable by the server runtime (protected rooms enforce server-side password hashing + JWT gating).
 - **Last-Write-Wins Collaboration:** Real-time text sync uses full-document debounced saves plus client-side soft conflict detection (`2500ms` local edit window) rather than CRDT/OT state machines.
+
+---
+
+## 8. UI Design System, Motion & SEO Standards
+
+- **Layout, Type & Surface Tokens (`src/app/globals.css`):**
+  - 8px grid rhythm, `44px` (`min-h-11`) mobile touch controls, sticky `<SiteHeader />`, zero horizontal overflow down to `320px`, and single-scroll modals (no nested scrollbars).
+  - Strictly 4 font sizes (`text-xs`, `text-sm`, `text-xl`, `text-4xl`).
+  - Dual theme palette: **Obsidian Dark** (`#080b10`) and **Frosted Paper Light** (`#f4f7fb`), three glass elevation classes (`.glass-layer-1|2|3`), and WCAG AA primary button contrast (`--btn-primary-bg: #047857`).
+- **Motion System:** Spring curves (`--ease-spring: cubic-bezier(0.22, 1, 0.36, 1)`) power tactile interactions (`SearchExpand`, `GlidingTabs`, `SquashToggle`, `FloatingMenu` with Escape/outside-click handling, `HoldConfirmButton`, `LiquidFavoriteButton`, `<details>` accordion reveal), with full `@media (prefers-reduced-motion: reduce)` fallbacks.
+- **SEO & Discovery Separation:** Public documentation pages and editorial guides are indexed via `sitemap-index.xml` / `sitemap.xml` / `feed.xml` and open to search & live AI assistant fetchers (`OAI-SearchBot`, `ChatGPT-User`, `Claude-SearchBot`, `Claude-User`, `PerplexityBot`), while AI training bots (`GPTBot`, `ClaudeBot`, `Google-Extended`, `Applebot-Extended`, `CCBot`, `Bytespider`) are blocked and ephemeral workspaces (`/s/*`, `/projects/*`, `/api/*`, `/refund`) stay `noindex` + disallowed in `robots.txt`.

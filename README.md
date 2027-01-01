@@ -1,150 +1,107 @@
-# 🚀 FileShare — Real-Time Notes & File Sharing Vault
+# FileShare — Real-Time Notes & 500 MB File Sharing Vault
 
-FileShare is a lightweight, high-performance, real-time note & file sharing application built with **Next.js 16 (App Router)**, **TypeScript**, **Tailwind CSS**, **PostgreSQL** / **SQLite (`better-sqlite3`)**, and **Backblaze B2 Object Storage**.
+FileShare is a zero-registration web workspace for collaborative Markdown notes, Mermaid diagrams, QR cross-device handoffs, and streamed file sharing up to 500 MB per file—built with **Next.js 16 (App Router)**, **React 19**, **TypeScript 5**, **Tailwind CSS v4**, **PostgreSQL** / **SQLite (`better-sqlite3`)**, and **Backblaze B2**.
 
----
-
-## ✨ Features
-
-- **⚡ Real-Time Live Sync**: Synchronizes Markdown notes across multiple browsers instantly via Server-Sent Events (SSE).
-- **📂 File Sharing Vault**: Drag-and-drop file uploads (up to 500 MB) with streaming support and MIME-type detection.
-- **☁️ Cloud Object Storage**: Integrated with Backblaze B2 (S3-compatible) for persistent and reliable file storage.
-- **✨ AI Copilot Auto-Formatter**: Automatic Markdown beautification engine that fixes headings, lists, task checkboxes, punctuation, and blockquotes.
-- **🔒 Password Protection**: Optional space locking with `bcrypt` password hashing and JWT authorization tokens.
-- **🌐 Complete SEO & PWA**: Dynamic OpenGraph images, Twitter Cards, JSON-LD Schema, `robots.txt`, `sitemap.xml`, and web manifest.
-- **🗄️ Hybrid Database Support**: Automatic failover supporting Render PostgreSQL (via `DATABASE_URL`) or embedded local SQLite (`data/fileshare.db`).
+Live canonical site: **[https://filesp.pages.dev](https://filesp.pages.dev)**
 
 ---
 
-## 🛠️ Getting Started
+## Features
+
+- **Real-Time Live Sync:** Synchronizes Markdown notes across open tabs via a multiplexed single-`EventSource` Server-Sent Events (SSE) stream (`src/lib/pageEventsClient.ts`) with a 2.5s local-edit soft conflict guard.
+- **500 MB Streaming File Vault:** Drag-and-drop or browse uploads streamed through `busboy` with live XHR progress %, speed, ETA, and MIME allowlist validation.
+- **Cloud & Local Storage Parity:** Stores locally under `<cwd>/uploads` (or `/tmp/uploads` on serverless) and optionally mirrors to S3-compatible Backblaze B2 (`src/lib/b2.ts`), serving downloads with HTTP Range (`206`) and safe inline/attachment headers.
+- **One-Click Formatting & Exports:** Deterministic client Markdown cleanup (`Cmd/Ctrl+Shift+F`), slash command menu (`/`), Mermaid diagrams, and export to `.md`, `.html`, `.pdf` print, `.png`, `.txt`, `.json`, or bundled `.zip`.
+- **Optional Password Locking:** Protects individual workspaces with `bcrypt` cost-12 hashing and HS256 24-hour slug-scoped JWTs (`jose`), plus hold-to-confirm destructive actions and URL renaming with automatic 307 workspace redirects.
+- **Liquid Glass & Responsive Design:** 8px grid alignment, strict 4-tier typography (`text-xs`, `text-sm`, `text-xl`, `text-4xl`), Obsidian Dark + Frosted Paper Light glass surface hierarchy, and `prefers-reduced-motion` spring animations.
+- **Hybrid Database & Caching:** PostgreSQL (`pg` Pool) with SQLite (`better-sqlite3`) and in-memory fallbacks, `db.transaction()` atomicity, batched slug generation (`?new=true`), single-flight coalescing (`dedupeInFlight`), and bounded TTL-LRU caching (`src/lib/cache.ts`).
+- **SEO, Crawler Policies & AI Discovery:** Multi-sitemap index (`sitemap-index.xml`), RSS feed (`feed.xml`), `robots.txt` separating search/live AI discovery from blocked training crawlers, dynamic `1200×630` Open Graph cards, `llms.txt` / `llms-full.txt`, RFC 9116 `/.well-known/security.txt`, and `humans.txt`.
+
+---
+
+## Documentation Index
+
+| Document | Purpose |
+|---|---|
+| [`ARCHITECTURE.md`](./ARCHITECTURE.md) | System design, module ownership, DB schema/indexes, caching, SSE, security & scaling notes |
+| [`AGENTS.md`](./AGENTS.md) | Engineering rules, verified API contracts, and pre-commit verification checks |
+| [`CHANGELOG.md`](./CHANGELOG.md) | Chronological record of UI, backend, SEO, and deployment updates |
+
+---
+
+## Getting Started
 
 ### 1. Environment Setup
 
-Create `.env.local` in the root directory:
+Copy `.env.example` to `.env.local` and customize as needed:
 
 ```env
-# App Base URL (used for sharing links and OpenGraph metadata)
 NEXT_PUBLIC_APP_URL=http://localhost:3000
-
-# Theme Preference (dark or light)
 NEXT_PUBLIC_DEFAULT_THEME=dark
+JWT_SECRET=replace-with-a-random-local-secret
 
-# JWT Secret Key for password-protected workspace tokens
-JWT_SECRET=your-super-secret-jwt-key-here-change-in-production
+# Optional PostgreSQL (falls back to SQLite ./data/fileshare.db if unset)
+# DATABASE_URL=postgresql://user:pass@host:5432/postgres?sslmode=require
 
-# Database Configuration (Optional: uses local SQLite if DATABASE_URL is unset)
-# DATABASE_URL=postgresql://user:password@host:5432/dbname
-
-# Backblaze B2 Object Storage (Optional: stores locally under uploads/ if unset)
+# Optional Backblaze B2 Object Storage (falls back to ./uploads/ if unset)
 # B2_ENDPOINT=s3.us-east-005.backblazeb2.com
-# B2_KEY_ID=your_b2_key_id
-# B2_APPLICATION_KEY=your_b2_application_key
-# B2_BUCKET_NAME=your_bucket_name
+# B2_KEY_ID=
+# B2_APPLICATION_KEY=
+# B2_BUCKET_NAME=
 # B2_REGION=us-east-005
 ```
 
-### 2. Development Setup
+### 2. Development & Verification Commands
 
 ```bash
-# Install dependencies
+# Install dependencies (use `npm ci --ignore-scripts --include=dev` on Termux Android if native sqlite build lacks NDK)
 npm install
 
-# Run development server
-npm run dev
+# Run development server (automatically uses --webpack on Android)
+make dev     # or: npm run dev
 
-# Run TypeScript static check
-npx tsc --noEmit
+# Static verification (TypeScript + ESLint)
+make verify  # or: npm run typecheck && npm run lint
 
-# Run ESLint code quality check
-npx eslint .
+# Clean build artifacts
+make clean
 ```
 
 Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ---
 
-## 🚀 Deployment Guide (Render.com)
+## Deployment
 
-### Render.com Web Service
-1. Push your repository to GitHub (`sandeshPatel06/file-share`).
-2. Create a **New Web Service** on Render connected to your repository.
-3. **Build Command**: `./deploy.sh`
-4. **Start Command**: `npm start`
-5. **Environment Variables**:
-   - `NEXT_PUBLIC_APP_URL` (e.g. `https://filesp.pages.dev`)
-   - `JWT_SECRET`
-   - `DATABASE_URL` (Render PostgreSQL connection string)
-   - `B2_ENDPOINT`, `B2_KEY_ID`, `B2_APPLICATION_KEY`, `B2_BUCKET_NAME`, `B2_REGION`
+- **Render Web Service (`render.yaml` / `deploy.sh`):** Builds Next.js production app with Turbopack (`./deploy.sh`) and runs `npm start` with health checks on `/api/health`.
+- **Cloudflare Pages Edge Proxy (`scripts/build-pages.sh` / `scripts/_worker.js`):** Serves static public assets (`.well-known/security.txt`, `_headers`, icons, `llms.txt`, `humans.txt`) from `dist/` and proxies application requests to the Node origin with canonical domain headers.
 
 ---
 
-## 🎨 Tech Stack & Architecture
-
-- **Frontend**: Next.js 16 (Turbopack), React 19, Lucide Icons, Tailwind CSS
-- **Backend**: Next.js App Router API Routes
-- **Database**: PostgreSQL (`pg`) with automatic table provisioning & SQLite (`better-sqlite3`) fallback
-- **Storage**: Backblaze B2 S3 SDK (`@aws-sdk/client-s3`) & local disk fallback
-- **Streaming Engine**: Node.js `EventEmitter` + Server-Sent Events (SSE)
-- **Deployment**: Cloudflare Pages edge proxy (`filesp.pages.dev`) + Render Node runtime backend
-
----
-
-## 🔌 API Reference
+## API & Discovery Reference
 
 Base URL: `http://localhost:3000` (local) · `https://filesp.pages.dev` (prod).
 
-**Auth model:** public pages need no auth. Password-protected pages require `Authorization: Bearer <JWT>` whose payload `slug` matches the path slug. Get a token via `POST /api/pages/:slug/verify`. SSE and file-download also accept `?token=` since `EventSource`/`<a download>` can't set headers. Slugs: 3–48 chars, `^[a-z0-9]+(-[a-z0-9]+)*$`.
+**Auth model:** Public spaces require no auth. Protected spaces require `Authorization: Bearer <JWT>` whose payload `slug` matches the route slug (obtain via `POST /api/pages/:slug/verify`). SSE and file downloads also accept `?token=` because `EventSource` and `<a download>` cannot attach custom headers.
 
-| Method | Endpoint | Auth (if protected) | Notes |
-|--------|----------|---------------------|-------|
-| GET | `/api/health` | — | `{status, timestamp, uptime}` |
-| GET | `/api/pages/:slug` | Bearer (optional) | `content` is `""` when locked without token |
-| DELETE | `/api/pages/:slug` | Bearer | Deletes workspace + file rows (irreversible) |
-| PATCH | `/api/pages/:slug/content` | Bearer | `{content (≤500k chars), clientId?}` → emits `content_updated` |
-| GET | `/api/pages/:slug/events` | Bearer or `?token=` | SSE: `connected` → `message` JSON, 10s ping |
-| GET | `/api/pages/:slug/files` | Bearer | Newest first, `uploadedAt: {seconds}` |
-| DELETE | `/api/pages/:slug/files/:fileId` | Bearer | Scoped delete + B2/local cleanup → `files_updated` |
-| POST | `/api/pages/:slug/files/upload` | Bearer header only | Multipart `file` field, single file, ≤500 MB, MIME allowlist |
-| PATCH | `/api/pages/:slug/password` | Bearer if already protected | Set `{password}` (min 6) / clear `{password: null}` |
-| POST | `/api/pages/:slug/verify` | — (5/60s per IP) | `{password}` → JWT (HS256, 24h, `{slug}`) |
-| PATCH | `/api/pages/:slug/rename` | Bearer | `{newSlug}`; old slug 307-redirects to new |
-| POST | `/api/pages/create` | — | `{slug, password?}` → 201 (200 `{exists:true}` if taken) |
-| GET | `/api/pages/create?slug=` | — | `{available}` live check |
-| GET | `/api/uploads/:storedName` | Bearer or `?token=` | Local → B2 fallback, `Range` support |
+| Method | Endpoint | Auth (if protected) | Rate Limit | Notes |
+|---|---|---|---|---|
+| GET | `/api/health` | — | — | `{status, timestamp, uptime, db, dbReady}` |
+| GET | `/api/pages/:slug` | Bearer (optional) | general (`300/60s`) | `content` withheld (`""`) without valid token |
+| DELETE | `/api/pages/:slug` | Bearer | general (`300/60s`) | Transactional metadata delete + local/B2 cleanup |
+| PATCH | `/api/pages/:slug/content` | Bearer | general (`300/60s`) | `{content (<=500k chars), clientId?}` → emits `content_updated` |
+| GET | `/api/pages/:slug/events` | Bearer or `?token=` | general (`300/60s`) | SSE stream (`connected`, `message`, `presence_updated`, 10s ping) |
+| GET | `/api/pages/:slug/files` | Bearer | general (`300/60s`) | Index-ordered newest first, cached 10s |
+| DELETE | `/api/pages/:slug/files/:fileId` | Bearer | general (`300/60s`) | Scoped delete + local/B2 cleanup → emits `files_updated` |
+| POST | `/api/pages/:slug/files/upload` | Bearer header only | upload (`12/600s`) | Streaming multipart upload (<=500 MB, MIME allowlist) |
+| PATCH | `/api/pages/:slug/password` | Bearer if already locked | sensitive (`30/60s`) | Set `{password}` (min 6) or clear `{password: null}` |
+| POST | `/api/pages/:slug/verify` | — | verify (`5/60s`) | `{password}` → 24h slug-scoped HS256 JWT (uniform 200ms floor) |
+| PATCH | `/api/pages/:slug/rename` | Bearer | general (`300/60s`) | Atomic `db.transaction()` rename + redirect row |
+| POST | `/api/pages/create` | — | sensitive (`30/60s`) | `{slug, password?}` → 201 created or 200 `{exists:true}` |
+| GET | `/api/pages/create?slug=` | — | general (`300/60s`) | Single-flight + cached `{available}` check |
+| GET | `/api/pages/create?new=true` | — | general (`300/60s`) | Batched unused slug generator (`{slug, available:true}`) |
+| GET | `/api/uploads/:storedName` | Bearer or `?token=` | general (`300/60s`) | Async local → B2 fallback with RFC 7233 `Range` support |
 
-Rate limits: general 300/60s per IP; verify 5/60s per IP. Error shape: `{error: "..."}` with 400/401/404/413/422/429 as appropriate.
+**SEO & Discovery Endpoints:** `/robots.txt`, `/sitemap.xml`, `/sitemap-index.xml`, `/sitemap-pages.xml`, `/sitemap-posts.xml`, `/sitemap-images.xml`, `/feed.xml`, `/llms.txt`, `/llms-full.txt`, `/.well-known/security.txt`, `/humans.txt`, `/ads.txt`.
 
-### Quickstart (curl)
-
-```bash
-# 1. Create + write
-curl -X POST localhost:3000/api/pages/create -H 'Content-Type: application/json' -d '{"slug":"demo"}'
-curl -X PATCH localhost:3000/api/pages/demo/content -H 'Content-Type: application/json' -d '{"content":"# hi"}'
-
-# 2. Lock + unlock (token auto-flows in the Bruno collection)
-curl -X PATCH localhost:3000/api/pages/demo/password -H 'Content-Type: application/json' -d '{"password":"secret12345"}'
-TOKEN=$(curl -s -X POST localhost:3000/api/pages/demo/verify -H 'Content-Type: application/json' -d '{"password":"secret12345"}' | python3 -c "import sys,json;print(json.load(sys.stdin)['token'])")
-curl localhost:3000/api/pages/demo -H "Authorization: Bearer $TOKEN"
-
-# 3. Vault
-curl -X POST localhost:3000/api/pages/demo/files/upload -F "file=@notes.pdf"
-curl localhost:3000/api/pages/demo/files | python3 -m json.tool
-
-# 4. Live stream (stays open)
-curl -N -H "Accept: text/event-stream" "localhost:3000/api/pages/demo/events?token=$TOKEN"
-```
-
-### Bruno collection (`bruno/`)
-
-Import `bruno/` into [Bruno](https://www.usebruno.com). Two environments included — pick one from the environment selector:
-
-- **Local** → `http://localhost:3000`
-- **Production** → `https://filesp.pages.dev`
-
-Suggested run order: `Get Page → Update Content → Check Slug → Create Page → Rename → Set Password → Verify → SSE → Files (List → Upload → Delete → Serve) → Delete Workspace`.
-
-**Automation scripts included** (no manual copy-paste):
-- `Verify Password` post-response saves the JWT into the `token` env var.
-- `Rename Workspace` post-response moves `slug` to the new slug.
-- `Create Page` post-response sets `slug` to the created slug.
-- `Upload File` post-response saves `fileId` + `storedName` (Delete/Serve reuse them via variables).
+Import `bruno/` into [Bruno](https://www.usebruno.com) (`Local` or `Production` environments) to run automated API workflows.

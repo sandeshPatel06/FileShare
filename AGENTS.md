@@ -37,51 +37,67 @@ Live canonical URL: `https://filesp.pages.dev`
 src/
   app/                    # Next.js App Router
     page.tsx              # Landing (SEO + LandingPage)
-    layout.tsx            # Root metadata, theme, consent, ads
-    s/[slug]/page.tsx     # Workspace SSR entry → SharePage
+    layout.tsx            # Root metadata, RSS alternate link, theme, consent, ads
+    blog/page.tsx         # 308 permanent redirect -> /resources
+    s/[slug]/page.tsx     # Workspace SSR entry (noindex, redirect lookup, SharePage)
+    projects/page.tsx     # Workspace hub & templates (noindex, ProjectsClient)
     api/
-      health/
+      health/             # Liveness + DB backend/ping check
       pages/
-        create/
-        [slug]/             # GET page
+        create/           # POST create, GET ?slug= check, GET ?new=true batched generator
+        [slug]/           # GET / DELETE page
           content/        # PATCH content + SSE emit
-          events/         # SSE stream
+          events/         # SSE stream + presence count
           files/          # list / delete
-          files/upload/   # multipart upload ≤500MB
-          password/       # set/clear lock
-          verify/         # unlock → JWT
-          rename/         # slug rename
-      uploads/[filename]/ # serve file + Range + B2 fallback
-    guide|privacy|terms|cookies|about|contact|resources|blog|refund/
+          files/upload/   # multipart streaming upload <=500MB
+          password/       # set/clear lock (bcrypt 12)
+          verify/         # unlock -> HS256 JWT
+          rename/         # transactional slug rename + redirects row
+      uploads/[filename]/ # async serve + RFC 7233 Range + B2 fallback
+    guide|about|resources|resources/[slug]/
+      page.tsx
+      opengraph-image.tsx # Dynamic 1200x630 PNG social card
+      twitter-image.tsx
+    privacy|terms|cookies|contact|refund/
+    for-workshops|hackmd-alternative|markdown-editor-online|phone-to-pc-transfer|share-large-files|shared-online-notepad/
+    robots.ts             # Search vs AI search vs blocked AI training crawler matrix
+    sitemap.ts            # Canonical public sitemap.xml
+    sitemap-index.xml|sitemap-pages.xml|sitemap-posts.xml|sitemap-images.xml/
+    feed.xml/route.ts     # RSS 2.0 feed of resources articles
+    llms-full.txt/route.ts # Dynamic expanded LLM docs
+    ads.txt/route.ts
   components/
-    SharePage.tsx         # Shell: gate, editor, file panel
-    TextEditor.tsx        # Large client editor (debounce PATCH, AI format, export)
-    FilePanel.tsx         # Vault UI + XHR progress uploads
-    SlugBar.tsx           # Header actions
-    PasswordGate|PasswordModal|QRCodeModal|RenameSlugModal
+    SharePage.tsx         # Workspace shell: gate, editor, file drawer
+    TextEditor.tsx        # Markdown editor, slash menu, format cleanup, exports
+    FilePanel.tsx         # Streaming XHR vault, SearchExpand, GlidingTabs filters
+    FileCard.tsx          # Velocity-tilt file card + actions
+    FilePreviewModal|PasswordGate|PasswordModal|QRCodeModal|RenameSlugModal
+    SiteHeader|SlugBar|Footer|ThemeToggle|AmbientBackground
+    LandingPage|HomepageShowcase|IntentLandingPage
     MarkdownRenderer|MermaidRenderer
-    LandingPage.tsx
-    ui/                   # Button, Modal, Toast, CookieConsent, ConfirmModal
+    ui/                   # Button, Modal, Toast, FloatingMenu, GlidingTabs, SearchExpand, SquashToggle, HoldConfirmButton, LiquidFavoriteButton, CookieConsent, ConfirmModal
     ads/                  # AdSense (consent-gated)
   hooks/
-    usePageContent.ts     # SSE + local-edit guard + fallback poll
-    useFileList.ts        # SSE files_updated + poll
+    usePageContent.ts     # SSE + local-edit guard + fallback poll + AbortController
+    useFileList.ts        # SSE files_updated + poll + AbortController
+    useRecentSpaces.ts    # localStorage workspace history + pins
   lib/
-    db.ts                 # Hybrid PG / SQLite / memory + transaction & ping helpers
-    cache.ts              # Bounded TTL-LRU cache & dedupeInFlight coalescing
+    db.ts                 # Hybrid PG / SQLite / memory + db.transaction() + pgReadyPromise + ping()
+    cache.ts              # Bounded TTL-LRU cache + dedupeInFlight() + getCachedOrFetch()
     workspaceService.ts   # Cached slug checks/gen, page/file queries & cache invalidation
-    apiHelpers.ts         # Shared auth guard, Zod JSON parser & UTC timestamp parser
+    apiHelpers.ts         # Token extraction, isAuthorizedForPage(), parseValidatedJson(), parseUtcSeconds()
     storage.ts            # Unified uploads dir (cwd vs /tmp serverless) & async local/B2 cleanup
     events.ts             # EventEmitter singleton (pageEvents)
     pageEventsClient.ts   # Single-EventSource-per-tab SSE multiplexer
     jwt.ts                # jose HS256, 24h, slug-scoped
-    b2.ts                 # S3-compatible B2 client with request timeout
+    b2.ts                 # S3-compatible B2 client with 15s delete AbortSignal timeout
     validators.ts         # Zod schemas + MIME allowlist + MAX_FILE_SIZE
-    rateLimiter.ts        # globalThis-pinned limiters (verify 5/60s · general 300/60s)
-    slugGenerator.ts      # adj-noun-NN
-    seo.ts                # canonical production host lock
-    caret.ts|clipboard.ts|articles.ts|exportZip.ts|fonts.ts
-  middleware.ts           # DEPRECATED in Next 16 → see src/proxy.ts (301 old onrender host → canonical domain)
+    rateLimiter.ts        # globalThis-pinned limiters (verify 5/60s · sensitive 30/60s · upload 12/600s · general 300/60s)
+    seo.ts                # Canonical URL lock, buildPageMetadata(), 1200x630 OG/Twitter helpers
+    ogCard.tsx            # Shared 1200x630 ImageResponse generator
+    sitemaps.ts           # Shared XML urlset/sitemapindex serializer & headers
+    articles.ts|intentLandings.ts|homepageFaq.ts|slugGenerator.ts|exportZip.ts|ads.ts|caret.ts|clipboard.ts|fonts.ts
+  proxy.ts                # Next 16 proxy: 301 onrender host redirect (excludes upload paths)
 ```
 
 Config: `next.config.ts` (security headers, `allowedDevOrigins`), `deploy.sh`, `render.yaml`, `scripts/build-pages.sh`.
@@ -168,10 +184,9 @@ Config: `next.config.ts` (security headers, `allowedDevOrigins`), `deploy.sh`, `
 
 ### 2.8 Theme / design tokens
 
-- CSS variables in `src/app/globals.css` for `.dark` / `.light` (GitHub-like palette).
+- CSS variables in `src/app/globals.css` for dark Obsidian (`#080b10`) and `.light` Frosted Paper (`#f4f7fb`) themes, plus `--btn-primary-bg`, `--glass-1|2|3-*`, `--ambient-*`, and `--ease-spring` motion tokens.
 - `next-themes` via `ThemeProvider`.
-- Prefer tokens (`--text-main`, `--text-muted`, `--bg-main`, …) over hard-coded greys.
-- Light muted text was audited as borderline AA — prefer darkening `--text-muted` in light theme when touching styles.
+- Follow the strict 4-tier font scale (`text-xs`, `text-sm`, `text-xl`, `text-4xl`), 8px spacing grid, `44px` minimum mobile touch targets, and `prefers-reduced-motion` rules; always use semantic CSS tokens instead of hard-coded Tailwind color classes.
 
 ---
 
@@ -181,20 +196,21 @@ Source of truth is the route handler in `src/app/api/**/route.ts` — this table
 
 | Method | Path | Purpose | Auth (protected pages) | Rate limit |
 |--------|------|---------|------------------------|------------|
-| GET | `/api/health` | Health (`{status,timestamp,uptime}`, no-store) | none | none |
+| GET | `/api/health` | Health (`{status,timestamp,uptime,db,dbReady}`, no-store) | none | none |
 | GET | `/api/pages/[slug]` | Page meta/content (content `""` if locked without token; 404 if missing) | Bearer (optional) | general 300/60s |
-| DELETE | `/api/pages/[slug]` | Delete workspace + all files (404 if missing) | Bearer if protected | general 300/60s |
+| DELETE | `/api/pages/[slug]` | Transactional delete workspace + all files + local/B2 cleanup (404 if missing) | Bearer if protected | general 300/60s |
 | PATCH | `/api/pages/[slug]/content` | Update notes + emit `content_updated` (Zod `updateContentSchema`, max 500_000 chars) | Bearer if protected | general 300/60s |
-| GET | `/api/pages/[slug]/events` | SSE stream (`event: connected`, `event: message`, 10s ping; accepts `?token=` since EventSource can't set headers) | Bearer or `?token=` if protected | ⚠️ none (no limiter on this route) |
-| GET | `/api/pages/[slug]/files` | List files (`uploadedAt: {seconds}`) | Bearer if protected | general 300/60s |
-| DELETE | `/api/pages/[slug]/files/[id]` | Delete one file (scoped `fileId + slug`) + emit `files_updated` + B2/local cleanup | Bearer if protected | general 300/60s |
-| POST | `/api/pages/[slug]/files/upload` | `busboy` multipart upload ≤500 MB (MIME allowlist enforced in route, 422 + staged-file cleanup; Bearer header only, no `?token=`) | Bearer if protected | general 300/60s |
-| PATCH | `/api/pages/[slug]/password` | Set (`{password}`) / clear (`{password: null}`); token required only if page already protected; 404 if page missing | Bearer if protected | general 300/60s |
-| POST | `/api/pages/[slug]/verify` | Password → JWT (HS256, 24h, payload `{slug}`); uniform 401 (no existence oracle) | none | verify 5/60s/IP (strict) |
-| PATCH | `/api/pages/[slug]/rename` | Rename slug (`{newSlug}`); writes `redirects` row, old slug 307-redirects via `s/[slug]/page.tsx` (never catch `redirect()`); no SSE emit, no fresh token in response | Bearer if protected | general 300/60s |
-| POST | `/api/pages/create` | Explicit create `{slug,password?}` → 201 (200 `{exists:true}` if taken; 422 on Zod fail) | none | general 300/60s |
-| GET | `/api/pages/create?slug=` | Slug availability `{available}` (used by rename-modal live check) | none | general 300/60s |
-| GET | `/api/uploads/[filename]` | Download/stream by `storedName`: DB lookup → auth if page protected → local file then B2 fallback; Range support; `?token=` or Bearer | Bearer or `?token=` if protected | general 300/60s |
+| GET | `/api/pages/[slug]/events` | SSE stream (`event: connected`, `event: message`, 10s ping; accepts `?token=`) | Bearer or `?token=` if protected | general 300/60s |
+| GET | `/api/pages/[slug]/files` | Index-ordered, short-cached file list (`uploadedAt: {seconds}`) | Bearer if protected | general 300/60s |
+| DELETE | `/api/pages/[slug]/files/[id]` | Delete one file (scoped `fileId + slug`) + emit `files_updated` + async B2/local cleanup | Bearer if protected | general 300/60s |
+| POST | `/api/pages/[slug]/files/upload` | `busboy` multipart upload ≤500 MB (MIME allowlist enforced, 422 + async cleanup; Bearer header only) | Bearer if protected | upload 12/600s |
+| PATCH | `/api/pages/[slug]/password` | Set (`{password}`) / clear (`{password: null}`); token required only if already locked | Bearer if protected | sensitive 30/60s |
+| POST | `/api/pages/[slug]/verify` | Password → JWT (HS256, 24h, payload `{slug}`); uniform 401 + 200ms floor | none | verify 5/60s (strict) |
+| PATCH | `/api/pages/[slug]/rename` | Transactional rename (`db.transaction`); writes `redirects` row (307 redirect on `/s/[old]`) | Bearer if protected | general 300/60s |
+| POST | `/api/pages/create` | Explicit create `{slug,password?}` → 201 (200 `{exists:true}` if taken; 422 on Zod fail) | none | sensitive 30/60s |
+| GET | `/api/pages/create?slug=` | Single-flight + TTL-cached slug availability `{available}` | none | general 300/60s |
+| GET | `/api/pages/create?new=true` | Batched unused random slug generator (`WHERE slug IN (...)`, `{slug, available:true}`) | none | general 300/60s |
+| GET | `/api/uploads/[filename]` | Async download/stream by `storedName`: DB lookup → auth if protected → local then B2; Range `206` | Bearer or `?token=` if protected | general 300/60s |
 
 Always: rate-limit where existing routes do; authorize protected pages consistently with `verifyPageToken` + slug match.
 
@@ -258,10 +274,9 @@ Production canonical host is forced in `src/lib/seo.ts` when `NODE_ENV=productio
 
 | File | Role |
 |------|------|
-| `ARCHITECTURE.md` | Detailed system design, module map, DB indexes, caching & deduplication flows |
-| `README.md` | Human setup & feature list |
-| `MINT.md` | Product/architecture atlas, route map, data flows, known gaps |
-| `task.md` | Prioritized fix backlog (UX, contrast, collab, vault) |
+| `ARCHITECTURE.md` | Detailed system design, module map, DB indexes, caching, SEO & UI tokens |
+| `README.md` | Human setup, API/discovery routes, and feature overview |
+| `CHANGELOG.md` | Chronological history of product, architecture, UI, and SEO updates |
 
 When implementing backlog items from `task.md`, update this file if architecture or agent constraints change.
 

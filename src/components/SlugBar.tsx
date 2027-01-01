@@ -16,7 +16,7 @@ const RenameSlugModal = dynamic(() => import("@/components/RenameSlugModal").the
 function HelpLinks({ onNavigate }: { onNavigate: () => void }) {
   const links = [
     { href: "/guide", label: "User Guide" },
-    { href: "/guide#section-10", label: "Keyboard shortcuts" },
+    { href: "/guide#section-9", label: "Keyboard shortcuts" },
     { href: "/privacy", label: "Privacy" },
     { href: "/terms", label: "Terms" },
     { href: "mailto:sandeshpatel.sp.93@gmail.com?subject=Report%20abuse%20-%20FileShare", label: "Report abuse" },
@@ -240,6 +240,7 @@ export function SlugBar({ slug, isProtected, token, onLockClick, onToggleFilePan
           <FloatingMenu
             open={showMoreMenu}
             anchorRef={helpButtonRef}
+            onClose={() => setShowMoreMenu(false)}
             placement="bottom-end"
             className="glass-layer-3 hidden sm:flex w-52 max-w-[calc(100vw-1rem)] rounded-xl p-2 flex-col gap-1 text-xs font-medium z-[62]"
           >
@@ -261,18 +262,13 @@ export function SlugBar({ slug, isProtected, token, onLockClick, onToggleFilePan
             <MoreVertical size={16} aria-hidden="true" />
           </button>
           {showMoreMenu && (
-            <>
-              <div
-                className="fixed inset-0 z-[61]"
-                onClick={() => setShowMoreMenu(false)}
-                aria-hidden="true"
-              />
-              <FloatingMenu
-                open={showMoreMenu}
-                anchorRef={moreMenuButtonRef}
-                placement="bottom-end"
-                className="glass-layer-3 w-52 max-w-[calc(100vw-1rem)] rounded-xl p-2 flex flex-col gap-1 text-xs font-medium z-[62]"
-              >
+            <FloatingMenu
+              open={showMoreMenu}
+              anchorRef={moreMenuButtonRef}
+              onClose={() => setShowMoreMenu(false)}
+              placement="bottom-end"
+              className="glass-layer-3 w-52 max-w-[calc(100vw-1rem)] rounded-xl p-2 flex flex-col gap-1 text-xs font-medium z-[62]"
+            >
                 <div
                   onClick={handleToggleFavorite}
                   className="flex items-center justify-between px-4 py-1.5 rounded-lg hover:bg-[var(--bg-card-hover)] min-h-11 transition-colors cursor-pointer"
@@ -314,7 +310,6 @@ export function SlugBar({ slug, isProtected, token, onLockClick, onToggleFilePan
                 <div className="border-t border-[var(--border-color)] my-1" />
                 <HelpLinks onNavigate={() => setShowMoreMenu(false)} />
               </FloatingMenu>
-            </>
           )}
         </div>
 

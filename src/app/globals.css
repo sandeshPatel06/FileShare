@@ -45,6 +45,13 @@
   --radius-xl: 1.5rem;   /* 24px */
   --radius-full: 9999px;
 
+  /* ── Unified Motion Tokens (Apple Liquid Glass / MD3 Spring Curves) ── */
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --duration-fast: 160ms;
+  --duration-normal: 220ms;
+  --duration-slow: 320ms;
+
   /* ── Obsidian Dark Palette (WCAG 2.2 AA/AAA calibrated) ── */
   --bg-main: #080b10;        /* Deep cool obsidian canvas (avoids #000 halation) */
   --header-bg: rgba(12, 17, 24, 0.78);
@@ -473,6 +480,27 @@ html[data-font-tier="lite"] {
   border-color: var(--accent-primary);
   box-shadow: var(--glass-3-shadow);
   transform: translateY(-1px);
+}
+
+.glass-panel-interactive:active {
+  transform: translateY(0) scale(0.994);
+  transition-duration: var(--duration-fast);
+}
+
+/* Smooth GPU-composited reveal for expandable <details> accordions */
+details[open] > :not(summary) {
+  animation: accordionReveal var(--duration-normal) var(--ease-spring) both;
+}
+
+@keyframes accordionReveal {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .glass-input {
@@ -1031,8 +1059,16 @@ html[data-font-tier="lite"] {
   .animate-shimmer,
   .animate-stream-dash,
   .animate-scanline,
-  .animate-radar-ring {
+  .animate-radar-ring,
+  details[open] > :not(summary) {
     animation: none !important;
+    transition: none !important;
+  }
+
+  .glass-panel-interactive,
+  .glass-panel-interactive:hover,
+  .glass-panel-interactive:active {
+    transform: none !important;
     transition: none !important;
   }
 }

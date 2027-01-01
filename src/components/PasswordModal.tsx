@@ -23,8 +23,15 @@ export function PasswordModal({ open, onClose, slug, isProtected, token, onSucce
 
   function reset() { setPassword(""); setConfirm(""); setError(""); setShowPw(false); }
 
+  function handleClose() {
+    if (loading) return;
+    reset();
+    onClose();
+  }
+
   async function handleSet(e: React.FormEvent) {
     e.preventDefault();
+    if (loading) return;
     setError("");
     if (password.length < 6) { setError("Password must be at least 6 characters"); return; }
     if (password !== confirm) { setError("Passwords do not match"); return; }
@@ -42,13 +49,20 @@ export function PasswordModal({ open, onClose, slug, isProtected, token, onSucce
       const data = await res.json();
       if (!res.ok) { setError(data.error ?? "Failed"); return; }
 
-      // Get new token for the new password
+      // Issue an active session token for the newly configured passphrase
       const verifyRes = await fetch(`/api/pages/${slug}/verify`, {
         method:  "POST",
         headers: { "Content-Type": "application/json" },
         body:    JSON.stringify({ password }),
       });
-      const verifyData = await verifyRes.json();
+      const verifyData = await verifyRes.json().catch(() => ({}));
+      if (!verifyRes.ok || !verifyData?.token) {
+        showToast("Password saved; re-enter passphrase to unlock", "info");
+        onSuccess(true);
+        reset();
+        onClose();
+        return;
+      }
 
       showToast("Password set successfully", "success");
       onSuccess(true, verifyData.token);
@@ -58,6 +72,7 @@ export function PasswordModal({ open, onClose, slug, isProtected, token, onSucce
   }
 
   async function handleRemove() {
+    if (loading) return;
     setLoading(true);
     try {
       const res = await fetch(`/api/pages/${slug}/password`, {
@@ -79,7 +94,7 @@ export function PasswordModal({ open, onClose, slug, isProtected, token, onSucce
   return (
     <Modal
       open={open}
-      onClose={onClose}
+      onClose={handleClose}
       title={isProtected ? "Change Password" : "Set Password"}
       maxWidth="max-w-sm sm:max-w-md"
       footer={
@@ -88,10 +103,8 @@ export function PasswordModal({ open, onClose, slug, isProtected, token, onSucce
             type="button"
             variant="secondary"
             size="md"
-            onClick={() => {
-              reset();
-              onClose();
-            }}
+            disabled={loading}
+            onClick={handleClose}
             className="font-bold w-full sm:w-auto"
           >
             Cancel

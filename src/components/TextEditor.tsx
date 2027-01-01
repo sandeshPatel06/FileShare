@@ -1081,7 +1081,10 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
       <input
         type="file"
         ref={fileInputRef}
-        onChange={(e) => handleFileUpload(e.target.files)}
+        onChange={(e) => {
+          handleFileUpload(e.target.files);
+          e.target.value = "";
+        }}
         multiple
         className="hidden"
       />
@@ -1204,7 +1207,13 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
               <ChevronDown size={13} className={`transition-transform duration-200 ${showExportMenu ? "rotate-180" : ""}`} />
             </button>
             {showExportMenu && (
-              <FloatingMenu open={showExportMenu} anchorRef={exportMenuRef} placement="bottom-end" className="glass-layer-3 w-56 max-w-[calc(100vw-1rem)] max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain rounded-xl p-2 text-xs font-medium">
+              <FloatingMenu
+                open={showExportMenu}
+                anchorRef={exportMenuRef}
+                onClose={() => setShowExportMenu(false)}
+                placement="bottom-end"
+                className="glass-layer-3 w-56 max-w-[calc(100vw-1rem)] max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain rounded-xl p-2 text-xs font-medium"
+              >
                 <button
                   type="button"
                   onClick={handleExportAllZip}
@@ -1560,14 +1569,18 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
           {TEMPLATES.map((tmpl) => (
             <article
               key={tmpl.id}
-              onClick={() => insertTemplate(tmpl.content)}
-              className="glass-panel-interactive group p-4 rounded-xl cursor-pointer flex flex-col gap-1"
+              className="glass-layer-2 p-4 rounded-xl flex flex-col gap-1 transition-colors hover:border-[var(--accent-primary)]/60"
             >
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-bold text-[var(--text-main)] group-hover:text-[var(--accent-primary)] transition-colors">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-sm font-bold text-[var(--text-main)]">
                   {tmpl.title}
                 </span>
-                <Button size="xs" variant="secondary" icon={<Check size={12} />}>
+                <Button
+                  size="xs"
+                  variant="secondary"
+                  icon={<Check size={12} />}
+                  onClick={() => insertTemplate(tmpl.content)}
+                >
                   Insert
                 </Button>
               </div>

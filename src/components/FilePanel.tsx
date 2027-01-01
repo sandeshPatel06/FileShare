@@ -208,7 +208,10 @@ export function FilePanel({ slug, token }: FilePanelProps) {
       },
     }));
 
-    scrollContainerRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+    const reduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    scrollContainerRef.current?.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
 
     try {
       await new Promise<void>((resolve, reject) => {
@@ -380,7 +383,7 @@ export function FilePanel({ slug, token }: FilePanelProps) {
             ref={dragBadgeRef}
             className="w-12 h-12 rounded-full bg-[var(--badge-bg)] text-[var(--accent-primary)] flex items-center justify-center transition-transform duration-150 ease-out"
           >
-            <UploadCloud size={24} className="animate-pulse" />
+            <UploadCloud size={24} />
           </div>
           <p className="text-sm font-semibold text-[var(--accent-primary)]">
             Drop files to upload
@@ -597,7 +600,7 @@ export function FilePanel({ slug, token }: FilePanelProps) {
             /* Single unified empty-state upload dropzone */
             <div
               className={`
-                text-center p-4 sm:p-5 rounded-2xl border border-dashed transition-colors cursor-pointer
+                text-center p-4 sm:p-5 rounded-2xl border border-dashed transition-colors
                 ${dragging
                   ? "border-[var(--accent-primary)] bg-[var(--badge-bg)] ring-1 ring-[var(--accent-primary)]/40"
                   : "glass-layer-2 hover:border-[var(--accent-primary)]"

@@ -1,12 +1,13 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { arrow, autoUpdate, computePosition, flip, offset, shift, type Placement } from "@floating-ui/dom";
 import { createPortal } from "react-dom";
 
 interface FloatingMenuProps {
   open: boolean;
   anchorRef: RefObject<HTMLElement | null>;
+  onClose?: () => void;
   children: ReactNode;
   className?: string;
   placement?: Placement;
@@ -16,6 +17,7 @@ interface FloatingMenuProps {
 export function FloatingMenu({
   open,
   anchorRef,
+  onClose,
   children,
   className = "",
   placement = "bottom",
@@ -26,6 +28,35 @@ export function FloatingMenu({
   const arrowMaskRef = useRef<HTMLDivElement>(null);
   const [positioned, setPositioned] = useState(false);
   const animatedOpenRef = useRef(false);
+
+  // Dismiss on Escape or outside pointerdown (ignoring clicks inside menu or its anchor trigger)
+  useEffect(() => {
+    if (!open || !onClose) return;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      const target = event.target as Node | null;
+      if (!target) return;
+      if (menuRef.current?.contains(target) || anchorRef.current?.contains(target)) {
+        return;
+      }
+      onClose();
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.stopPropagation();
+        onClose();
+        anchorRef.current?.focus?.();
+      }
+    };
+
+    window.addEventListener("pointerdown", handlePointerDown, true);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("pointerdown", handlePointerDown, true);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [open, onClose, anchorRef]);
 
   useLayoutEffect(() => {
     if (!open || !anchorRef.current || !menuRef.current) {
@@ -71,7 +102,6 @@ export function FloatingMenu({
           }
         }
 
-        // Origin-aware animation anchors directly to the arrow / click source
         const originX =
           side === "left"
             ? "100%"
@@ -112,6 +142,7 @@ export function FloatingMenu({
     <div
       ref={menuRef}
       onMouseDown={(event) => event.stopPropagation()}
+      onPointerDown={(event) => event.stopPropagation()}
       className={`fixed z-[100] max-w-[calc(100vw-1rem)] max-h-[calc(100dvh-5rem)] ${className}`}
       style={{ visibility: positioned ? "visible" : "hidden" }}
     >
@@ -119,6 +150,6 @@ export function FloatingMenu({
       <div ref={arrowMaskRef} className="pointer-events-none absolute z-0 bg-[var(--modal-bg)]" aria-hidden="true" />
       {children}
     </div>,
-    document.body,
+    document.body
   );
 }

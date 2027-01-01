@@ -330,6 +330,7 @@ export function LandingPage({
   } | null>(null);
   const [checkFailedSlug, setCheckFailedSlug] = useState<string | null>(null);
   const [creatingRandom, setCreatingRandom] = useState<boolean>(false);
+  const [isOpeningCustom, setIsOpeningCustom] = useState<boolean>(false);
   const [savingDraft, setSavingDraft] = useState<boolean>(false);
   const [isDraggingFile, setIsDraggingFile] = useState<boolean>(false);
   const [activeUpload, setActiveUpload] = useState<ActiveUploadState | null>(null);
@@ -479,9 +480,11 @@ export function LandingPage({
   );
 
   const handleOpenCustomSpace = useCallback(() => {
+    if (isOpeningCustom) return;
     const rawTrimmed = slugInput.trim();
     if (!rawTrimmed) {
       setSlugError(null);
+      setIsOpeningCustom(true);
       navigateToSpace(suggestedSlug);
       return;
     }
@@ -492,8 +495,9 @@ export function LandingPage({
       return;
     }
     setSlugError(null);
+    setIsOpeningCustom(true);
     navigateToSpace(parsed.data);
-  }, [slugInput, cleanedInput, suggestedSlug, navigateToSpace]);
+  }, [isOpeningCustom, slugInput, cleanedInput, suggestedSlug, navigateToSpace]);
 
   const handleHeroFormSubmit = useCallback(
     (e: React.FormEvent<HTMLFormElement>) => {
@@ -1000,6 +1004,7 @@ export function LandingPage({
                         type="submit"
                         variant="custom"
                         size="lg"
+                        loading={isOpeningCustom}
                         magnetic
                         iconRight={<ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />}
                         className="flex-1 bg-[var(--hp-btn-primary-bg)] text-[var(--hp-btn-primary-ink)] font-medium hover:bg-[var(--hp-btn-primary-hover)] sm:flex-initial focus-visible:ring-[var(--hp-accent)]"

@@ -214,7 +214,7 @@ export function SharePage({ pageData }: SharePageProps) {
           className="glass-layer-3 absolute inset-0 z-50 border-2 border-dashed border-[var(--accent-primary)] rounded-lg flex flex-col items-center justify-center gap-4 p-6 pointer-events-none transition-all"
           aria-hidden="true"
         >
-          <div className="w-16 h-16 rounded-2xl bg-[var(--accent-primary)]/15 border border-[var(--accent-primary)]/30 flex items-center justify-center text-[var(--accent-text)] animate-bounce">
+          <div className="w-16 h-16 rounded-2xl bg-[var(--accent-primary)]/15 border border-[var(--accent-primary)]/30 flex items-center justify-center text-[var(--accent-text)] animate-scale-in">
             <UploadCloud size={32} />
           </div>
           <div className="text-center">

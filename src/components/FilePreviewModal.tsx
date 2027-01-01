@@ -159,7 +159,7 @@ export function FilePreviewModal({ file, token, open, onClose }: FilePreviewModa
             />
           ) : isAudio ? (
             <div className="glass-layer-2 w-full min-w-0 p-4 sm:p-6 flex flex-col items-center justify-center gap-4 rounded-lg">
-              <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-[var(--badge-bg)] border border-[var(--badge-border)] flex items-center justify-center text-[var(--accent-indigo)] animate-pulse">
+              <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-[var(--badge-bg)] border border-[var(--badge-border)] flex items-center justify-center text-[var(--accent-indigo)]">
                 <FileCode size={24} />
               </div>
               <p className="text-sm font-bold text-[var(--text-main)] font-mono w-full max-w-full truncate text-center min-w-0">{file.originalName}</p>

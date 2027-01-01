@@ -16,12 +16,13 @@ export function ThemeToggle({ variant = "badge", className = "" }: ThemeTogglePr
 
   const isSurface = variant === "surface";
   const sizeAndSurfaceClass = isSurface
-    ? "h-10 w-10 rounded-lg glass-layer-1 text-[var(--text-muted)] hover:bg-[var(--bg-card-hover)] hover:text-[var(--text-main)]"
-    : "h-12 w-12 min-h-12 min-w-12 sm:h-10 sm:w-10 sm:min-h-10 sm:min-w-10 rounded-xl glass-layer-1 text-[var(--text-main)] hover:bg-[var(--bg-card-hover)]";
+    ? "min-h-11 min-w-11 sm:min-h-10 sm:min-w-10 rounded-xl glass-layer-1 text-[var(--text-muted)] hover:bg-[var(--bg-card-hover)] hover:text-[var(--text-main)]"
+    : "min-h-11 min-w-11 sm:min-h-9 sm:min-w-9 rounded-xl glass-layer-1 text-[var(--text-main)] hover:bg-[var(--bg-card-hover)]";
 
   if (!mounted) {
     return (
       <div
+        aria-hidden="true"
         className={`shrink-0 ${sizeAndSurfaceClass} ${className}`}
       />
     );
@@ -33,14 +34,14 @@ export function ThemeToggle({ variant = "badge", className = "" }: ThemeTogglePr
     <button
       type="button"
       onClick={() => setTheme(isDark ? "light" : "dark")}
-      className={`flex items-center justify-center shrink-0 active:scale-95 transition-all duration-200 cursor-pointer ${sizeAndSurfaceClass} ${className}`}
+      className={`flex items-center justify-center shrink-0 active:scale-95 transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] ${sizeAndSurfaceClass} ${className}`}
       title={`Switch to ${isDark ? "light" : "dark"} mode`}
-      aria-label="Toggle theme"
+      aria-label={`Switch to ${isDark ? "light" : "dark"} mode`}
     >
       {isDark ? (
-        <Sun size={16} className={isSurface ? "text-current" : "text-[var(--accent-indigo)]"} />
+        <Sun size={16} className={isSurface ? "text-current" : "text-[var(--accent-indigo)]"} aria-hidden="true" />
       ) : (
-        <Moon size={16} className={isSurface ? "text-current" : "text-[var(--accent-indigo)]"} />
+        <Moon size={16} className={isSurface ? "text-current" : "text-[var(--accent-indigo)]"} aria-hidden="true" />
       )}
     </button>
   );

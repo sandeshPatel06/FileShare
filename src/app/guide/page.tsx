@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
-  FileText,
   BookOpen,
   Code2,
   Sparkles,
@@ -18,6 +17,7 @@ import {
 } from "lucide-react";
 import dynamic from "next/dynamic";
 import { Footer } from "@/components/Footer";
+import { SiteHeader } from "@/components/SiteHeader";
 import { getAppUrl, getDefaultOgImages } from "@/lib/seo";
 import { ADSENSE_SLOTS } from "@/lib/ads";
 
@@ -195,21 +195,7 @@ export default function GuidePage() {
       <AdSenseScript />
 
       {/* Header */}
-      <header className="glass-layer-1 sticky top-0 z-40 border-x-0 border-t-0">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2 font-bold text-sm tracking-tight">
-            <div className="w-8 h-8 rounded-lg bg-[var(--accent-primary)] flex items-center justify-center text-white">
-              <FileText className="w-4 h-4" />
-            </div>
-            <span>FileShare</span>
-          </Link>
-          <nav className="hidden sm:flex items-center gap-4 text-xs font-medium text-[var(--text-muted)]">
-            <Link href="/resources" className="hover:text-[var(--text-main)] transition-colors">Resources</Link>
-            <Link href="/about" className="hover:text-[var(--text-main)] transition-colors">About</Link>
-            <Link href="/contact" className="hover:text-[var(--text-main)] transition-colors">Contact</Link>
-          </nav>
-        </div>
-      </header>
+      <SiteHeader maxWidthClass="max-w-5xl" />
 
       {/* Main Guide Content */}
       <main className="flex-1 max-w-5xl mx-auto px-4 sm:px-6 py-12 w-full">
@@ -238,17 +224,17 @@ export default function GuidePage() {
             <Layers className="w-4 h-4 text-[var(--accent-primary)]" />
             Table of Contents
           </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 text-xs text-[var(--text-muted)]">
-            <a href="#section-1" className="hover:text-[var(--text-main)] hover:underline">1. Create or Open a Space</a>
-            <a href="#section-2" className="hover:text-[var(--text-main)] hover:underline">2. Write Notes &amp; To-Do Lists</a>
-            <a href="#section-3" className="hover:text-[var(--text-main)] hover:underline">3. Tidy Notes in One Click</a>
-            <a href="#section-4" className="hover:text-[var(--text-main)] hover:underline">4. Draw Simple Diagrams</a>
-            <a href="#section-5" className="hover:text-[var(--text-main)] hover:underline">5. Work Together in Real Time</a>
-            <a href="#section-6" className="hover:text-[var(--text-main)] hover:underline">6. Share Files (Up to 500 MB)</a>
-            <a href="#section-7" className="hover:text-[var(--text-main)] hover:underline">7. Protect with a Password</a>
-            <a href="#section-8" className="hover:text-[var(--text-main)] hover:underline">8. Open on Phone via QR Code</a>
-            <a href="#section-9" className="hover:text-[var(--text-main)] hover:underline">9. Keyboard Shortcuts</a>
-            <a href="#section-10" className="hover:text-[var(--text-main)] hover:underline">10. Frequently Asked Questions</a>
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-1 sm:gap-2 text-xs text-[var(--text-muted)]">
+            <a href="#section-1" className="inline-flex min-h-11 sm:min-h-8 items-center rounded-lg px-1 hover:text-[var(--text-main)] hover:underline">1. Create or Open a Space</a>
+            <a href="#section-2" className="inline-flex min-h-11 sm:min-h-8 items-center rounded-lg px-1 hover:text-[var(--text-main)] hover:underline">2. Write Notes &amp; To-Do Lists</a>
+            <a href="#section-3" className="inline-flex min-h-11 sm:min-h-8 items-center rounded-lg px-1 hover:text-[var(--text-main)] hover:underline">3. Tidy Notes in One Click</a>
+            <a href="#section-4" className="inline-flex min-h-11 sm:min-h-8 items-center rounded-lg px-1 hover:text-[var(--text-main)] hover:underline">4. Draw Simple Diagrams</a>
+            <a href="#section-5" className="inline-flex min-h-11 sm:min-h-8 items-center rounded-lg px-1 hover:text-[var(--text-main)] hover:underline">5. Work Together in Real Time</a>
+            <a href="#section-6" className="inline-flex min-h-11 sm:min-h-8 items-center rounded-lg px-1 hover:text-[var(--text-main)] hover:underline">6. Share Files (Up to 500 MB)</a>
+            <a href="#section-7" className="inline-flex min-h-11 sm:min-h-8 items-center rounded-lg px-1 hover:text-[var(--text-main)] hover:underline">7. Protect with a Password</a>
+            <a href="#section-8" className="inline-flex min-h-11 sm:min-h-8 items-center rounded-lg px-1 hover:text-[var(--text-main)] hover:underline">8. Open on Phone via QR Code</a>
+            <a href="#section-9" className="inline-flex min-h-11 sm:min-h-8 items-center rounded-lg px-1 hover:text-[var(--text-main)] hover:underline">9. Keyboard Shortcuts</a>
+            <a href="#section-10" className="inline-flex min-h-11 sm:min-h-8 items-center rounded-lg px-1 hover:text-[var(--text-main)] hover:underline">10. Frequently Asked Questions</a>
           </div>
         </nav>
 

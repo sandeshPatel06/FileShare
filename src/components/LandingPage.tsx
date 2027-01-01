@@ -292,7 +292,7 @@ function RecentSpacesModal({
                     onClick={() => onRemove(space.slug)}
                     title="Remove from recent"
                     aria-label="Remove workspace from history"
-                    className="flex min-h-8 min-w-8 cursor-pointer items-center justify-center rounded p-2 text-[var(--text-muted)] hover:text-[var(--status-danger-text)]"
+                    className="flex min-h-11 min-w-11 sm:min-h-8 sm:min-w-8 cursor-pointer items-center justify-center rounded-lg p-2 text-[var(--text-muted)] hover:text-[var(--status-danger-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -814,10 +814,10 @@ export function LandingPage({
 
       {/* Minimal sticky glass navbar (64px on 8px grid) */}
       <header className="glass-layer-1 sticky top-0 z-40 h-16 border-b border-[var(--hp-border)]">
-        <div className="mx-auto flex h-full max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-6">
+        <div className="mx-auto flex h-full max-w-[min(75rem,100%)] items-center justify-between gap-2 px-4 sm:px-6">
           <Link
             href="/"
-            className="flex shrink-0 items-center gap-2 text-sm font-semibold tracking-tight text-[var(--hp-ink)]"
+            className="flex shrink-0 items-center gap-2 rounded-lg text-sm font-semibold tracking-tight text-[var(--hp-ink)] min-h-11 sm:min-h-10"
           >
             {/* Crops pale edge baked into logo.png without modifying the source asset */}
             <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg">
@@ -853,16 +853,16 @@ export function LandingPage({
             </a>
           </nav>
 
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             {recentSpaces.length > 0 && (
               <button
                 type="button"
                 onClick={() => setIsRecentModalOpen(true)}
                 aria-label={`View ${recentSpaces.length} recent workspaces`}
                 title="Recent workspaces (shortcut: R)"
-                className="glass-layer-1 inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg px-4 text-xs font-medium text-[var(--hp-muted)] transition-colors hover:border-[var(--hp-border-strong)] hover:text-[var(--hp-ink)]"
+                className="glass-layer-1 inline-flex min-h-11 sm:min-h-10 cursor-pointer items-center gap-1.5 rounded-xl px-2.5 sm:px-4 text-xs font-medium text-[var(--hp-muted)] transition-colors hover:border-[var(--hp-border-strong)] hover:text-[var(--hp-ink)]"
               >
-                <History className="h-4 w-4" aria-hidden="true" />
+                <History className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span className="hidden sm:inline">Recent</span>
                 <span className="font-mono text-xs text-[var(--hp-ink)] tabular-nums">
                   {recentSpaces.length}
@@ -870,25 +870,22 @@ export function LandingPage({
               </button>
             )}
 
-            <ThemeToggle
-              variant="surface"
-              className="!h-10 !w-10 !rounded-lg"
-            />
+            <ThemeToggle variant="surface" />
 
             <button
               type="button"
               disabled={creatingRandom}
               onClick={() => void handleRandomSpace()}
               title="Open a fresh random workspace (shortcut: N)"
-              className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg bg-[var(--hp-btn-primary-bg)] px-4 text-sm font-medium text-[var(--hp-btn-primary-ink)] transition-colors hover:bg-[var(--hp-btn-primary-hover)] disabled:opacity-60"
+              className="inline-flex min-h-11 sm:min-h-10 cursor-pointer items-center gap-1.5 rounded-xl bg-[var(--hp-btn-primary-bg)] px-3 sm:px-4 text-sm font-medium text-[var(--hp-btn-primary-ink)] transition-colors hover:bg-[var(--hp-btn-primary-hover)] disabled:opacity-60"
             >
               {creatingRandom ? (
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                <Loader2 className="h-4 w-4 animate-spin shrink-0" aria-hidden="true" />
               ) : (
-                <Plus className="h-4 w-4" aria-hidden="true" />
+                <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
               )}
-              <span className="min-[390px]:hidden">New</span>
-              <span className="hidden min-[390px]:inline">New space</span>
+              <span className="min-[400px]:hidden">New</span>
+              <span className="hidden min-[400px]:inline">New space</span>
             </button>
           </div>
         </div>
@@ -944,7 +941,7 @@ export function LandingPage({
                       type="button"
                       onClick={handleCancelUpload}
                       aria-label="Cancel upload"
-                      className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-[var(--hp-border)] text-[var(--hp-muted)] transition-colors hover:border-[var(--hp-border-strong)] hover:text-[var(--hp-ink)]"
+                      className="flex min-h-11 min-w-11 sm:min-h-10 sm:min-w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-[var(--hp-border)] text-[var(--hp-muted)] transition-colors hover:border-[var(--hp-border-strong)] hover:text-[var(--hp-ink)]"
                     >
                       <X className="h-4 w-4" aria-hidden="true" />
                     </button>
@@ -979,7 +976,7 @@ export function LandingPage({
                         onClick={handleShufflePlaceholder}
                         title="Generate another random name"
                         aria-label="Generate another random name"
-                        className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-[var(--hp-faint)] transition-colors hover:bg-[var(--hp-panel-hover)] hover:text-[var(--hp-ink)]"
+                        className="flex min-h-11 min-w-11 sm:min-h-9 sm:min-w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl text-[var(--hp-faint)] transition-colors hover:bg-[var(--hp-panel-hover)] hover:text-[var(--hp-ink)]"
                       >
                         <Shuffle className="h-4 w-4" aria-hidden="true" />
                       </button>
@@ -1077,19 +1074,19 @@ export function LandingPage({
                       key={space.slug}
                       type="button"
                       onClick={() => navigateToSpace(space.slug)}
-                      className="glass-layer-1 inline-flex cursor-pointer items-center gap-2 rounded-full px-4 py-1 font-mono text-xs text-[var(--hp-body)] transition-colors hover:border-[var(--hp-border-strong)] hover:text-[var(--hp-ink)]"
+                      className="glass-layer-1 inline-flex min-h-11 sm:min-h-8 cursor-pointer items-center gap-2 rounded-full px-4 py-1 font-mono text-xs text-[var(--hp-body)] transition-colors hover:border-[var(--hp-border-strong)] hover:text-[var(--hp-ink)]"
                     >
                       {space.pinned && (
                         <Pin className="h-3.5 w-3.5 shrink-0 fill-current text-[var(--hp-accent-ink)]" aria-hidden="true" />
                       )}
-                      <span className="max-w-[160px] truncate">/s/{space.slug}</span>
+                      <span className="max-w-[10rem] truncate">/s/{space.slug}</span>
                     </button>
                   ))}
                   {recentSpaces.length > 3 && (
                     <button
                       type="button"
                       onClick={() => setIsRecentModalOpen(true)}
-                      className="cursor-pointer px-2 text-xs text-[var(--hp-muted)] hover:text-[var(--hp-ink)]"
+                      className="inline-flex min-h-11 sm:min-h-8 cursor-pointer items-center rounded-lg px-3 text-xs text-[var(--hp-muted)] hover:text-[var(--hp-ink)]"
                     >
                       +{recentSpaces.length - 3} more
                     </button>
@@ -1116,14 +1113,14 @@ export function LandingPage({
 
         {/* ── SPEC STRIP: Layer 1 Glass Metric Strip on 8px Grid ── */}
         <section className="glass-layer-1 border-x-0">
-          <div className="mx-auto grid max-w-[1200px] grid-cols-2 divide-x divide-y divide-[var(--hp-border)] md:grid-cols-4 md:divide-y-0">
+          <div className="mx-auto grid max-w-[min(75rem,100%)] grid-cols-1 min-[380px]:grid-cols-2 divide-y min-[380px]:divide-x divide-[var(--hp-border)] md:grid-cols-4 md:divide-y-0">
             {[
               { value: "0", label: "Accounts required", note: "Open a link and start immediately" },
               { value: "500 MB", label: "Max per file", note: "Videos, PDFs, ZIPs, docs & images" },
               { value: "Live", label: "Real-time sync", note: "Updates across open browser tabs" },
               { value: "30 days", label: "Inactive cleanup", note: "Export anything you need to keep" },
             ].map((stat) => (
-              <div key={stat.label} className="p-6 sm:p-8">
+              <div key={stat.label} className="p-5 sm:p-6 md:p-8 min-w-0">
                 <p className="text-4xl font-semibold tracking-tight text-[var(--hp-ink)] tabular-nums">
                   {stat.value}
                 </p>

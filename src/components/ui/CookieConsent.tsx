@@ -158,7 +158,7 @@ export function CookieConsent() {
         <aside
           role="region"
           aria-label="Cookie and Privacy Notice"
-          className="glass-layer-3 fixed bottom-0 inset-x-0 z-50 border-x-0 border-b-0 px-4 py-2 sm:px-6 sm:py-4 animate-fade-in"
+          className="glass-layer-3 fixed bottom-0 inset-x-0 z-50 border-x-0 border-b-0 px-4 py-3 sm:px-6 sm:py-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] animate-fade-in"
         >
           <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-2 sm:gap-4 min-w-0">
             <div className="flex items-center gap-2 min-w-0 flex-1">
@@ -182,7 +182,7 @@ export function CookieConsent() {
               <button
                 type="button"
                 onClick={() => setIsCustomizeOpen(true)}
-                className="glass-layer-2 flex-1 px-2 py-2 sm:flex-none sm:px-4 text-xs font-medium rounded-lg text-[var(--text-main)] hover:bg-[var(--bg-card-hover)] min-h-12 sm:min-h-10 sm:w-auto whitespace-nowrap flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] cursor-pointer"
+                className="glass-layer-2 flex-1 px-2 py-2 sm:flex-none sm:px-4 text-xs font-medium rounded-xl text-[var(--text-main)] hover:bg-[var(--bg-card-hover)] min-h-11 sm:min-h-10 sm:w-auto whitespace-nowrap flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] cursor-pointer"
               >
                 <span className="sm:hidden">Settings</span>
                 <span className="hidden sm:inline">Customize</span>
@@ -190,7 +190,7 @@ export function CookieConsent() {
               <button
                 type="button"
                 onClick={handleRejectNonEssential}
-                className="glass-layer-2 flex-1 px-2 py-2 sm:flex-none sm:px-4 text-xs font-medium rounded-lg text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-card-hover)] min-h-12 sm:min-h-10 sm:w-auto whitespace-nowrap flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] cursor-pointer"
+                className="glass-layer-2 flex-1 px-2 py-2 sm:flex-none sm:px-4 text-xs font-medium rounded-xl text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-card-hover)] min-h-11 sm:min-h-10 sm:w-auto whitespace-nowrap flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] cursor-pointer"
               >
                 <span className="sm:hidden">Reject</span>
                 <span className="hidden sm:inline">Reject Optional</span>
@@ -198,7 +198,7 @@ export function CookieConsent() {
               <button
                 type="button"
                 onClick={handleAcceptAll}
-                className="flex-1 px-2 py-2 sm:flex-none sm:px-4 text-xs font-semibold rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-white min-h-12 sm:min-h-10 sm:w-auto whitespace-nowrap flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] cursor-pointer"
+                className="flex-1 px-2 py-2 sm:flex-none sm:px-4 text-xs font-semibold rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-white min-h-11 sm:min-h-10 sm:w-auto whitespace-nowrap flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] cursor-pointer"
               >
                 <span className="sm:hidden">Accept</span>
                 <span className="hidden sm:inline">Accept All</span>
@@ -212,12 +212,12 @@ export function CookieConsent() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="cookie-preferences-title"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 animate-fade-in overflow-hidden"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[var(--backdrop-scrim)] animate-fade-in overflow-hidden"
           onClick={() => setIsCustomizeOpen(false)}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="glass-layer-3 w-full max-w-[min(42rem,calc(100vw-1.5rem))] min-w-0 rounded-2xl p-4 sm:p-6 space-y-4 my-auto max-h-[calc(100dvh-2rem)] flex flex-col overflow-hidden"
+            className="glass-layer-3 w-full max-w-[min(42rem,calc(100vw-1.5rem))] min-w-0 rounded-2xl p-4 sm:p-6 space-y-4 my-auto max-h-[calc(100dvh-2rem)] flex flex-col overflow-hidden animate-origin-menu"
           >
             <header className="flex items-center justify-between gap-4 border-b border-[var(--border-color)] pb-4 shrink-0 min-w-0 select-none">
               <div className="flex items-center gap-2 min-w-0 flex-1">
@@ -229,7 +229,7 @@ export function CookieConsent() {
               <button
                 type="button"
                 onClick={() => setIsCustomizeOpen(false)}
-                className="p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer min-h-12 min-w-12 sm:min-h-10 sm:min-w-10 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]"
+                className="p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--hover-overlay)] transition-colors cursor-pointer min-h-12 min-w-12 sm:min-h-10 sm:min-w-10 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                 aria-label="Close customization modal"
               >
                 <X className="w-5 h-5" />
@@ -289,14 +289,14 @@ export function CookieConsent() {
                 <button
                   type="button"
                   onClick={handleRejectNonEssential}
-                  className="glass-layer-2 px-4 py-2 text-xs font-medium rounded-lg text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-card-hover)] cursor-pointer min-h-12 sm:min-h-10 w-full sm:w-auto whitespace-nowrap flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]"
+                  className="glass-layer-2 px-4 py-2 text-xs font-medium rounded-xl text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-card-hover)] cursor-pointer min-h-11 sm:min-h-10 w-full sm:w-auto whitespace-nowrap flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                 >
                   Reject Optional
                 </button>
                 <button
                   type="button"
                   onClick={handleSaveCustom}
-                  className="px-4 py-2 text-xs font-semibold rounded-lg bg-[var(--accent-primary)] text-white hover:bg-[var(--accent-primary-hover)] inline-flex items-center justify-center gap-2 cursor-pointer min-h-12 sm:min-h-10 w-full sm:w-auto whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]"
+                  className="px-4 py-2 text-xs font-semibold rounded-xl bg-[var(--accent-primary)] text-white hover:bg-[var(--accent-primary-hover)] inline-flex items-center justify-center gap-2 cursor-pointer min-h-11 sm:min-h-10 w-full sm:w-auto whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                 >
                   <Check className="w-4 h-4" />
                   Save Preferences

@@ -135,25 +135,25 @@ const TEMPLATES = [
 const EXPORT_BASE_STYLES = `
   h1 { font-size: 24px; font-weight: 800; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; margin-top: 24px; color: #0f172a; }
   h2 { font-size: 20px; font-weight: 700; border-bottom: 1px solid #e2e8f0; padding-bottom: 6px; margin-top: 20px; color: #0f172a; }
-  h3 { font-size: 16px; font-weight: 700; margin-top: 16px; color: #1a7f37; }
+  h3 { font-size: 16px; font-weight: 700; margin-top: 16px; color: #047857; }
   table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 14px; page-break-inside: avoid; }
   th, td { border: 1px solid #cbd5e1; padding: 10px 14px; text-align: left; }
   th { background: #f8fafc; font-weight: 700; text-transform: uppercase; font-size: 12px; color: #475569; }
   tr:nth-child(even) { background: #f8fafc; }
-  blockquote { border-left: 4px solid #1a7f37; background: #f1f5f9; margin: 16px 0; padding: 12px 16px; border-radius: 0 12px 12px 0; font-style: italic; color: #334155; }
-  pre { background: #0d1117; color: #e6edf3; padding: 16px; border-radius: 12px; overflow-x: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 13px; line-height: 1.5; page-break-inside: avoid; }
-  code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; background: rgba(26, 127, 55, 0.1); padding: 2px 6px; border-radius: 4px; color: #1a7f37; font-weight: 600; font-size: 0.9em; }
+  blockquote { border-left: 4px solid #059669; background: #f1f5f9; margin: 16px 0; padding: 12px 16px; border-radius: 0 12px 12px 0; font-style: italic; color: #334155; }
+  pre { background: #080b10; color: #f1f5f9; padding: 16px; border-radius: 12px; overflow-x: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 13px; line-height: 1.5; page-break-inside: avoid; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; background: rgba(5, 150, 105, 0.1); padding: 2px 6px; border-radius: 4px; color: #047857; font-weight: 600; font-size: 0.9em; }
   pre code { background: transparent; padding: 0; color: inherit; }
   ul, ol { padding-left: 24px; margin: 12px 0; }
   li { margin: 4px 0; }
-  input[type="checkbox"] { margin-right: 8px; transform: scale(1.15); accent-color: #1a7f37; }
+  input[type="checkbox"] { margin-right: 8px; transform: scale(1.15); accent-color: #059669; }
   hr { border: 0; border-top: 2px solid #e2e8f0; margin: 24px 0; }
-  a { color: #1a7f37; text-decoration: underline; }
-  strong { color: #1a7f37; font-weight: 800; }
+  a { color: #0369a1; text-decoration: underline; }
+  strong { color: #047857; font-weight: 800; }
   img { max-width: 100%; height: auto; border-radius: 12px; border: 1px solid #cbd5e1; margin: 16px 0; page-break-inside: avoid; }
 `;
 
-const EXPORT_ITEM_CLASS = "w-full text-left px-4 py-2 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 flex items-center gap-2 text-[var(--text-main)] cursor-pointer min-h-10 sm:min-h-8";
+const EXPORT_ITEM_CLASS = "w-full text-left px-4 py-2 rounded-lg hover:bg-[var(--hover-overlay)] flex items-center gap-2 text-[var(--text-main)] cursor-pointer min-h-10 sm:min-h-8";
 
 function buildExportDocument(title: string, bodyHtml: string, isPrint = false): string {
   const bodyStyle = isPrint
@@ -870,7 +870,7 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
       return;
     }
 
-    ctx.fillStyle = "#0d1117";
+    ctx.fillStyle = "#080b10";
     ctx.fillRect(0, 0, canvasWidth, estimatedHeight);
 
     let y = padding;
@@ -884,7 +884,7 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
     };
 
     const drawDivider = (currY: number) => {
-      ctx.strokeStyle = "#30363d";
+      ctx.strokeStyle = "#273244";
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(padding, currY);
@@ -900,9 +900,9 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
         if (!inCodeBlock) {
           inCodeBlock = true;
           const lang = line.replace("```", "").trim().toUpperCase() || "CODE";
-          ctx.fillStyle = "#1e293b";
+          ctx.fillStyle = "#151c27";
           ctx.fillRect(padding, y, contentWidth, 24);
-          drawText(lang, padding + 12, y + 16, "bold 11px ui-monospace, SFMono-Regular, monospace", "#94a3b8");
+          drawText(lang, padding + 12, y + 16, "bold 11px ui-monospace, SFMono-Regular, monospace", "#9aa6b8");
           y += 24;
         } else {
           inCodeBlock = false;
@@ -912,9 +912,9 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
       }
 
       if (inCodeBlock) {
-        ctx.fillStyle = "#0f172a";
+        ctx.fillStyle = "#0c1017";
         ctx.fillRect(padding, y, contentWidth, 24);
-        drawText(rawLine, padding + 16, y + 16, "13px ui-monospace, SFMono-Regular, monospace", "#e6edf3");
+        drawText(rawLine, padding + 16, y + 16, "13px ui-monospace, SFMono-Regular, monospace", "#f1f5f9");
         y += 24;
         continue;
       }
@@ -926,21 +926,21 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
         inTable = true;
         const rowH = isHeader ? 32 : 30;
         const colWidth = contentWidth / Math.max(1, cells.length);
-        ctx.fillStyle = isHeader ? "#161b22" : (i % 2 === 0 ? "#0d1117" : "#161b22");
+        ctx.fillStyle = isHeader ? "#151c27" : (i % 2 === 0 ? "#080b10" : "#10151d");
         ctx.fillRect(padding, y, contentWidth, rowH);
-        ctx.strokeStyle = "#30363d";
+        ctx.strokeStyle = "#273244";
         ctx.strokeRect(padding, y, contentWidth, rowH);
 
         cells.forEach((cell, idx) => {
           const cx = padding + idx * colWidth;
-          ctx.strokeStyle = "#30363d";
+          ctx.strokeStyle = "#273244";
           ctx.strokeRect(cx, y, colWidth, rowH);
           drawText(
             isHeader ? cell.toUpperCase() : cell,
             cx + 10,
             y + (isHeader ? 21 : 20),
             isHeader ? "bold 11px sans-serif" : "13px sans-serif",
-            isHeader ? "#8b949e" : "#e6edf3"
+            isHeader ? "#9aa6b8" : "#f1f5f9"
           );
         });
         y += rowH;
@@ -956,46 +956,46 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
       }
 
       if (line.startsWith("# ")) {
-        drawText(line.slice(2), padding, y + 24, "bold 22px sans-serif", "#f0f6fc");
+        drawText(line.slice(2), padding, y + 24, "bold 22px sans-serif", "#f1f5f9");
         drawDivider(y + 32);
         y += 42;
       } else if (line.startsWith("## ")) {
-        drawText(line.slice(3), padding, y + 20, "bold 18px sans-serif", "#f0f6fc");
+        drawText(line.slice(3), padding, y + 20, "bold 18px sans-serif", "#f1f5f9");
         drawDivider(y + 28);
         y += 36;
       } else if (line.startsWith("### ")) {
-        drawText(line.slice(4), padding, y + 18, "bold 15px sans-serif", "#3fb950");
+        drawText(line.slice(4), padding, y + 18, "bold 15px sans-serif", "#34d399");
         y += 30;
       } else if (line.startsWith("> ")) {
-        ctx.fillStyle = "#161b22";
+        ctx.fillStyle = "#10151d";
         ctx.fillRect(padding, y, contentWidth, 28);
-        ctx.fillStyle = "#238636";
+        ctx.fillStyle = "#10b981";
         ctx.fillRect(padding, y, 4, 28);
-        drawText(line.slice(2), padding + 14, y + 19, "italic 13px sans-serif", "#c9d1d9");
+        drawText(line.slice(2), padding + 14, y + 19, "italic 13px sans-serif", "#cbd5e1");
         y += 32;
       } else if (line.startsWith("- [x]") || line.startsWith("- [X]")) {
         ctx.fillStyle = "#10b981";
         ctx.fillRect(padding, y + 4, 14, 14);
         drawText("✓", padding + 3, y + 15, "bold 11px sans-serif", "#ffffff");
-        drawText(line.replace(/^-\s*\[[xX]\]\s*/, ""), padding + 22, y + 16, "13px sans-serif", "#8b949e");
+        drawText(line.replace(/^-\s*\[[xX]\]\s*/, ""), padding + 22, y + 16, "13px sans-serif", "#8c98aa");
         y += 24;
       } else if (line.startsWith("- [ ]")) {
         ctx.strokeStyle = "#64748b";
         ctx.strokeRect(padding, y + 4, 14, 14);
-        drawText(line.replace(/^-\s*\[\s*\]\s*/, ""), padding + 22, y + 16, "13px sans-serif", "#e6edf3");
+        drawText(line.replace(/^-\s*\[\s*\]\s*/, ""), padding + 22, y + 16, "13px sans-serif", "#f1f5f9");
         y += 24;
       } else if (line.startsWith("- ")) {
-        ctx.fillStyle = "#238636";
+        ctx.fillStyle = "#10b981";
         ctx.beginPath();
         ctx.arc(padding + 6, y + 10, 3, 0, Math.PI * 2);
         ctx.fill();
-        drawText(line.slice(2), padding + 18, y + 15, "13px sans-serif", "#e6edf3");
+        drawText(line.slice(2), padding + 18, y + 15, "13px sans-serif", "#f1f5f9");
         y += 24;
       } else if (line.startsWith("---")) {
         drawDivider(y + 10);
         y += 20;
       } else {
-        drawText(line, padding, y + 15, "13px sans-serif", "#e6edf3");
+        drawText(line, padding, y + 15, "13px sans-serif", "#f1f5f9");
         y += 24;
       }
     }
@@ -1114,7 +1114,7 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
                     onClick={() => applyFormatting(btn.prefix, btn.suffix ?? "")}
                     title={btn.title}
                     aria-label={btn.label}
-                    className={`min-h-12 min-w-12 sm:min-h-8 sm:min-w-8 p-2 sm:p-1 flex items-center justify-center rounded-md text-[var(--text-main)] hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer ${btn.extraClass ?? ""}`}
+                    className="min-h-11 min-w-11 sm:min-h-8 sm:min-w-8 p-2 sm:p-1 flex items-center justify-center rounded-lg text-[var(--text-main)] hover:bg-[var(--hover-overlay)] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                   >
                     {btn.icon}
                   </button>
@@ -1131,7 +1131,7 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
             type="button"
             onClick={() => setShowTemplateModal(true)}
             aria-label="Open starter templates gallery"
-            className="glass-layer-2 flex items-center gap-2 px-3 py-1 min-h-12 sm:min-h-8 rounded-lg text-[var(--text-main)] hover:border-[var(--accent-primary)]/50 transition-all text-xs font-semibold cursor-pointer shrink-0"
+            className="glass-layer-2 flex items-center gap-2 px-3 py-1 min-h-11 sm:min-h-8 rounded-lg text-[var(--text-main)] hover:border-[var(--accent-primary)]/50 transition-all text-xs font-semibold cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
             title="Starter Templates Gallery"
           >
             <FileText size={14} className="text-[var(--accent-primary)]" />
@@ -1143,7 +1143,7 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
             type="button"
             onClick={handleAICopilotFormat}
             aria-label="Format document (markdown clean-up)"
-            className="glass-layer-2 flex items-center gap-2 px-3 py-1 min-h-12 sm:min-h-8 rounded-lg text-[var(--text-main)] hover:border-[var(--accent-primary)]/50 transition-all text-xs font-semibold cursor-pointer shrink-0"
+            className="glass-layer-2 flex items-center gap-2 px-3 py-1 min-h-11 sm:min-h-8 rounded-lg text-[var(--text-main)] hover:border-[var(--accent-primary)]/50 transition-all text-xs font-semibold cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
             title="Format Document (Cmd/Ctrl+Shift+F)"
           >
             <Sparkles size={14} className="text-[var(--accent-primary)]" />
@@ -1156,7 +1156,7 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
             onClick={() => setShowOutline((prev) => !prev)}
             aria-label="Toggle document outline"
             aria-pressed={showOutline}
-            className={`min-h-12 min-w-12 sm:min-h-8 sm:min-w-8 p-2 sm:p-1 flex items-center justify-center rounded-lg border transition-all cursor-pointer shrink-0 ${
+            className={`min-h-11 min-w-11 sm:min-h-8 sm:min-w-8 p-2 sm:p-1 flex items-center justify-center rounded-lg border transition-all cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] ${
               showOutline
                 ? "bg-[var(--accent-primary)] border-[var(--accent-primary)] text-white shadow-xs"
                 : "glass-layer-2 text-[var(--text-main)] hover:border-[var(--accent-primary)]/50"
@@ -1171,7 +1171,7 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
             type="button"
             onClick={handleCopyContent}
             aria-label="Copy markdown to clipboard"
-            className="glass-layer-2 min-h-12 min-w-12 sm:min-h-8 sm:min-w-8 p-2 sm:p-1 flex items-center justify-center rounded-lg text-[var(--text-main)] hover:border-[var(--accent-primary)]/50 transition-all cursor-pointer shrink-0"
+            className="glass-layer-2 min-h-11 min-w-11 sm:min-h-8 sm:min-w-8 p-2 sm:p-1 flex items-center justify-center rounded-lg text-[var(--text-main)] hover:border-[var(--accent-primary)]/50 transition-all cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
             title="Copy Markdown to Clipboard"
           >
             {copied ? <Check size={14} className="text-[var(--status-success-text)]" /> : <Copy size={14} />}
@@ -1183,7 +1183,7 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
             onClick={() => fileInputRef.current?.click()}
             disabled={uploading}
             aria-label="Attach file to notes"
-            className="glass-layer-2 min-h-12 min-w-12 sm:min-h-8 sm:min-w-8 p-2 sm:p-1 flex items-center justify-center rounded-lg text-[var(--text-main)] hover:border-[var(--accent-primary)]/50 transition-all cursor-pointer shrink-0 disabled:opacity-50"
+            className="glass-layer-2 min-h-11 min-w-11 sm:min-h-8 sm:min-w-8 p-2 sm:p-1 flex items-center justify-center rounded-lg text-[var(--text-main)] hover:border-[var(--accent-primary)]/50 transition-all cursor-pointer shrink-0 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
             title="Attach file to notes"
           >
             <Upload size={14} />
@@ -1196,7 +1196,7 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
               onClick={() => setShowExportMenu((v) => !v)}
               aria-label="Export document options"
               aria-expanded={showExportMenu}
-              className="glass-layer-2 px-3 py-1 min-h-12 sm:min-h-8 rounded-lg text-[var(--text-main)] hover:border-[var(--accent-primary)]/50 transition-all cursor-pointer flex items-center gap-2 text-xs font-semibold shrink-0"
+              className="glass-layer-2 px-3 py-1 min-h-11 sm:min-h-8 rounded-lg text-[var(--text-main)] hover:border-[var(--accent-primary)]/50 transition-all cursor-pointer flex items-center gap-2 text-xs font-semibold shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
               title="Export Document Options"
             >
               <Download size={14} className="text-[var(--accent-primary)]" />
@@ -1204,11 +1204,11 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
               <ChevronDown size={13} className={`transition-transform duration-200 ${showExportMenu ? "rotate-180" : ""}`} />
             </button>
             {showExportMenu && (
-              <FloatingMenu open={showExportMenu} anchorRef={exportMenuRef} placement="bottom-end" className="glass-layer-3 w-56 max-w-[calc(100vw-1rem)] max-h-[calc(100vh-5rem)] overflow-y-auto overscroll-contain rounded-xl p-2 text-xs font-medium">
+              <FloatingMenu open={showExportMenu} anchorRef={exportMenuRef} placement="bottom-end" className="glass-layer-3 w-56 max-w-[calc(100vw-1rem)] max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain rounded-xl p-2 text-xs font-medium">
                 <button
                   type="button"
                   onClick={handleExportAllZip}
-                  className="w-full text-left px-4 py-2 rounded-lg bg-[var(--badge-bg)] hover:bg-[var(--accent-primary)]/15 border border-[var(--badge-border)] flex items-center gap-2 text-[var(--accent-primary)] cursor-pointer font-bold mb-2 min-h-10 sm:min-h-8"
+                  className="w-full text-left px-4 py-2 rounded-lg bg-[var(--badge-bg)] hover:bg-[var(--accent-primary)]/15 border border-[var(--badge-border)] flex items-center gap-2 text-[var(--accent-primary)] cursor-pointer font-bold mb-2 min-h-11 sm:min-h-8"
                 >
                   <Archive size={14} className="text-[var(--accent-primary)]" />
                   <span>Export All (ZIP Archive)</span>
@@ -1252,7 +1252,7 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
             onClick={() => setZenMode(!zenMode)}
             aria-label={zenMode ? "Exit zen mode" : "Enter zen focus mode"}
             aria-pressed={zenMode}
-            className={`min-h-12 min-w-12 sm:min-h-8 sm:min-w-8 p-2 sm:p-1 flex items-center justify-center rounded-lg border transition-all cursor-pointer shrink-0 ${
+            className={`min-h-11 min-w-11 sm:min-h-8 sm:min-w-8 p-2 sm:p-1 flex items-center justify-center rounded-lg border transition-all cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] ${
               zenMode
                 ? "bg-[var(--accent-primary)] text-white border-[var(--accent-primary)] shadow-xs"
                 : "glass-layer-2 text-[var(--text-main)] hover:border-[var(--accent-primary)]/50"
@@ -1284,9 +1284,9 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
 
       {/* Soft Conflict Notification Banner */}
       {conflict && (
-        <aside className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 px-4 py-2 bg-amber-500/10 border-b border-amber-500/30 text-xs shrink-0 select-none animate-slide-down backdrop-blur-md">
+        <aside className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 px-4 py-2 bg-[var(--status-warning-bg)] border-b border-[var(--status-warning-border)] text-xs shrink-0 select-none animate-slide-down backdrop-blur-md">
           <div className="flex items-center gap-2">
-            <AlertTriangle size={16} className="text-amber-500 dark:text-amber-400 shrink-0" />
+            <AlertTriangle size={16} className="text-[var(--status-warning-text)] shrink-0" />
             <span className="text-[var(--text-main)] font-semibold">
               Remote update arrived while you were editing.
             </span>
@@ -1295,21 +1295,21 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
             <button
               type="button"
               onClick={handleTakeMine}
-              className="glass-layer-2 px-3 py-1 min-h-12 sm:min-h-8 rounded-lg text-[var(--text-main)] font-semibold text-xs cursor-pointer transition-colors"
+              className="glass-layer-2 px-3 py-1 min-h-11 sm:min-h-8 rounded-lg text-[var(--text-main)] font-semibold text-xs cursor-pointer transition-colors"
             >
               Keep Mine
             </button>
             <button
               type="button"
               onClick={handleTakeRemote}
-              className="px-3 py-1 min-h-12 sm:min-h-8 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-700 dark:text-amber-300 font-bold text-xs cursor-pointer shadow-xs transition-colors"
+              className="px-3 py-1 min-h-11 sm:min-h-8 rounded-lg bg-[var(--status-warning-bg)] hover:brightness-110 border border-[var(--status-warning-border)] text-[var(--status-warning-text)] font-bold text-xs cursor-pointer shadow-xs transition-all"
             >
               Accept Remote
             </button>
             <button
               type="button"
               onClick={handleMerge}
-              className="px-3 py-1 min-h-12 sm:min-h-8 rounded-lg bg-[var(--badge-bg)] hover:bg-[var(--border-color)]/60 border border-[var(--badge-border)] text-[var(--text-main)] font-semibold text-xs cursor-pointer shadow-xs transition-colors"
+              className="px-3 py-1 min-h-11 sm:min-h-8 rounded-lg bg-[var(--badge-bg)] hover:bg-[var(--border-color)]/60 border border-[var(--badge-border)] text-[var(--text-main)] font-semibold text-xs cursor-pointer shadow-xs transition-colors"
             >
               Append Below
             </button>
@@ -1342,7 +1342,7 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
                     <button
                       type="button"
                       onClick={() => setShowOutline(false)}
-                      className="sm:hidden text-xs text-[var(--text-muted)] hover:text-[var(--text-main)] p-1 cursor-pointer min-h-8 min-w-8 flex items-center justify-center rounded"
+                      className="sm:hidden text-xs text-[var(--text-muted)] hover:text-[var(--text-main)] p-1 cursor-pointer min-h-11 min-w-11 flex items-center justify-center rounded-lg"
                       aria-label="Close outline"
                     >
                       ✕
@@ -1364,7 +1364,7 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
                               setShowOutline(false);
                             }
                           }}
-                          className={`block text-xs truncate hover:text-[var(--accent-primary)] transition-colors cursor-pointer py-1 ${
+                          className={`flex items-center min-h-11 sm:min-h-7 text-xs truncate hover:text-[var(--accent-primary)] transition-colors cursor-pointer py-1 ${
                             h.level === 1 ? "font-bold text-[var(--text-main)] mt-2" :
                             h.level === 2 ? "font-medium text-[var(--text-muted)] ml-4" :
                             "text-[var(--text-muted)] ml-6"
@@ -1419,7 +1419,7 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
                         ref={slashMenuRef}
                         role="listbox"
                         aria-label="Slash commands suggestions"
-                        className="glass-layer-3 fixed w-64 max-w-[calc(100vw-1.5rem)] flex flex-col rounded-xl overflow-hidden z-50 animate-scale-in"
+                        className="glass-layer-3 fixed w-64 max-w-[calc(100vw-1.5rem)] flex flex-col rounded-xl overflow-hidden z-50 animate-origin-menu"
                         style={{ top: "-9999px", left: "-9999px" }}
                       >
                         <div className="px-4 py-2 border-b border-[var(--border-color)] bg-[var(--bg-card)] flex items-center justify-between select-none shrink-0">
@@ -1591,11 +1591,11 @@ function formatMarkdownToHTML(md: string): string {
     .replace(/>/g, "&gt;");
 
   html = html.replace(/```(\w*)\n([\s\S]*?)```/g, (_, lang, code) => {
-    return `<div style="margin: 12px 0; border-radius: 10px; overflow: hidden; border: 1px solid #cbd5e1;"><div style="background: #1e293b; color: #94a3b8; padding: 4px 12px; font-size: 11px; font-weight: bold; font-family: monospace; text-transform: uppercase;">${lang || "code"}</div><pre style="background: #0f172a; color: #f8fafc; padding: 14px; margin: 0; font-family: monospace; font-size: 13px; overflow-x: auto; line-height: 1.5;"><code>${code}</code></pre></div>`;
+    return `<div style="margin: 12px 0; border-radius: 10px; overflow: hidden; border: 1px solid #cbd5e1;"><div style="background: #151c27; color: #9aa6b8; padding: 4px 12px; font-size: 11px; font-weight: bold; font-family: monospace; text-transform: uppercase;">${lang || "code"}</div><pre style="background: #080b10; color: #f1f5f9; padding: 14px; margin: 0; font-family: monospace; font-size: 13px; overflow-x: auto; line-height: 1.5;"><code>${code}</code></pre></div>`;
   });
 
-  html = html.replace(/`([^`]+)`/g, '<code style="background: #f1f5f9; color: #1a7f37; padding: 2px 6px; border-radius: 4px; font-family: monospace; font-size: 0.9em; font-weight: 600;">$1</code>');
-  html = html.replace(/^### (.*$)/gim, '<h3 style="font-size: 16px; font-weight: 700; color: #1a7f37; margin-top: 18px; margin-bottom: 8px;">$1</h3>');
+  html = html.replace(/`([^`]+)`/g, '<code style="background: #f1f5f9; color: #047857; padding: 2px 6px; border-radius: 4px; font-family: monospace; font-size: 0.9em; font-weight: 600;">$1</code>');
+  html = html.replace(/^### (.*$)/gim, '<h3 style="font-size: 16px; font-weight: 700; color: #047857; margin-top: 18px; margin-bottom: 8px;">$1</h3>');
   html = html.replace(/^## (.*$)/gim, '<h2 style="font-size: 20px; font-weight: 700; color: #0f172a; border-bottom: 1px solid #e2e8f0; padding-bottom: 6px; margin-top: 22px; margin-bottom: 10px;">$1</h2>');
   html = html.replace(/^# (.*$)/gim, '<h1 style="font-size: 24px; font-weight: 800; color: #0f172a; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; margin-top: 24px; margin-bottom: 12px;">$1</h1>');
 
@@ -1634,13 +1634,13 @@ function formatMarkdownToHTML(md: string): string {
   flushTable();
 
   html = resultLines.join("\n");
-  html = html.replace(/^>\s?(.*$)/gim, '<blockquote style="border-left: 4px solid #1a7f37; background: #f1f5f9; margin: 12px 0; padding: 10px 14px; border-radius: 0 8px 8px 0; font-style: italic; color: #334155;">$1</blockquote>');
+  html = html.replace(/^>\s?(.*$)/gim, '<blockquote style="border-left: 4px solid #059669; background: #f1f5f9; margin: 12px 0; padding: 10px 14px; border-radius: 0 8px 8px 0; font-style: italic; color: #334155;">$1</blockquote>');
   html = html.replace(/^---$/gim, '<hr style="border: 0; border-top: 2px solid #e2e8f0; margin: 20px 0;" />');
-  html = html.replace(/^-\s*\[x\]\s*(.*$)/gim, '<div style="margin: 4px 0;"><input type="checkbox" checked disabled style="margin-right: 8px; accent-color: #1a7f37;" /> <span style="text-decoration: line-through; color: #64748b;">$1</span></div>');
-  html = html.replace(/^-\s*\[\s*\]\s*(.*$)/gim, '<div style="margin: 4px 0;"><input type="checkbox" disabled style="margin-right: 8px; accent-color: #1a7f37;" /> <span>$1</span></div>');
+  html = html.replace(/^-\s*\[x\]\s*(.*$)/gim, '<div style="margin: 4px 0;"><input type="checkbox" checked disabled style="margin-right: 8px; accent-color: #059669;" /> <span style="text-decoration: line-through; color: #64748b;">$1</span></div>');
+  html = html.replace(/^-\s*\[\s*\]\s*(.*$)/gim, '<div style="margin: 4px 0;"><input type="checkbox" disabled style="margin-right: 8px; accent-color: #059669;" /> <span>$1</span></div>');
   html = html.replace(/^-\s+(.*$)/gim, '<li style="margin: 4px 0; list-style-type: disc;">$1</li>');
   html = html.replace(/^\d+\.\s+(.*$)/gim, '<li style="margin: 4px 0; list-style-type: decimal;">$1</li>');
-  html = html.replace(/\*\*([^*]+)\*\*/g, '<strong style="color: #1a7f37; font-weight: 800;">$1</strong>');
+  html = html.replace(/\*\*([^*]+)\*\*/g, '<strong style="color: #047857; font-weight: 800;">$1</strong>');
   html = html.replace(/\*([^*]+)\*/g, '<em style="font-style: italic; font-weight: 600;">$1</em>');
   html = html.replace(/~~([^~]+)~~/g, '<del style="text-decoration: line-through; color: #94a3b8;">$1</del>');
 

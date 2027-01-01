@@ -2,35 +2,38 @@ import Link from "next/link";
 import { Shield } from "lucide-react";
 import { CookieSettingsButton } from "@/components/ui/CookieSettingsButton";
 
+const FOOTER_LINK_CLASS =
+  "inline-flex items-center min-h-11 sm:min-h-8 py-1 hover:text-[var(--text-main)] transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]";
+
 export function Footer() {
   return (
-    <footer className="glass-layer-1 border-x-0 border-b-0 py-8 mt-auto">
+    <footer className="glass-layer-1 border-x-0 border-b-0 py-8 mt-auto overflow-x-hidden">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col gap-4 text-xs text-[var(--text-muted)]">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2 text-sm font-medium text-[var(--text-main)]">
             <Shield className="w-4 h-4 text-[var(--accent-text)] shrink-0" aria-hidden="true" />
             <span>FileShare: Real-Time Notes &amp; File Vault</span>
           </div>
-          <nav aria-label="Footer Navigation" className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
-            <Link href="/" className="py-1 hover:text-[var(--text-main)] transition-colors">Home</Link>
+          <nav aria-label="Footer Navigation" className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+            <Link href="/" className={FOOTER_LINK_CLASS}>Home</Link>
             <span className="text-[var(--border-color)] select-none" aria-hidden="true">•</span>
-            <Link href="/projects" className="py-1 hover:text-[var(--text-main)] transition-colors">Projects</Link>
+            <Link href="/projects" className={FOOTER_LINK_CLASS}>Projects</Link>
             <span className="text-[var(--border-color)] select-none" aria-hidden="true">•</span>
-            <Link href="/guide" className="py-1 hover:text-[var(--text-main)] transition-colors">User Guide</Link>
+            <Link href="/guide" className={FOOTER_LINK_CLASS}>User Guide</Link>
             <span className="text-[var(--border-color)] select-none" aria-hidden="true">•</span>
-            <Link href="/resources" className="py-1 hover:text-[var(--text-main)] transition-colors">Resources</Link>
+            <Link href="/resources" className={FOOTER_LINK_CLASS}>Resources</Link>
             <span className="text-[var(--border-color)] select-none" aria-hidden="true">•</span>
-            <Link href="/about" className="py-1 hover:text-[var(--text-main)] transition-colors">About</Link>
+            <Link href="/about" className={FOOTER_LINK_CLASS}>About</Link>
             <span className="text-[var(--border-color)] select-none" aria-hidden="true">•</span>
-            <Link href="/contact" className="py-1 hover:text-[var(--text-main)] transition-colors">Contact</Link>
+            <Link href="/contact" className={FOOTER_LINK_CLASS}>Contact</Link>
             <span className="text-[var(--border-color)] select-none" aria-hidden="true">•</span>
-            <Link href="/privacy" className="py-1 hover:text-[var(--text-main)] transition-colors">Privacy Policy</Link>
+            <Link href="/privacy" className={FOOTER_LINK_CLASS}>Privacy Policy</Link>
             <span className="text-[var(--border-color)] select-none" aria-hidden="true">•</span>
-            <Link href="/terms" className="py-1 hover:text-[var(--text-main)] transition-colors">Terms &amp; Conditions</Link>
+            <Link href="/terms" className={FOOTER_LINK_CLASS}>Terms &amp; Conditions</Link>
             <span className="text-[var(--border-color)] select-none" aria-hidden="true">•</span>
-            <Link href="/cookies" className="py-1 hover:text-[var(--text-main)] transition-colors">Cookie Policy</Link>
+            <Link href="/cookies" className={FOOTER_LINK_CLASS}>Cookie Policy</Link>
             <span className="text-[var(--border-color)] select-none" aria-hidden="true">•</span>
-            <Link href="/refund" className="py-1 hover:text-[var(--text-main)] transition-colors">Refund Policy</Link>
+            <Link href="/refund" className={FOOTER_LINK_CLASS}>Refund Policy</Link>
             <span className="text-[var(--border-color)] select-none" aria-hidden="true">•</span>
             <CookieSettingsButton />
             <span className="text-[var(--border-color)] select-none" aria-hidden="true">•</span>
@@ -38,7 +41,7 @@ export function Footer() {
               href="https://github.com/sandeshPatel06/file-share"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 py-1 hover:text-[var(--text-main)] transition-colors"
+              className={`gap-2 ${FOOTER_LINK_CLASS}`}
               aria-label="FileShare on GitHub (opens in new tab)"
             >
               <svg className="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">

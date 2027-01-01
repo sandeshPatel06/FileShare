@@ -365,7 +365,7 @@ export function HomepageHeroShowcase({
             onClick={handleCopyPreviewUrl}
             title="Copy example link"
             aria-label="Copy example link"
-            className="hidden h-8 w-8 cursor-pointer items-center justify-center rounded-md text-[var(--hp-muted)] transition-colors hover:bg-[var(--hp-panel-hover)] hover:text-[var(--hp-ink)] sm:inline-flex"
+            className="hidden min-h-8 min-w-8 cursor-pointer items-center justify-center rounded-lg text-[var(--hp-muted)] transition-colors hover:bg-[var(--hp-panel-hover)] hover:text-[var(--hp-ink)] sm:inline-flex focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
           >
             {copied ? (
               <Check className="h-4 w-4 text-[var(--hp-accent-ink)]" aria-hidden="true" />
@@ -386,7 +386,7 @@ export function HomepageHeroShowcase({
                 key={item.id}
                 type="button"
                 onClick={() => selectScenario(item)}
-                className={`relative shrink-0 cursor-pointer py-3 text-xs font-medium transition-colors ${
+                className={`relative shrink-0 cursor-pointer min-h-11 sm:min-h-10 py-2 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] ${
                   active ? "text-[var(--hp-ink)]" : "text-[var(--hp-muted)] hover:text-[var(--hp-ink)]"
                 }`}
               >
@@ -464,7 +464,7 @@ export function HomepageHeroShowcase({
                   type="button"
                   disabled={savingDraft}
                   onClick={() => void onSaveDraft(draft, scenario.prefix)}
-                  className="mt-6 inline-flex cursor-pointer items-center gap-2 self-start text-xs font-medium text-[var(--hp-accent-ink)] hover:underline sm:hidden"
+                  className="mt-4 inline-flex min-h-11 cursor-pointer items-center gap-2 self-start rounded-lg px-2 text-xs font-medium text-[var(--hp-accent-ink)] hover:underline sm:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                 >
                   <span>{savingDraft ? "Creating..." : "Open as live link"}</span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -516,7 +516,7 @@ export function HomepageHeroShowcase({
           <button
             type="button"
             onClick={onPickFile}
-            className="flex w-full cursor-pointer items-center justify-center gap-2 border-t border-dashed border-[var(--hp-border-strong)] px-4 py-4 text-xs font-medium text-[var(--hp-muted)] transition-colors hover:bg-[var(--hp-panel-hover)] hover:text-[var(--hp-ink)]"
+            className="flex w-full min-h-12 cursor-pointer items-center justify-center gap-2 border-t border-dashed border-[var(--hp-border-strong)] px-4 py-3 text-xs font-medium text-[var(--hp-muted)] transition-colors hover:bg-[var(--hp-panel-hover)] hover:text-[var(--hp-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
           >
             <UploadCloud className="h-4 w-4 text-[var(--hp-accent-ink)]" aria-hidden="true" />
             <span>Drop or upload a real file</span>

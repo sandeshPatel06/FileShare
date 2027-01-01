@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { FileText, CheckCircle2, AlertTriangle, ShieldAlert, Scale, Globe, Building2, HardDrive, Shield } from "lucide-react";
+import { CheckCircle2, AlertTriangle, ShieldAlert, Scale, Globe, Building2, HardDrive, Shield } from "lucide-react";
 import { Footer } from "@/components/Footer";
+import { SiteHeader } from "@/components/SiteHeader";
 import { getAppUrl, getDefaultOgImages } from "@/lib/seo";
 
 const appUrl = getAppUrl();
@@ -40,22 +40,7 @@ export default function TermsPage() {
   return (
     <div className="min-h-dvh bg-transparent text-[var(--text-main)] flex flex-col transition-colors duration-200">
       {/* Header */}
-      <header className="glass-layer-1 sticky top-0 z-40 border-x-0 border-t-0">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2 font-bold text-sm tracking-tight">
-            <div className="w-8 h-8 rounded-lg bg-[var(--accent-primary)] flex items-center justify-center text-white">
-              <FileText className="w-4 h-4" />
-            </div>
-            <span>FileShare</span>
-          </Link>
-          <nav className="hidden sm:flex items-center gap-4 text-xs font-medium text-[var(--text-muted)]">
-            <Link href="/privacy" className="hover:text-[var(--text-main)] transition-colors">Privacy</Link>
-            <Link href="/cookies" className="hover:text-[var(--text-main)] transition-colors">Cookies</Link>
-            <Link href="/refund" className="hover:text-[var(--text-main)] transition-colors">Refund Policy</Link>
-            <Link href="/contact" className="hover:text-[var(--text-main)] transition-colors">Contact</Link>
-          </nav>
-        </div>
-      </header>
+      <SiteHeader maxWidthClass="max-w-4xl" />
 
       {/* Main Content */}
       <main className="flex-1 max-w-4xl mx-auto px-4 sm:px-6 py-12 w-full">

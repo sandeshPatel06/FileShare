@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { FileText } from "lucide-react";
 import { Footer } from "@/components/Footer";
+import { SiteHeader } from "@/components/SiteHeader";
 import { getAllArticles } from "@/lib/articles";
 import { getAppUrl } from "@/lib/seo";
 import type { IntentLanding } from "@/lib/intentLandings";
@@ -87,21 +87,7 @@ export function IntentLandingPage({ page }: { page: IntentLanding }) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLd }}
       />
-      <header className="glass-layer-1 sticky top-0 z-40 border-x-0 border-t-0">
-        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
-          <Link href="/" className="flex items-center gap-2 text-sm font-bold">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--accent-primary)] text-white">
-              <FileText className="h-4 w-4" aria-hidden="true" />
-            </span>
-            FileShare
-          </Link>
-          <nav aria-label="Primary navigation" className="flex gap-4 text-xs text-[var(--text-muted)]">
-            <Link href="/guide" className="hover:text-[var(--text-main)]">Guide</Link>
-            <Link href="/resources" className="hover:text-[var(--text-main)]">Resources</Link>
-            <Link href="/about" className="hover:text-[var(--text-main)]">About</Link>
-          </nav>
-        </div>
-      </header>
+      <SiteHeader maxWidthClass="max-w-5xl" />
 
       <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-12 sm:px-6">
         <nav aria-label="Breadcrumb" className="mb-6 text-xs text-[var(--text-muted)]">
@@ -192,11 +178,11 @@ export function IntentLandingPage({ page }: { page: IntentLanding }) {
           <h2 className="mb-4 text-xl font-bold">Frequently asked questions</h2>
           <div className="glass-layer-2 divide-y divide-[var(--border-color)] rounded-2xl">
             {page.faq.map((item) => (
-              <details key={item.question} className="group p-4">
-                <summary className="cursor-pointer text-sm font-semibold">
+              <details key={item.question} className="group px-4 py-1">
+                <summary className="flex min-h-12 cursor-pointer items-center py-3 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] rounded-lg">
                   {item.question}
                 </summary>
-                <p className="mt-4 text-sm text-[var(--text-muted)]">
+                <p className="pb-3 text-sm text-[var(--text-muted)]">
                   {item.answer}
                 </p>
               </details>

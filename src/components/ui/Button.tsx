@@ -74,13 +74,13 @@ export function Button({
   };
 
   const baseStyles =
-    "inline-flex items-center justify-center font-bold rounded-xl transition-all duration-200 outline-none select-none disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none hover:scale-[1.015] active:scale-[0.97] disabled:hover:scale-100 disabled:active:scale-100 cursor-pointer focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-main)]";
+    "inline-flex items-center justify-center font-bold rounded-xl transition-all duration-200 outline-none select-none disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none hover:scale-[1.015] active:scale-[0.97] disabled:hover:scale-100 disabled:active:scale-100 cursor-pointer focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-main)]";
 
   const sizes = {
-    xs: "px-2 py-1 min-h-12 sm:min-h-8 text-xs gap-2 rounded-lg font-semibold",
-    sm: "px-4 py-1 min-h-12 sm:min-h-10 text-sm gap-2 rounded-lg font-bold",
-    md: "px-4 py-2 min-h-12 sm:min-h-10 text-sm gap-2 rounded-xl font-bold",
-    lg: "px-6 py-2 min-h-12 text-sm gap-2 rounded-xl font-bold",
+    xs: "px-2.5 py-1 min-h-11 sm:min-h-8 text-xs gap-2 rounded-lg font-semibold",
+    sm: "px-4 py-1.5 min-h-11 sm:min-h-9 text-sm gap-2 rounded-lg font-bold",
+    md: "px-4 py-2 min-h-11 sm:min-h-10 text-sm gap-2 rounded-xl font-bold",
+    lg: "px-6 py-2.5 min-h-12 text-sm gap-2 rounded-xl font-bold",
     xl: "px-8 py-4 min-h-12 text-sm gap-2 rounded-2xl font-bold",
   };
 
@@ -90,15 +90,15 @@ export function Button({
     glow:
       "bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-white shadow-md shadow-[0_0_16px_var(--border-glow)] border border-[var(--badge-border)] focus-visible:ring-[var(--accent-primary)]",
     secondary:
-      "glass-layer-2 text-[var(--text-main)] hover:bg-[var(--bg-card-hover)] active:bg-[var(--border-color)] focus-visible:ring-[var(--accent-primary)]",
+      "glass-layer-2 text-[var(--text-main)] hover:bg-[var(--bg-card-hover)] active:bg-[var(--border-color)] focus-visible:ring-[var(--focus-ring)]",
     ghost:
-      "bg-transparent text-[var(--text-main)] hover:bg-black/5 dark:hover:bg-white/10 border border-transparent focus-visible:ring-[var(--accent-primary)]",
+      "bg-transparent text-[var(--text-main)] hover:bg-[var(--hover-overlay)] border border-transparent focus-visible:ring-[var(--focus-ring)]",
     outline:
-      "bg-transparent border border-[var(--border-color)] text-[var(--text-main)] hover:bg-[var(--bg-card-hover)] focus-visible:ring-[var(--accent-primary)]",
+      "bg-transparent border border-[var(--border-color)] text-[var(--text-main)] hover:bg-[var(--bg-card-hover)] focus-visible:ring-[var(--focus-ring)]",
     danger:
-      "bg-red-600 hover:bg-red-700 active:bg-red-800 text-white border border-red-500/40 shadow-sm focus-visible:ring-red-500",
+      "bg-[var(--btn-danger-bg)] hover:bg-[var(--btn-danger-hover)] active:bg-[var(--btn-danger-active)] text-white border border-[var(--btn-danger-border)] shadow-sm focus-visible:ring-[var(--status-danger-text)]",
     success:
-      "bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white border border-emerald-500/40 shadow-sm focus-visible:ring-emerald-500",
+      "bg-[var(--btn-success-bg)] hover:bg-[var(--btn-success-hover)] active:bg-[var(--btn-success-active)] text-white border border-[var(--btn-success-border)] shadow-sm focus-visible:ring-[var(--accent-primary)]",
     custom: "",
   };
 

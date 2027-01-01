@@ -65,7 +65,6 @@ export function GlidingTabs<T extends string = string>({
       const fastEase = "200ms cubic-bezier(0.22, 1, 0.36, 1)";
       const slowEase = "340ms cubic-bezier(0.32, 0.08, 0.24, 1) 45ms";
 
-      // Leading edge darts ahead while the trailing edge catches up cleanly
       pill.style.transition = movingRight
         ? `right ${fastEase}, left ${slowEase}, opacity 150ms ease`
         : `left ${fastEase}, right ${slowEase}, opacity 150ms ease`;
@@ -85,22 +84,44 @@ export function GlidingTabs<T extends string = string>({
     return () => ro.disconnect();
   }, [value, options]);
 
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, currentIndex: number) => {
+    const visibleOptions = options.filter((opt) => {
+      const btn = buttonRefs.current.get(opt.value);
+      return btn ? btn.offsetParent !== null : true;
+    });
+    const idx = visibleOptions.findIndex((o) => o.value === options[currentIndex]?.value);
+    if (idx === -1 || visibleOptions.length === 0) return;
+
+    let nextIdx: number | null = null;
+    if (e.key === "ArrowRight") nextIdx = (idx + 1) % visibleOptions.length;
+    else if (e.key === "ArrowLeft") nextIdx = (idx - 1 + visibleOptions.length) % visibleOptions.length;
+    else if (e.key === "Home") nextIdx = 0;
+    else if (e.key === "End") nextIdx = visibleOptions.length - 1;
+
+    if (nextIdx !== null) {
+      e.preventDefault();
+      const targetOpt = visibleOptions[nextIdx];
+      onChange(targetOpt.value);
+      buttonRefs.current.get(targetOpt.value)?.focus();
+    }
+  };
+
   const btnPadding =
-    size === "md" ? "min-h-12 sm:min-h-10 px-4 py-2" : "min-h-10 sm:min-h-8 px-3 py-1.5";
+    size === "md" ? "min-h-11 sm:min-h-10 px-4 py-2" : "min-h-11 sm:min-h-8 px-3 py-1";
 
   return (
     <div
       ref={containerRef}
       role="tablist"
       aria-label={ariaLabel}
-      className={`glass-layer-1 relative inline-flex items-center gap-0.5 p-1 rounded-xl select-none ${className}`}
+      className={`glass-layer-1 relative inline-flex max-w-full items-center gap-0.5 rounded-xl p-1 select-none ${className}`}
     >
       <span
         ref={pillRef}
         aria-hidden="true"
-        className="pointer-events-none absolute top-1 bottom-1 rounded-lg bg-[var(--accent-primary)]/18 border border-[var(--accent-primary)]/35 shadow-[0_2px_10px_-2px_rgba(37,99,235,0.28),inset_0_1px_0_rgba(255,255,255,0.22)] opacity-0"
+        className="pointer-events-none absolute top-1 bottom-1 rounded-lg bg-[var(--badge-bg)] border border-[var(--badge-border)] shadow-[0_2px_10px_-2px_var(--border-glow),inset_0_1px_0_rgba(255,255,255,0.2)] opacity-0"
       />
-      {options.map((opt) => {
+      {options.map((opt, index) => {
         const active = opt.value === value;
         return (
           <button
@@ -111,13 +132,15 @@ export function GlidingTabs<T extends string = string>({
             }}
             type="button"
             role="tab"
+            tabIndex={active ? 0 : -1}
             aria-selected={active}
             aria-label={opt.ariaLabel}
             onClick={() => onChange(opt.value)}
-            className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors duration-150 cursor-pointer ${btnPadding} ${
+            onKeyDown={(e) => handleKeyDown(e, index)}
+            className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] ${btnPadding} ${
               active
                 ? "text-[var(--accent-text)] font-semibold"
-                : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                : "text-[var(--text-muted)] hover:text-[var(--text-main)]"
             } ${opt.className || ""}`}
           >
             {opt.label}
@@ -125,7 +148,7 @@ export function GlidingTabs<T extends string = string>({
               <span
                 className={`px-1.5 py-0.5 rounded-full text-xs leading-none tabular-nums ${
                   active
-                    ? "bg-[var(--accent-primary)]/20 text-[var(--accent-text)]"
+                    ? "bg-[var(--badge-bg)] text-[var(--accent-text)]"
                     : "bg-[var(--bg-surface)] text-[var(--text-muted)]"
                 }`}
               >

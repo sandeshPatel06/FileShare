@@ -167,7 +167,7 @@ export function FilePreviewModal({ file, token, open, onClose }: FilePreviewModa
             </div>
           ) : isPDF ? (
             <div className="glass-layer-2 w-full min-w-0 p-4 sm:p-6 flex flex-col items-center justify-center gap-4 rounded-lg">
-              <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-500 dark:text-amber-400 shadow-sm">
+              <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-[var(--status-warning-bg)] border border-[var(--status-warning-border)] flex items-center justify-center text-[var(--status-warning-text)] shadow-sm">
                 <FileText size={28} />
               </div>
               <div className="w-full min-w-0">

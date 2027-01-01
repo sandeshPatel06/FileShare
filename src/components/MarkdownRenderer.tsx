@@ -116,7 +116,7 @@ function CopyCodeButton({ code }: { code: string }) {
       type="button"
       onClick={handleCopy}
       aria-label={copied ? "Code copied to clipboard" : "Copy code to clipboard"}
-      className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] hover:text-[var(--text-main)] transition-colors cursor-pointer px-2 py-1 rounded-md hover:bg-[var(--bg-main)] min-h-8 min-w-8"
+      className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] hover:text-[var(--text-main)] transition-colors cursor-pointer px-2 py-1 rounded-md hover:bg-[var(--bg-main)] min-h-11 min-w-11 sm:min-h-8 sm:min-w-8 justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
       title={copied ? "Copied!" : "Copy code"}
     >
       {copied ? (
@@ -225,7 +225,7 @@ const STATIC_COMPONENTS: Partial<Components> = {
   td: ({ children, style }) => (
     <td
       style={style}
-      className="px-4 py-2 border-r border-[var(--border-color)] last:border-r-0 break-words [overflow-wrap:anywhere] max-w-[220px]"
+      className="px-4 py-2 border-r border-[var(--border-color)] last:border-r-0 break-words [overflow-wrap:anywhere] min-w-[8rem] max-w-[20rem]"
     >
       {children}
     </td>
@@ -312,7 +312,7 @@ const STATIC_COMPONENTS: Partial<Components> = {
     if (isTask) {
       return (
         <li
-          className="my-1 list-none ml-0 pl-0 flex items-start gap-2 min-w-0 min-h-[28px] break-words [overflow-wrap:anywhere] [&>p]:min-w-0 [&>p]:flex-1 [&>p]:break-words"
+          className="my-1 list-none ml-0 pl-0 flex items-start gap-2 min-w-0 min-h-11 sm:min-h-7 break-words [overflow-wrap:anywhere] [&>p]:min-w-0 [&>p]:flex-1 [&>p]:break-words py-1 sm:py-0"
           {...props}
         >
           {children}

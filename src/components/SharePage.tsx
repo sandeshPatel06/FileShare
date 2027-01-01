@@ -240,13 +240,13 @@ export function SharePage({ pageData }: SharePageProps) {
       </header>
 
       {showWorkspaceHint && !isProtected && (
-        <aside className="glass-layer-1 flex items-center justify-between gap-4 border-x-0 border-t-0 px-4 py-2 text-xs text-[var(--text-muted)]">
+        <aside className="glass-layer-1 flex items-center justify-between gap-4 border-x-0 border-t-0 px-4 py-1.5 text-xs text-[var(--text-muted)]">
           <p>Anyone with this link can edit. Share it, or lock this space with a password.</p>
           <button
             type="button"
             onClick={dismissWorkspaceHint}
             aria-label="Dismiss workspace sharing hint"
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[var(--text-muted)] hover:bg-[var(--bg-card-hover)] hover:text-[var(--text-main)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]"
+            className="inline-flex min-h-11 min-w-11 sm:min-h-8 sm:min-w-8 shrink-0 items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-[var(--bg-card-hover)] hover:text-[var(--text-main)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] cursor-pointer"
           >
             <X size={14} aria-hidden="true" />
           </button>
@@ -268,9 +268,9 @@ export function SharePage({ pageData }: SharePageProps) {
             glass-layer-1 absolute sm:static inset-y-0 right-0 z-40 sm:z-auto border-y-0 border-r-0
             flex flex-col shrink-0 min-h-0 overflow-hidden overscroll-contain max-w-full
             transition-[transform,width,opacity] duration-200 ease-in-out
-            w-[288px] max-w-[85vw] sm:max-w-full
+            w-[min(20rem,88vw)] sm:max-w-full
             ${showFilePanel
-              ? "translate-x-0 opacity-100 sm:w-[304px] md:w-[320px] shadow-xl sm:shadow-none"
+              ? "translate-x-0 opacity-100 sm:w-[19rem] md:w-[20rem] shadow-xl sm:shadow-none"
               : "translate-x-full opacity-0 sm:opacity-0 sm:translate-x-0 sm:w-0 sm:border-l-0 sm:overflow-hidden pointer-events-none sm:pointer-events-auto"
             }
           `}
@@ -285,7 +285,7 @@ export function SharePage({ pageData }: SharePageProps) {
               size="sm"
               variant="ghost"
               onClick={() => setUserPanelToggle(false)}
-              className="!p-2 !rounded-lg hover:bg-[var(--hover-overlay)] text-[var(--text-muted)] hover:text-[var(--text-main)] min-h-12 min-w-12"
+              className="min-h-11 min-w-11 p-2 rounded-xl hover:bg-[var(--hover-overlay)] text-[var(--text-muted)] hover:text-[var(--text-main)]"
               aria-label="Close Files"
               icon={<PanelRightClose size={16} />}
             />
@@ -297,7 +297,7 @@ export function SharePage({ pageData }: SharePageProps) {
         {showFilePanel && (
           <div
             aria-hidden="true"
-            className="sm:hidden absolute inset-0 bg-black/60 z-30 transition-opacity duration-200 touch-none overscroll-none cursor-pointer"
+            className="sm:hidden absolute inset-0 bg-[var(--backdrop-scrim)] z-30 transition-opacity duration-200 touch-none overscroll-none cursor-pointer"
             onClick={() => setUserPanelToggle(false)}
           />
         )}

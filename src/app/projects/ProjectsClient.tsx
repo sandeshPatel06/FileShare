@@ -16,7 +16,8 @@ import {
   Zap,
 } from "lucide-react";
 import { LiquidFavoriteButton } from "@/components/ui/LiquidFavoriteButton";
-import { ThemeToggle } from "@/components/ThemeToggle";
+import { HoldConfirmButton } from "@/components/ui/HoldConfirmButton";
+import { SiteHeader } from "@/components/SiteHeader";
 import { Button } from "@/components/ui/Button";
 import { Footer } from "@/components/Footer";
 import { useRecentSpaces } from "@/hooks/useRecentSpaces";
@@ -80,38 +81,22 @@ export function ProjectsClient() {
   return (
     <div className="min-h-dvh flex flex-col bg-transparent text-[var(--text-main)] transition-colors duration-200">
       {/* Header */}
-      <header className="glass-layer-1 sticky top-0 z-40 border-x-0 border-t-0">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-6">
-            <Link href="/" className="flex items-center gap-2" aria-label="FileShare Home">
-              <div className="w-8 h-8 rounded-lg bg-[var(--accent-primary)] flex items-center justify-center shrink-0">
-                <FileText className="w-4 h-4 text-white" aria-hidden="true" />
-              </div>
-              <span className="font-bold text-sm tracking-tight text-[var(--text-main)]">
-                FileShare
-              </span>
-            </Link>
-
-            <nav aria-label="Projects Navigation" className="hidden sm:flex items-center gap-4 text-xs font-medium text-[var(--text-muted)]">
-              <Link href="/" className="py-1 hover:text-[var(--text-main)] transition-colors">Home</Link>
-              <Link href="/guide" className="py-1 hover:text-[var(--text-main)] transition-colors">User Guide</Link>
-              <Link href="/resources" className="py-1 hover:text-[var(--text-main)] transition-colors">Resources</Link>
-            </nav>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <ThemeToggle />
-            <Button
-              onClick={() => handleCreateSpace()}
-              disabled={Boolean(loadingState)}
-              className="!px-4 !py-1 !rounded-lg text-xs !font-semibold bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-white min-h-8"
-              icon={loadingState === "random" ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
-            >
+      <SiteHeader
+        maxWidthClass="max-w-5xl"
+        rightSlot={
+          <Button
+            onClick={() => handleCreateSpace()}
+            disabled={Boolean(loadingState)}
+            size="sm"
+            variant="primary"
+            icon={loadingState === "random" ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
+          >
+            <span className="hidden min-[380px]:inline">
               {loadingState === "random" ? "Creating..." : "New Space"}
-            </Button>
-          </div>
-        </div>
-      </header>
+            </span>
+          </Button>
+        }
+      />
 
       {/* Main Content */}
       <main className="flex-1 max-w-5xl mx-auto w-full px-4 sm:px-6 py-12 space-y-8">
@@ -147,17 +132,20 @@ export function ProjectsClient() {
             <Button
               onClick={() => handleCreateSpace()}
               disabled={Boolean(loadingState)}
-              className="w-full !py-2 min-h-12 !rounded-xl !font-semibold text-sm bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-white flex items-center justify-center gap-2"
+              size="lg"
+              variant="primary"
+              className="w-full"
               icon={loadingState === "random" ? <Loader2 className="w-4 h-4 animate-spin" /> : <Zap className="w-4 h-4" />}
             >
               {loadingState === "random" ? "Creating workspace..." : "Create Random Workspace"}
             </Button>
 
-            <div className="relative flex items-center justify-center">
-              <div className="border-t border-[var(--border-color)] w-full"></div>
-              <span className="bg-[var(--bg-surface)] px-3 text-xs font-mono text-[var(--text-muted)] uppercase tracking-wider relative rounded">
+            <div className="relative flex items-center gap-3">
+              <div className="border-t border-[var(--border-color)] flex-1" />
+              <span className="glass-layer-1 px-3 py-1 text-xs font-mono text-[var(--text-muted)] uppercase tracking-wider rounded-full shrink-0">
                 or choose a name
               </span>
+              <div className="border-t border-[var(--border-color)] flex-1" />
             </div>
 
             {/* Custom Slug Form */}
@@ -177,7 +165,7 @@ export function ProjectsClient() {
                   aria-label="Enter custom workspace name"
                   aria-invalid={Boolean(customSlugError)}
                   aria-describedby={customSlugError ? "custom-workspace-error" : undefined}
-                  className="glass-input w-full pl-10 pr-4 py-2 min-h-10 text-sm rounded-lg text-[var(--text-main)] placeholder-[var(--text-muted)] focus:outline-none font-mono"
+                  className="glass-input w-full pl-10 pr-4 py-2 min-h-11 sm:min-h-10 text-sm rounded-xl text-[var(--text-main)] placeholder-[var(--text-muted)] focus:outline-none font-mono"
                 />
               </div>
               {customSlugError && (
@@ -188,7 +176,9 @@ export function ProjectsClient() {
               <Button
                 type="submit"
                 disabled={Boolean(loadingState)}
-                className="glass-layer-1 w-full !py-2 min-h-10 !rounded-lg text-xs font-semibold hover:bg-[var(--bg-card-hover)] text-[var(--text-main)] hover:border-[var(--accent-primary)] flex items-center justify-center gap-2"
+                variant="secondary"
+                size="md"
+                className="w-full text-xs"
                 icon={loadingState && loadingState !== "random" ? <Loader2 className="w-4 h-4 animate-spin" /> : undefined}
                 iconRight={!loadingState || loadingState === "random" ? <ArrowRight className="w-4 h-4" /> : undefined}
               >
@@ -201,7 +191,7 @@ export function ProjectsClient() {
               <span className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider block">
                 Quick Starters
               </span>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-2">
                 {starters.map((item) => (
                   <button
                     key={item.prefix}
@@ -236,13 +226,14 @@ export function ProjectsClient() {
               </div>
 
               {recentSpaces.length > 0 && (
-                <button
-                  type="button"
-                  onClick={clearRecentSpaces}
-                  className="text-xs text-[var(--text-muted)] hover:text-[var(--status-danger-text)] transition-colors cursor-pointer"
-                >
-                  Clear History
-                </button>
+                <HoldConfirmButton
+                  onConfirm={clearRecentSpaces}
+                  label="Clear History"
+                  holdingLabel="Hold to clear..."
+                  holdMs={750}
+                  variant="danger"
+                  className="shrink-0"
+                />
               )}
             </header>
 
@@ -322,20 +313,20 @@ export function ProjectsClient() {
                       </div>
 
                       {/* Right: Actions */}
-                      <div className="flex items-center gap-2 shrink-0">
+                      <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
                         <Link
                           href={`/s/${item.slug}`}
-                          className="px-4 py-1 min-h-8 text-xs font-semibold rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-white inline-flex items-center gap-2 transition-colors"
+                          className="px-3 sm:px-4 py-1 min-h-11 sm:min-h-8 text-xs font-semibold rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-white inline-flex items-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                         >
                           Open
-                          <ExternalLink className="w-3 h-3" />
+                          <ExternalLink className="w-3 h-3" aria-hidden="true" />
                         </Link>
                         <button
                           type="button"
                           onClick={() => removeRecentSpace(item.slug)}
                           title="Remove from history"
                           aria-label="Remove from history"
-                          className="p-2 rounded-md text-[var(--text-muted)] hover:text-[var(--status-danger-text)] hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+                          className="min-h-11 min-w-11 sm:min-h-8 sm:min-w-8 flex items-center justify-center rounded-xl text-[var(--text-muted)] hover:text-[var(--status-danger-text)] hover:bg-[var(--hover-overlay)] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                         >
                           <X className="w-4 h-4" />
                         </button>

@@ -117,6 +117,7 @@ export function FilePanel({ slug, token }: FilePanelProps) {
   const { files, loading } = useFileList(slug, token);
   const [dragging,       setDragging]       = useState(false);
   const [searchQuery,    setSearchQuery]    = useState("");
+  const [searchOpen,     setSearchOpen]     = useState(false);
   const [activeCategory, setActiveCategory] = useState<FileCategory>("all");
   const [viewLayout,     setViewLayout]     = useState<"list" | "grid">("list");
   const [uploadProgress, setUploadProgress] = useState<Record<string, UploadProgressItem>>({});
@@ -401,9 +402,6 @@ export function FilePanel({ slug, token }: FilePanelProps) {
           <span className="px-2 py-0.5 rounded text-xs font-mono font-bold bg-[var(--badge-bg)] border border-[var(--badge-border)] text-[var(--badge-text)] ml-1 shrink-0 whitespace-nowrap">
             {files.length}
           </span>
-          <span className="hidden sm:inline text-xs text-[var(--text-muted)] truncate">
-            · 500 MB per file
-          </span>
         </div>
 
         {/* Actions: Button-to-Progress ZIP All & Tab Pill Glide Layout */}
@@ -414,11 +412,11 @@ export function FilePanel({ slug, token }: FilePanelProps) {
               onClick={handleDownloadAllZip}
               disabled={downloadingZip}
               aria-label={downloadingZip ? (zipStatus || "Archiving files") : "Download all files as ZIP archive"}
-              className={`relative overflow-hidden flex items-center justify-center gap-2 min-h-12 sm:min-h-8 border text-xs font-semibold cursor-pointer disabled:cursor-wait transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              className={`relative overflow-hidden flex items-center justify-center gap-2 min-h-11 sm:min-h-8 border text-xs font-semibold cursor-pointer disabled:cursor-wait transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] ${
                 downloadingZip
                   ? "w-28 px-3 py-1 rounded-full bg-[var(--input-bg)] border-[var(--accent-primary)]/60 text-white"
                   : zipDone
-                    ? "w-24 px-3 py-1 rounded-lg bg-emerald-600 border-emerald-500 text-white"
+                    ? "w-24 px-3 py-1 rounded-lg bg-[var(--accent-primary)] border-[var(--accent-primary)] text-white"
                     : "px-3 py-1 rounded-lg bg-[var(--badge-bg)] hover:bg-[var(--accent-primary)]/15 border-[var(--badge-border)] text-[var(--accent-primary)]"
               }`}
               title={downloadingZip ? (zipStatus || "Zipping archive…") : "Download all files as ZIP archive"}
@@ -463,28 +461,31 @@ export function FilePanel({ slug, token }: FilePanelProps) {
         </div>
       </header>
 
-      {/* Search Expand & Category Filter Pills */}
+      {/* Search Expand & Category Filter Strip (1 compact row when collapsed, wraps smoothly on expand) */}
       {files.length > 0 && (
-        <section aria-label="Search and category filters" className="px-4 py-2 shrink-0 space-y-2 border-b border-[var(--border-color)]">
-          <div className="flex items-center gap-2 min-w-0">
-            <SearchExpand
-              value={searchQuery}
-              onChange={setSearchQuery}
-              placeholder="Search files…"
-              ariaLabel="Search files"
-            />
-          </div>
+        <section aria-label="Search and category filters" className="px-4 py-2 shrink-0 border-b border-[var(--border-color)]">
+          <div className={`flex items-center gap-2 min-w-0 ${searchOpen || searchQuery ? "flex-col items-stretch" : ""}`}>
+            <div className={searchOpen || searchQuery ? "w-full" : "shrink-0"}>
+              <SearchExpand
+                value={searchQuery}
+                onChange={setSearchQuery}
+                onExpandedChange={setSearchOpen}
+                placeholder="Search files…"
+                ariaLabel="Search files"
+              />
+            </div>
 
-          <div className="overflow-x-auto no-scrollbar pb-1">
-            <GlidingTabs
-              value={activeCategory}
-              onChange={setActiveCategory}
-              ariaLabel="File category filter"
-              options={CATEGORIES.map((cat) => ({
-                value: cat.id,
-                label: cat.label,
-              }))}
-            />
+            <div className="min-w-0 flex-1 overflow-x-auto no-scrollbar">
+              <GlidingTabs
+                value={activeCategory}
+                onChange={setActiveCategory}
+                ariaLabel="File category filter"
+                options={CATEGORIES.map((cat) => ({
+                  value: cat.id,
+                  label: cat.label,
+                }))}
+              />
+            </div>
           </div>
         </section>
       )}
@@ -557,7 +558,7 @@ export function FilePanel({ slug, token }: FilePanelProps) {
                   onClick={() => cancelUpload(item.id)}
                   title="Cancel upload"
                   aria-label={`Cancel upload for ${item.name}`}
-                  className="p-1 min-h-10 min-w-10 sm:min-h-8 sm:min-w-8 flex items-center justify-center rounded text-[var(--text-muted)] hover:text-[var(--status-danger-text)] hover:bg-[var(--status-danger-bg)] transition-colors cursor-pointer"
+                  className="p-1 min-h-11 min-w-11 sm:min-h-8 sm:min-w-8 flex items-center justify-center rounded-lg text-[var(--text-muted)] hover:text-[var(--status-danger-text)] hover:bg-[var(--status-danger-bg)] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                 >
                   <X size={14} />
                 </button>
@@ -652,7 +653,7 @@ export function FilePanel({ slug, token }: FilePanelProps) {
                     setSearchQuery("");
                     setActiveCategory("all");
                   }}
-                  className="glass-layer-1 mt-4 inline-flex items-center px-4 py-2 rounded-lg text-[var(--text-main)] hover:bg-[var(--bg-card-hover)] text-xs font-mono transition-colors min-h-12 sm:min-h-8 cursor-pointer"
+                  className="glass-layer-1 mt-4 inline-flex items-center px-4 py-2 rounded-xl text-[var(--text-main)] hover:bg-[var(--bg-card-hover)] text-xs font-mono transition-colors min-h-11 sm:min-h-8 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                 >
                   Clear filters
                 </button>

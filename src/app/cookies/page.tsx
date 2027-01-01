@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Cookie, ShieldCheck, Settings, CheckCircle2, Lock, Eye, ArrowLeft } from "lucide-react";
+import { Cookie, ShieldCheck, CheckCircle2, Lock, Eye, ArrowLeft } from "lucide-react";
 import { CookieSettingsButton } from "@/components/ui/CookieSettingsButton";
 import { Footer } from "@/components/Footer";
+import { SiteHeader } from "@/components/SiteHeader";
 import { getAppUrl, getDefaultOgImages } from "@/lib/seo";
 
 const appUrl = getAppUrl();
@@ -41,21 +42,7 @@ export default function CookiePolicyPage() {
   return (
     <div className="min-h-dvh bg-transparent text-[var(--text-main)] flex flex-col transition-colors duration-200">
       {/* Header */}
-      <header className="glass-layer-1 sticky top-0 z-40 border-x-0 border-t-0">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2 font-bold text-sm tracking-tight">
-            <div className="w-8 h-8 rounded-lg bg-[var(--accent-primary)] flex items-center justify-center text-white">
-              <Cookie className="w-4 h-4" />
-            </div>
-            <span>FileShare</span>
-          </Link>
-          <nav className="hidden sm:flex items-center gap-4 text-xs font-medium text-[var(--text-muted)]">
-            <Link href="/privacy" className="hover:text-[var(--text-main)] transition-colors">Privacy Policy</Link>
-            <Link href="/terms" className="hover:text-[var(--text-main)] transition-colors">Terms</Link>
-            <Link href="/contact" className="hover:text-[var(--text-main)] transition-colors">Contact</Link>
-          </nav>
-        </div>
-      </header>
+      <SiteHeader maxWidthClass="max-w-4xl" />
 
       {/* Main Content */}
       <main className="flex-1 max-w-4xl mx-auto px-4 sm:px-6 py-12 w-full">
@@ -96,10 +83,7 @@ export default function CookiePolicyPage() {
                 Optional analytics and advertising cookies are disabled by default. You can review or change your settings at any time.
               </p>
             </div>
-            <div className="w-full sm:w-auto px-4 py-2 min-h-10 rounded-xl bg-[var(--accent-primary)] text-white text-xs font-semibold hover:bg-[var(--accent-primary-hover)] transition-colors inline-flex items-center justify-center gap-2">
-              <Settings className="w-4 h-4" />
-              <CookieSettingsButton />
-            </div>
+            <CookieSettingsButton variant="button" />
           </section>
 
           {/* Section 1: Overview */}

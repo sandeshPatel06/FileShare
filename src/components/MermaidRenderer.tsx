@@ -53,14 +53,25 @@ export function MermaidRenderer({ chart }: MermaidRendererProps) {
             theme: isDark ? "dark" : "default",
             themeVariables: isDark
               ? {
-                  background: "#161b22",
-                  primaryColor: "#21262d",
-                  primaryTextColor: "#e6edf3",
-                  primaryBorderColor: "#30363d",
-                  lineColor: "#a2abb7",
-                  textColor: "#e6edf3",
+                  background: "#10151d",
+                  primaryColor: "#171f2b",
+                  primaryTextColor: "#f1f5f9",
+                  primaryBorderColor: "#273244",
+                  lineColor: "#9aa6b8",
+                  secondaryColor: "#151c27",
+                  tertiaryColor: "#0c1017",
+                  textColor: "#f1f5f9",
                 }
-              : undefined,
+              : {
+                  background: "#f8fafc",
+                  primaryColor: "#ffffff",
+                  primaryTextColor: "#0f172a",
+                  primaryBorderColor: "#cbd5e1",
+                  lineColor: "#475569",
+                  secondaryColor: "#f1f5f9",
+                  tertiaryColor: "#e2e8f0",
+                  textColor: "#0f172a",
+                },
           });
         };
 

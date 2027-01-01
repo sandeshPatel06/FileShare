@@ -186,7 +186,7 @@ export function PasswordModal({ open, onClose, slug, isProtected, token, onSucce
           </div>
 
           {error && (
-            <p className="text-xs font-bold text-[var(--status-danger-text)] flex items-center gap-2 pt-1 break-words min-w-0 max-w-full">
+            <p role="alert" className="text-xs font-bold text-[var(--status-danger-text)] flex items-center gap-2 pt-1 break-words min-w-0 max-w-full">
               {error}
             </p>
           )}

@@ -103,7 +103,7 @@ function withToken(url: string, token: string | null): string {
   return `${url}${url.includes("?") ? "&" : "?"}token=${encodeURIComponent(token)}`;
 }
 
-const BTN_BASE = "p-1 min-h-12 min-w-12 sm:min-h-8 sm:min-w-8 flex items-center justify-center rounded transition-colors cursor-pointer";
+const BTN_BASE = "p-1 min-h-11 min-w-11 sm:min-h-8 sm:min-w-8 flex items-center justify-center rounded-lg transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]";
 
 export function FileCard({ file, slug, token, layout = "list" }: FileCardProps) {
   const [deleting, setDeleting] = useState(false);
@@ -337,7 +337,7 @@ export function FileCard({ file, slug, token, layout = "list" }: FileCardProps) 
               type="button"
               onClick={() => setShowPreview(true)}
               aria-label={`Preview ${file.originalName}`}
-              className="w-10 h-10 min-h-10 min-w-10 rounded-lg bg-[var(--input-bg)] border border-[var(--border-color)] hover:border-[var(--accent-primary)] flex items-center justify-center shrink-0 transition-colors cursor-pointer overflow-hidden"
+              className="w-11 h-11 min-h-11 min-w-11 sm:w-10 sm:h-10 sm:min-h-10 sm:min-w-10 rounded-lg bg-[var(--input-bg)] border border-[var(--border-color)] hover:border-[var(--accent-primary)] flex items-center justify-center shrink-0 transition-colors cursor-pointer overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
               title="Click to preview file"
             >
               {renderThumbnail()}

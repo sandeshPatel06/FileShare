@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
-  FileText,
   Shield,
   Globe,
   Users,
@@ -14,6 +13,7 @@ import {
 } from "lucide-react";
 import dynamic from "next/dynamic";
 import { Footer } from "@/components/Footer";
+import { SiteHeader } from "@/components/SiteHeader";
 import { getAppUrl, getDefaultOgImages } from "@/lib/seo";
 import { ADSENSE_SLOTS } from "@/lib/ads";
 
@@ -101,21 +101,7 @@ export default function AboutPage() {
       <AdSenseScript />
 
       {/* Header */}
-      <header className="glass-layer-1 sticky top-0 z-40 border-x-0 border-t-0">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2 font-bold text-sm tracking-tight">
-            <div className="w-8 h-8 rounded-lg bg-[var(--accent-primary)] flex items-center justify-center text-white">
-              <FileText className="w-4 h-4" />
-            </div>
-            <span>FileShare</span>
-          </Link>
-          <nav className="hidden sm:flex items-center gap-4 text-xs font-medium text-[var(--text-muted)]">
-            <Link href="/resources" className="hover:text-[var(--text-main)] transition-colors">Resources</Link>
-            <Link href="/guide" className="hover:text-[var(--text-main)] transition-colors">Guide</Link>
-            <Link href="/contact" className="hover:text-[var(--text-main)] transition-colors">Contact</Link>
-          </nav>
-        </div>
-      </header>
+      <SiteHeader maxWidthClass="max-w-4xl" />
 
       {/* Main Content */}
       <main className="flex-1 max-w-4xl mx-auto px-4 sm:px-6 py-12 w-full">

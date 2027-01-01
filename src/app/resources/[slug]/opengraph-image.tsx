@@ -28,9 +28,9 @@ export default async function OpenGraphImage({ params }: Props) {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "72px",
-          backgroundColor: "#0d1117",
-          color: "#f0f6fc",
-          border: "18px solid #0969da",
+          backgroundColor: "#080b10",
+          color: "#f1f5f9",
+          border: "18px solid #10b981",
         }}
       >
         <div
@@ -38,7 +38,7 @@ export default async function OpenGraphImage({ params }: Props) {
             display: "flex",
             fontSize: 28,
             fontWeight: 700,
-            color: "#8cbdff",
+            color: "#34d399",
           }}
         >
           FILESHARE · {category.toUpperCase()}
@@ -58,7 +58,7 @@ export default async function OpenGraphImage({ params }: Props) {
           style={{
             display: "flex",
             fontSize: 26,
-            color: "#b1bac4",
+            color: "#9aa6b8",
           }}
         >
           Real-time Markdown notes and file sharing · filesp.pages.dev

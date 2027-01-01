@@ -14,8 +14,8 @@ const appUrl = getAppUrl();
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#0d1117" },
-    { media: "(prefers-color-scheme: light)", color: "#f6f8fa" },
+    { media: "(prefers-color-scheme: dark)", color: "#080b10" },
+    { media: "(prefers-color-scheme: light)", color: "#f4f7fb" },
   ],
   width: "device-width",
   initialScale: 1,

@@ -40,14 +40,18 @@ export function ToastProvider() {
   useEffect(() => { globalShowToast = addToast; return () => { globalShowToast = null; }; }, [addToast]);
 
   return (
-    <div className="fixed inset-x-4 bottom-4 sm:inset-x-auto sm:bottom-6 sm:right-6 z-[10000] flex flex-col gap-2 pointer-events-none pb-[env(safe-area-inset-bottom)] max-h-[50vh] overflow-hidden min-w-0 w-full sm:w-auto max-w-[min(21.25rem,calc(100vw-2rem))]">
+    <div
+      role="status"
+      aria-live="polite"
+      className="fixed inset-x-4 bottom-4 sm:inset-x-auto sm:bottom-6 sm:right-6 z-[10000] flex flex-col items-stretch sm:items-end gap-2 pointer-events-none pb-[env(safe-area-inset-bottom)] max-h-[50dvh] overflow-hidden min-w-0 sm:max-w-[22rem]"
+    >
       {toasts.map((toast) => (
         <div
           key={toast.id}
           className={`
             pointer-events-auto flex items-center gap-2
             border rounded-xl px-4 py-2 opacity-100
-            text-xs font-bold w-full sm:w-auto sm:min-w-[240px] sm:max-w-[340px] max-w-[calc(100vw-2rem)]
+            text-xs font-bold w-full sm:w-auto sm:min-w-[15rem] sm:max-w-[22rem]
             animate-slide-up ${toastStyles[toast.type]}
           `}
         >
@@ -56,7 +60,7 @@ export function ToastProvider() {
           <button
             type="button"
             onClick={() => setToasts((t) => t.filter((x) => x.id !== toast.id))}
-            className="text-[var(--text-muted)] hover:text-[var(--text-main)] transition-colors p-2 min-h-12 min-w-12 sm:min-h-8 sm:min-w-8 flex items-center justify-center -mr-1 cursor-pointer shrink-0"
+            className="text-[var(--text-muted)] hover:text-[var(--text-main)] transition-colors p-2 min-h-11 min-w-11 sm:min-h-8 sm:min-w-8 flex items-center justify-center -mr-1 cursor-pointer shrink-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
             title="Close"
             aria-label="Dismiss notification"
           >

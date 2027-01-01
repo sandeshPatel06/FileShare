@@ -104,16 +104,16 @@ export function HoldConfirmButton({
 
   const colorClasses =
     variant === "danger"
-      ? "bg-[var(--accent-danger)]/14 text-[var(--accent-danger)] border-[var(--accent-danger)]/40 hover:bg-[var(--accent-danger)]/20"
+      ? "bg-[var(--status-danger-bg)] text-[var(--status-danger-text)] border-[var(--status-danger-border)] hover:brightness-110"
       : variant === "warning"
-        ? "bg-[var(--accent-warning)]/14 text-[var(--accent-warning)] border-[var(--accent-warning)]/40 hover:bg-[var(--accent-warning)]/20"
-        : "bg-[var(--accent-primary)]/14 text-[var(--accent-text)] border-[var(--accent-primary)]/40 hover:bg-[var(--accent-primary)]/20";
+        ? "bg-[var(--status-warning-bg)] text-[var(--status-warning-text)] border-[var(--status-warning-border)] hover:brightness-110"
+        : "bg-[var(--badge-bg)] text-[var(--accent-text)] border-[var(--badge-border)] hover:brightness-110";
 
   const fillBg =
     variant === "danger"
-      ? "bg-[var(--accent-danger)]"
+      ? "bg-[var(--btn-danger-bg)]"
       : variant === "warning"
-        ? "bg-[var(--accent-warning)]"
+        ? "bg-[var(--btn-warning-bg)]"
         : "bg-[var(--accent-primary)]";
 
   return (
@@ -144,14 +144,14 @@ export function HoldConfirmButton({
         }
       }}
       aria-label={`${label} (hold to confirm)`}
-      className={`relative overflow-hidden inline-flex items-center justify-center gap-2 min-h-12 sm:min-h-10 px-4 py-2 rounded-xl border text-sm font-semibold select-none touch-none cursor-pointer transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${colorClasses} ${
+      className={`relative overflow-hidden inline-flex items-center justify-center gap-2 min-h-11 sm:min-h-10 px-4 py-2 rounded-xl border text-sm font-semibold select-none touch-none cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] disabled:opacity-50 disabled:cursor-not-allowed ${colorClasses} ${
         holdState === "cancelled" ? "hold-confirm-cancel" : ""
       } ${className}`}
     >
       <span
         ref={fillRef}
         aria-hidden="true"
-        className={`pointer-events-none absolute inset-0 origin-left ${fillBg} opacity-90`}
+        className={`pointer-events-none absolute inset-0 origin-left ${fillBg} opacity-95`}
         style={{ transform: "scaleX(0)" }}
       />
       <span

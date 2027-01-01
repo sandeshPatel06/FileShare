@@ -150,7 +150,7 @@ export function Modal({
 
   const modalContent = (
     <div
-      className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-5 bg-black/80 overflow-y-auto overscroll-contain animate-fade-in"
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-5 bg-[var(--backdrop-scrim)] overflow-y-auto overscroll-contain animate-fade-in"
       onClick={onClose}
     >
       {/* Modal Dialog Box */}
@@ -177,7 +177,7 @@ export function Modal({
             <button
               type="button"
               onClick={onClose}
-              className="p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-black/5 dark:hover:bg-white/10 active:scale-95 transition-all cursor-pointer shrink-0 min-h-12 min-w-12 sm:min-h-10 sm:min-w-10 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]"
+              className="p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--hover-overlay)] active:scale-95 transition-all cursor-pointer shrink-0 min-h-12 min-w-12 sm:min-h-10 sm:min-w-10 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
               aria-label="Close dialog"
             >
               <X size={18} />
@@ -187,7 +187,7 @@ export function Modal({
           <button
             type="button"
             onClick={onClose}
-            className="absolute top-3 right-3 p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-black/5 dark:hover:bg-white/10 active:scale-95 transition-all cursor-pointer z-10 min-h-12 min-w-12 sm:min-h-10 sm:min-w-10 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]"
+            className="absolute top-3 right-3 p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--hover-overlay)] active:scale-95 transition-all cursor-pointer z-10 min-h-12 min-w-12 sm:min-h-10 sm:min-w-10 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
             aria-label="Close dialog"
           >
             <X size={18} />

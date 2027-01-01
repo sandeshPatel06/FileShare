@@ -29,7 +29,7 @@ function HelpLinks({ onNavigate }: { onNavigate: () => void }) {
           key={label}
           href={href}
           onClick={onNavigate}
-          className="w-full px-4 py-2 rounded-lg hover:bg-[var(--bg-card-hover)] flex items-center text-[var(--text-main)] min-h-10 transition-colors"
+          className="w-full px-4 py-2 rounded-lg hover:bg-[var(--bg-card-hover)] flex items-center text-[var(--text-main)] min-h-11 sm:min-h-9 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
         >
           {label}
         </Link>
@@ -93,13 +93,13 @@ export function SlugBar({ slug, isProtected, token, onLockClick, onToggleFilePan
   }
 
   return (
-    <nav aria-label="Workspace toolbar" className="flex items-center justify-between gap-2 w-full min-w-0 max-w-full h-full select-none overflow-visible flex-nowrap">
+    <nav aria-label="Workspace toolbar" className="flex items-center justify-between gap-1 sm:gap-2 w-full min-w-0 max-w-full h-full select-none overflow-visible flex-nowrap">
       {/* Workspace Brand & Interactive Workspace Pill */}
-      <div className="flex items-center gap-2 sm:gap-4 min-w-0 shrink flex-1 overflow-hidden flex-nowrap">
+      <div className="flex items-center gap-1.5 sm:gap-3 min-w-0 shrink flex-1 overflow-hidden flex-nowrap">
         {/* Brand Logo & Name */}
         <Link
           href="/"
-          className="group flex items-center gap-2 shrink-0 cursor-pointer no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] rounded-lg touch-manipulation flex-nowrap"
+          className="group flex items-center gap-2 shrink-0 cursor-pointer no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] rounded-lg touch-manipulation flex-nowrap min-h-11 min-w-9 sm:min-h-9 sm:min-w-9 justify-center sm:justify-start"
           title="FileShare Home"
         >
           <div className="w-8 h-8 rounded-xl overflow-hidden p-[1.5px] bg-[var(--accent-primary)] shadow-xs transition-opacity group-hover:opacity-90 shrink-0">
@@ -129,9 +129,9 @@ export function SlugBar({ slug, isProtected, token, onLockClick, onToggleFilePan
           onClick={() => setShowRenameModal(true)}
           title={`Edit workspace: ${slug}`}
           aria-label={`Workspace slug: ${slug}. Click to rename or manage.`}
-          className="glass-layer-2 group/pill flex items-center gap-2 h-10 px-2 sm:px-4 rounded-xl hover:bg-[var(--bg-card-hover)] hover:border-[var(--accent-primary)]/50 active:scale-95 transition-colors cursor-pointer min-w-0 shrink max-w-full touch-manipulation flex-nowrap"
+          className="glass-layer-2 group/pill flex items-center gap-1.5 sm:gap-2 min-h-11 sm:min-h-9 h-11 sm:h-9 px-2 sm:px-3.5 rounded-xl hover:bg-[var(--bg-card-hover)] hover:border-[var(--accent-primary)]/50 active:scale-95 transition-colors cursor-pointer min-w-0 shrink max-w-full touch-manipulation flex-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
         >
-          <span className="text-xs sm:text-sm font-semibold text-[var(--text-main)] group-hover/pill:text-[var(--accent-primary)] truncate max-w-[72px] min-[360px]:max-w-[104px] min-[400px]:max-w-[144px] min-[440px]:max-w-[184px] sm:max-w-[264px] font-mono tracking-tight transition-colors min-w-0">
+          <span className="text-xs sm:text-sm font-semibold text-[var(--text-main)] group-hover/pill:text-[var(--accent-primary)] truncate max-w-[3.5rem] min-[360px]:max-w-[5.5rem] min-[400px]:max-w-[8.5rem] sm:max-w-[16rem] font-mono tracking-tight transition-colors min-w-0">
             {slug}
           </span>
           <Pencil size={12} className="text-[var(--text-muted)] group-hover/pill:text-[var(--accent-primary)] transition-colors shrink-0" aria-hidden="true" />
@@ -139,22 +139,22 @@ export function SlugBar({ slug, isProtected, token, onLockClick, onToggleFilePan
       </div>
 
       {/* Header Actions Toolbar */}
-      <div className="flex items-center gap-2 shrink-0 ml-auto flex-nowrap" role="toolbar" aria-label="Workspace actions">
-        {/* Liquid Favorite Toggle */}
+      <div className="flex items-center gap-1 sm:gap-2 shrink-0 ml-auto flex-nowrap" role="toolbar" aria-label="Workspace actions">
+        {/* Desktop Liquid Favorite Toggle (available inside More Menu on narrow <640px screens to prevent 320px overflow) */}
         <LiquidFavoriteButton
           active={isFavorite}
           onToggle={handleToggleFavorite}
           size="md"
           ariaLabel={isFavorite ? "Remove workspace from favorites" : "Favorite workspace"}
           title={isFavorite ? "Favorited space" : "Favorite this space"}
-          className="glass-layer-2 rounded-xl"
+          className="glass-layer-2 hidden sm:inline-flex rounded-xl"
         />
 
         {/* Desktop QR Code Button */}
         <button
           type="button"
           onClick={() => setShowQR(true)}
-          className="glass-layer-2 hidden sm:flex h-10 w-10 items-center justify-center shrink-0 rounded-xl text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-card-hover)] active:scale-95 transition-colors cursor-pointer touch-manipulation flex-nowrap"
+          className="glass-layer-2 hidden sm:flex h-9 w-9 items-center justify-center shrink-0 rounded-xl text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-card-hover)] active:scale-95 transition-colors cursor-pointer touch-manipulation flex-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
           title="Show workspace QR code"
           aria-label="Show workspace QR code"
         >
@@ -166,7 +166,7 @@ export function SlugBar({ slug, isProtected, token, onLockClick, onToggleFilePan
           type="button"
           onClick={copyLink}
           className={`
-            h-10 w-10 sm:w-auto px-0 sm:px-4 flex items-center justify-center gap-2 rounded-xl text-xs font-medium active:scale-95 transition-colors border cursor-pointer shrink-0 touch-manipulation flex-nowrap
+            min-h-11 min-w-11 h-11 w-11 sm:min-h-9 sm:min-w-0 sm:h-9 sm:w-auto px-0 sm:px-3.5 flex items-center justify-center gap-2 rounded-xl text-xs font-medium active:scale-95 transition-colors border cursor-pointer shrink-0 touch-manipulation flex-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]
             ${copied
               ? "bg-[var(--status-success-bg)] text-[var(--status-success-text)] border-[var(--status-success-border)]"
               : "glass-layer-2 text-[var(--text-main)] hover:bg-[var(--bg-card-hover)]"
@@ -190,7 +190,7 @@ export function SlugBar({ slug, isProtected, token, onLockClick, onToggleFilePan
           title={isProtected ? "This space is locked. Click to manage its password." : "Add a password. Only people who know it can open this space."}
           aria-label={isProtected ? "Locked. Manage workspace password" : "Lock. Add a workspace password"}
           className={`
-            h-10 w-10 sm:w-auto px-0 sm:px-4 flex items-center justify-center gap-2 rounded-xl text-xs font-medium transition-colors border cursor-pointer shrink-0 touch-manipulation flex-nowrap
+            min-h-11 min-w-11 h-11 w-11 sm:min-h-9 sm:min-w-0 sm:h-9 sm:w-auto px-0 sm:px-3.5 flex items-center justify-center gap-2 rounded-xl text-xs font-medium transition-colors border cursor-pointer shrink-0 touch-manipulation flex-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]
             ${isProtected
               ? "bg-[var(--badge-bg)] text-[var(--badge-text)] border-[var(--badge-border)] hover:brightness-105"
               : "glass-layer-2 text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-card-hover)]"
@@ -210,7 +210,7 @@ export function SlugBar({ slug, isProtected, token, onLockClick, onToggleFilePan
           href="https://github.com/sandeshPatel06/file-share"
           target="_blank"
           rel="noopener noreferrer"
-          className="glass-layer-2 hidden md:flex h-10 w-10 items-center justify-center shrink-0 rounded-xl hover:bg-[var(--bg-card-hover)] transition-colors cursor-pointer touch-manipulation flex-nowrap"
+          className="glass-layer-2 hidden md:flex h-9 w-9 items-center justify-center shrink-0 rounded-xl hover:bg-[var(--bg-card-hover)] transition-colors cursor-pointer touch-manipulation flex-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
           title="View GitHub repository"
           aria-label="View GitHub repository"
         >
@@ -231,7 +231,7 @@ export function SlugBar({ slug, isProtected, token, onLockClick, onToggleFilePan
           aria-label="Help, keyboard shortcuts, and privacy"
           aria-expanded={showMoreMenu}
           title="Help and privacy"
-          className="glass-layer-2 hidden sm:flex h-10 w-10 items-center justify-center shrink-0 rounded-xl text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-card-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]"
+          className="glass-layer-2 hidden sm:flex h-9 w-9 items-center justify-center shrink-0 rounded-xl text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-card-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] cursor-pointer"
         >
           <CircleHelp size={16} aria-hidden="true" />
         </button>
@@ -256,7 +256,7 @@ export function SlugBar({ slug, isProtected, token, onLockClick, onToggleFilePan
             aria-label="More workspace tools"
             aria-expanded={showMoreMenu}
             title="More workspace tools"
-            className="glass-layer-2 h-10 w-10 flex items-center justify-center shrink-0 rounded-xl text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-card-hover)] active:scale-95 transition-colors cursor-pointer touch-manipulation flex-nowrap"
+            className="glass-layer-2 min-h-11 min-w-11 h-11 w-11 flex items-center justify-center shrink-0 rounded-xl text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-card-hover)] active:scale-95 transition-colors cursor-pointer touch-manipulation flex-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
           >
             <MoreVertical size={16} aria-hidden="true" />
           </button>
@@ -271,8 +271,20 @@ export function SlugBar({ slug, isProtected, token, onLockClick, onToggleFilePan
                 open={showMoreMenu}
                 anchorRef={moreMenuButtonRef}
                 placement="bottom-end"
-                className="glass-layer-3 w-48 max-w-[calc(100vw-1rem)] rounded-xl p-2 flex flex-col gap-1 text-xs font-medium z-[62]"
+                className="glass-layer-3 w-52 max-w-[calc(100vw-1rem)] rounded-xl p-2 flex flex-col gap-1 text-xs font-medium z-[62]"
               >
+                <div
+                  onClick={handleToggleFavorite}
+                  className="flex items-center justify-between px-4 py-1.5 rounded-lg hover:bg-[var(--bg-card-hover)] min-h-11 transition-colors cursor-pointer"
+                >
+                  <span className="text-[var(--text-main)]">{isFavorite ? "Favorited Space" : "Favorite Space"}</span>
+                  <LiquidFavoriteButton
+                    active={isFavorite}
+                    onToggle={handleToggleFavorite}
+                    size="sm"
+                    ariaLabel={isFavorite ? "Remove workspace from favorites" : "Favorite workspace"}
+                  />
+                </div>
                 <button
                   type="button"
                   onClick={() => {
@@ -280,12 +292,12 @@ export function SlugBar({ slug, isProtected, token, onLockClick, onToggleFilePan
                     setShowQR(true);
                   }}
                   aria-label="Show QR code"
-                  className="w-full text-left px-4 py-2 rounded-lg hover:bg-[var(--bg-card-hover)] flex items-center gap-2 text-[var(--text-main)] cursor-pointer min-h-10 transition-colors"
+                  className="w-full text-left px-4 py-2 rounded-lg hover:bg-[var(--bg-card-hover)] flex items-center gap-2 text-[var(--text-main)] cursor-pointer min-h-11 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                 >
                   <QrCode size={16} className="text-[var(--accent-primary)] shrink-0" aria-hidden="true" />
                   <span>Show QR Code</span>
                 </button>
-                <div className="flex items-center justify-between px-4 py-2 rounded-lg hover:bg-[var(--bg-card-hover)] min-h-10 transition-colors">
+                <div className="flex items-center justify-between px-4 py-1.5 rounded-lg hover:bg-[var(--bg-card-hover)] min-h-11 transition-colors">
                   <span className="text-[var(--text-main)]">Theme Mode</span>
                   <ThemeToggle />
                 </div>
@@ -293,13 +305,13 @@ export function SlugBar({ slug, isProtected, token, onLockClick, onToggleFilePan
                   href="https://github.com/sandeshPatel06/file-share"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full text-left px-4 py-2 rounded-lg hover:bg-[var(--bg-card-hover)] flex items-center gap-2 text-[var(--text-main)] cursor-pointer min-h-10 transition-colors"
+                  className="w-full text-left px-4 py-2 rounded-lg hover:bg-[var(--bg-card-hover)] flex items-center gap-2 text-[var(--text-main)] cursor-pointer min-h-11 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src="/github-icon.svg" alt="" width={16} height={16} className="w-4 h-4 object-contain shrink-0" />
                   <span>GitHub Project</span>
                 </a>
-                <div className="border-t border-[var(--border-color)] my-2" />
+                <div className="border-t border-[var(--border-color)] my-1" />
                 <HelpLinks onNavigate={() => setShowMoreMenu(false)} />
               </FloatingMenu>
             </>
@@ -315,7 +327,7 @@ export function SlugBar({ slug, isProtected, token, onLockClick, onToggleFilePan
             title={filePanelOpen ? "Close Files" : "Open Files"}
             aria-label={filePanelOpen ? "Close Files" : "Open Files"}
             className={`
-              h-10 w-10 flex items-center justify-center shrink-0 rounded-xl border transition-colors cursor-pointer touch-manipulation flex-nowrap
+              min-h-11 min-w-11 h-11 w-11 sm:min-h-9 sm:min-w-9 sm:h-9 sm:w-9 flex items-center justify-center shrink-0 rounded-xl border transition-colors cursor-pointer touch-manipulation flex-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]
               ${filePanelOpen
                 ? "bg-[var(--accent-primary)]/15 text-[var(--accent-primary)] border-[var(--accent-primary)]/40 hover:bg-[var(--accent-primary)]/25"
                 : "glass-layer-2 text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-card-hover)]"

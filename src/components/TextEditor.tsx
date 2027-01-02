@@ -95,7 +95,9 @@ const SLASH_OPTIONS = [
   { id: "ul", icon: <List size={14} />, label: "Bulleted list", insert: "- " },
   { id: "ol", icon: <ListOrdered size={14} />, label: "Numbered list", insert: "1. " },
   { id: "quote", icon: <Quote size={14} />, label: "Blockquote", insert: "> " },
+  { id: "alert", icon: <AlertTriangle size={14} />, label: "Callout Note", insert: "> [!NOTE]\n> " },
   { id: "code", icon: <Code size={14} />, label: "Code block", insert: "```\n\n```" },
+  { id: "math", icon: <Sparkles size={14} />, label: "Math block", insert: "$$\nE = mc^2\n$$" },
   { id: "table", icon: <Table size={14} />, label: "Table", insert: "| Header 1 | Header 2 |\n| :--- | :--- |\n| Cell 1 | Cell 2 |\n" },
 ];
 

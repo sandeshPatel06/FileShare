@@ -5,6 +5,7 @@
  */
 
 import { getAllArticles } from "@/lib/articles";
+import { AUTHOR } from "@/lib/author";
 import { INTENT_LANDINGS } from "@/lib/intentLandings";
 import { getAppUrl } from "@/lib/seo";
 
@@ -38,7 +39,7 @@ export function getLatestArticleIsoDate(): string {
   const articles = getAllArticles();
   let latestMs = new Date(STATIC_GUIDE_UPDATED_ISO).getTime();
   for (const article of articles) {
-    const parsed = new Date(article.date).getTime();
+    const parsed = new Date(article.updatedAt || article.date).getTime();
     if (!Number.isNaN(parsed) && parsed > latestMs) {
       latestMs = parsed;
     }
@@ -105,6 +106,18 @@ export function getStaticPageEntries(): SitemapUrlEntry[] {
       ],
     },
     {
+      loc: `${appUrl}${AUTHOR.path}`,
+      lastmod: latestArticleIso,
+      changefreq: "monthly",
+      priority: "0.8",
+      images: [
+        {
+          loc: `${appUrl}${AUTHOR.path}/opengraph-image`,
+          title: `${AUTHOR.name} (@${AUTHOR.githubUsername}) — FileShare Author`,
+        },
+      ],
+    },
+    {
       loc: `${appUrl}/contact`,
       lastmod: STATIC_LEGAL_UPDATED_ISO,
       changefreq: "monthly",
@@ -151,7 +164,7 @@ export function getStaticPageEntries(): SitemapUrlEntry[] {
 export function getPostEntries(): SitemapUrlEntry[] {
   const appUrl = getAppUrl();
   return getAllArticles().map((article) => {
-    const parsed = new Date(article.date);
+    const parsed = new Date(article.updatedAt || article.date);
     const lastmod = Number.isNaN(parsed.getTime())
       ? STATIC_GUIDE_UPDATED_ISO
       : parsed.toISOString();

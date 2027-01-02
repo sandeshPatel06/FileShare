@@ -20,16 +20,20 @@
 - [Workspace Sharing for Workshops and Classrooms](https://filesp.pages.dev/for-workshops): Fast attendee access via short memorable URLs and QR codes.
 - [Lightweight Alternative to HackMD](https://filesp.pages.dev/hackmd-alternative): Comparison for ephemeral no-account Markdown sessions.
 
-## Engineering Articles
+## Engineering Articles & Author
 
-- [Remote Team Note-Taking: 5 Rules](https://filesp.pages.dev/resources/best-practices-collaborative-note-taking): Eliminating documentation debt in distributed engineering teams.
-- [Zero-Login Collaboration & Security](https://filesp.pages.dev/resources/security-without-sign-ups-anonymous-collaboration): Practical access boundaries and password protection for no-account spaces.
-- [500 MB Transfers Without Email Limits](https://filesp.pages.dev/resources/sharing-large-files-without-account): Bypassing email caps using streamed workspace vaults.
-- [Phone-to-PC Transfer by QR Code](https://filesp.pages.dev/resources/qr-code-cross-device-transfers-phone-to-pc): Cross-device file and note handoffs.
-- [Developer Markdown & Mermaid Guide](https://filesp.pages.dev/resources/markdown-guide-developers): GFM tables, code blocks, checklists, and live flowcharts.
-- [Online Notepad vs. Docs: When to Use](https://filesp.pages.dev/resources/temporary-workspace-vs-traditional-cloud-drives): Choosing lightweight temporary links over permanent folders.
-- [Remote Collaboration Tools Compared](https://filesp.pages.dev/resources/collaborative-tools-comparison): Comparing browser scratchpads and team suites.
-- [Mermaid Diagrams for Architects](https://filesp.pages.dev/resources/visualizing-architecture-mermaid-diagrams): Embedding flowcharts, sequence diagrams, and state machines in Markdown.
+- [Author Profile: SANDESH-PATEL (@sandeshPatel06)](https://filesp.pages.dev/author/sandeshPatel06): Verified GitHub profile, public repositories, and published FileShare engineering articles.
+- [Shared Note-Taking Without Edit Collisions](https://filesp.pages.dev/resources/best-practices-collaborative-note-taking): Organizing live shared Markdown notes across teams under last-write-wins SSE sync.
+- [Share Large Files Without Email Caps](https://filesp.pages.dev/resources/secure-file-sharing-without-email): SMTP attachment limits, Base64 +33% payload overhead (RFC 2045), and 500 MB streaming vaults.
+- [Markdown Reference: GFM, Math & Mermaid](https://filesp.pages.dev/resources/markdown-guide-developers): CommonMark, GitHub Flavored Markdown tables & task lists, alerts, KaTeX formulas, and Mermaid diagrams.
+- [Link-Based Sharing: Privacy & Threat Models](https://filesp.pages.dev/resources/privacy-first-file-sharing-2026): Bearer-link access vs account drives, bcrypt cost 12 locks, sessionStorage JWTs, and non-E2E limits.
+- [Temporary Workspaces for Sprints & Workshops](https://filesp.pages.dev/resources/organize-temporary-workspaces): Slash commands, local Markdown cleanup, bundled file drops, and ZIP exports before 30-day pruning.
+- [Disposable Workspaces vs. Notion & Confluence](https://filesp.pages.dev/resources/collaborative-tools-comparison): Honest trade-offs by document lifespan, permissions, and revision history.
+- [Pre-Share Hygiene for Temporary File Links](https://filesp.pages.dev/resources/temporary-links-security-guide): Stripping image EXIF metadata, excluding secrets before archiving, and safe QR handoffs.
+- [5 Everyday Shared Workspace Workflows](https://filesp.pages.dev/resources/productivity-workflows-shared-docs): Phone-to-PC QR transfers, pairing notes, classroom packs, and incident checklists.
+- [Stream 500 MB Uploads & PKZIP in Node.js](https://filesp.pages.dev/resources/streaming-zip-archives-and-large-uploads-nodejs): Busboy multipart streaming and dynamic PKZIP STORE archives with Data Descriptors over Web ReadableStream.
+- [SSE vs. WebSockets for Real-Time Sync](https://filesp.pages.dev/resources/sse-vs-websockets-realtime-sync-architecture): EventSource multiplexing, proxy buffering headers, local-edit guards, and scaling boundaries.
+- [Memorable Three-Word URL Slugs Architecture](https://filesp.pages.dev/resources/human-readable-workspace-slugs-collision-prevention): Readable adjective-noun-noun combinations, TTL-LRU caches, and batched SQL collision checks.
 
 ## Policies & Expanded Documentation
 

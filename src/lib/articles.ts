@@ -1,818 +1,996 @@
+import { AUTHOR } from "@/lib/author";
+
+export interface ArticleReference {
+  title: string;
+  publisher: string;
+  url: string;
+}
+
 export interface Article {
   slug: string;
   title: string;
   seoTitle: string;
   description: string;
   date: string;
+  publishedAt: string;
+  updatedAt: string;
   readTime: string;
   category: "Collaboration" | "Security" | "Productivity" | "Developer Tools";
   author: string;
+  authorSlug: string;
+  keywords: string[];
+  references: ArticleReference[];
   wordCount: number;
-  content: string; // Markdown formatted
+  content: string;
 }
 
-export const ARTICLES: Article[] = [
+type ArticleSeed = Omit<Article, "author" | "authorSlug" | "wordCount">;
+
+function countMarkdownWords(markdown: string): number {
+  const plain = markdown
+    .replace(/```[\s\S]*?```/g, (block) => block.replace(/```[^\n]*/g, " "))
+    .replace(/`([^`]+)`/g, " $1 ")
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/[#>*_|~$=-]+/g, " ");
+  const matches = plain.trim().match(/\S+/g);
+  return matches ? matches.length : 0;
+}
+
+const ARTICLE_SEEDS: ArticleSeed[] = [
   {
     slug: "best-practices-collaborative-note-taking",
-    title: "Best Practices for Real-Time Collaborative Note-Taking in Remote Teams",
-    seoTitle: "Remote Team Note-Taking: 5 Rules",
-    description: "Discover proven strategies to eliminate documentation debt, prevent editing collisions, and foster effective asynchronous communication across distributed software engineering teams.",
-    date: "September 24, 2026",
-    readTime: "7 min read",
+    title: "How to Organize Shared Online Notes Across Teams Without Overwriting Each Other",
+    seoTitle: "Shared Note-Taking Without Edit Collisions",
+    description:
+      "Practical conventions for structuring live shared Markdown notes using Server-Sent Events sync, heading partitioning, interactive task checklists, and temporary cleanup.",
+    date: "January 2, 2027",
+    publishedAt: "2027-01-02T00:00:00.000Z",
+    updatedAt: "2027-01-02T00:00:00.000Z",
+    readTime: "6 min read",
     category: "Collaboration",
-    author: "Sandesh Patel",
-    wordCount: 1280,
+    keywords: [
+      "collaborative note-taking",
+      "shared online notepad",
+      "live Markdown sync",
+      "avoid edit collisions",
+    ],
+    references: [
+      {
+        title: "HTML Standard §9.2 Server-Sent Events",
+        publisher: "WHATWG",
+        url: "https://html.spec.whatwg.org/multipage/server-sent-events.html",
+      },
+      {
+        title: "GitHub Flavored Markdown Specification",
+        publisher: "GitHub",
+        url: "https://github.github.com/gfm/",
+      },
+      {
+        title: "FileShare Source Code (usePageContent & events API)",
+        publisher: "GitHub — sandeshPatel06/FileShare",
+        url: "https://github.com/sandeshPatel06/FileShare",
+      },
+    ],
     content: `
-## The Reality of Collaborative Documentation in Remote Work
+## Why Shared Scratchpads Break Down Without Structure
 
-Distributed software teams face an insidious productivity killer: fragmented communication and documentation chaos. When team members work across multiple time zones, reliance on static documents, ephemeral Slack threads, and unorganized email chains creates knowledge silos. Real-time collaborative note-taking has transformed from a convenience into the central nervous system of high-performing engineering groups.
+Instant shared notepads remove signup friction, which makes them useful during standups, pairing calls, and short workshops. Without a shared structure, though, concurrent editors collide on the same lines and turn temporary scratchpads into unreadable dumps.
 
-However, simply opening a blank document and inviting ten engineers does not guarantee alignment. Without established conventions, collaborative spaces degrade into unstructured dumping grounds where crucial design decisions get buried and outdated notes mislead teammates.
-
----
-
-## 1. Establish the "Single Active Scratchpad" Pattern
-
-One common failure mode in remote sprint rituals—such as daily standups, backlog grooming, and architecture reviews—is having multiple attendees take fragmented personal notes. 
-
-Instead, adopt the **Single Active Scratchpad** convention:
-- **Designate a Designated Scribe per Meeting:** Rotate this role among team members. The scribe captures key takeaways, architectural decisions, and explicit action items in real-time.
-- **Project the Live Workspace:** In video calls, share the live workspace URL so every attendee can view updates synchronously as they are typed.
-- **Enable Silent Contributions:** Remote meetings often favor dominant voices. A live shared note allows introverted engineers or non-native speakers to type questions, link code references, or add edge cases without interrupting the speaker.
+In FileShare, workspace notes synchronize over Server-Sent Events (SSE) rather than character-by-character CRDT merging. Understanding how edits propagate makes it straightforward to avoid accidental overwrites.
 
 ---
 
-## 2. Structure Before Content: The 3-Tier Meeting Note Framework
+## 1. Understand Last-Write-Wins Sync Boundaries
 
-To keep notes scannable and immediately useful post-meeting, standardize on a predictable three-tier visual hierarchy:
+In FileShare's actual editor pipeline:
 
-### Tier 1: Context & Meta-Information
-Always open a collaborative session by recording the fundamental metadata:
+1. Changes typed in the browser are saved with a debounced \`PATCH /api/pages/[slug]/content\` request (up to 500,000 characters per workspace).
+2. The server persists the text to SQLite, PostgreSQL, or memory fallback and broadcasts a \`content_updated\` event on \`GET /api/pages/[slug]/events\`.
+3. Connected tabs apply incoming updates unless the local user typed within the past **2,500 ms** (\`lastLocalEditAt\` guard in \`usePageContent\`).
+
+> [!IMPORTANT]
+> Because persistence follows a **last-write-wins** model rather than Operational Transformation (OT) or Conflict-free Replicated Data Types (CRDTs), two people typing into the exact same paragraph simultaneously can overwrite one another once the 2.5-second window expires.
+
+---
+
+## 2. Partition Shared Documents by Top-Level Headings
+
+The simplest way to eliminate overwrite conflicts is spatial separation:
+
+- **Assign one \`##\` heading per person or topic** before anyone starts writing.
+- **Keep a designated summary section at the top** edited by one facilitator during calls.
+- **Append feedback below, not inline:** Use blockquotes (\`>\`) or GitHub-style callouts (\`> [!NOTE]\`) beneath someone else's section instead of rewriting their sentence while they edit.
+
 \`\`\`markdown
-# [Sprint 42] Architecture Review: Real-Time Sync Invalidation
-- **Date & Time:** 2026-09-24 14:00 UTC
-- **Facilitator:** @alex | **Scribe:** @jordan
-- **Participants:** Alex, Jordan, Mei, Priya, Carlos
-- **Primary Objective:** Finalize Redis Pub/Sub vs. SSE broadcast topology
+## Architecture Options (Draft — Facilitator)
+Summary of the database decision for this sprint.
+
+### Frontend Checklist (Assigned Section)
+- [ ] Verify split-pane keyboard shortcut on mobile
+- [x] Export updated Markdown draft
 \`\`\`
 
-### Tier 2: The Working Discussion (Raw Captures)
-During active debate, capture ideas with bulleted lists. Group thoughts by thematic component rather than chronological transcript. Focus on *why* certain tradeoffs were accepted or rejected:
-- **Option A (WebSockets):** Bi-directional, lower client CPU overhead for continuous uploads, but complex connection multiplexing behind load balancers.
-- **Option B (Server-Sent Events + HTTP POST):** Unidirectional server push, natively handles reconnects with standard HTTP caching proxies. Chosen for initial MVP rollout.
-
-### Tier 3: Actionable Commitments & Ownership
-Never end a session with ambiguous "to-do" lists. Every action item must feature explicit ownership, deadline, and verification criteria:
-- [ ] **@mei** — Benchmark SSE connection saturation on 4-core staging droplet by Friday.
-- [ ] **@alex** — Draft schema migration spec for SQLite fallback cascades by Monday EOD.
-
 ---
 
-## 3. Leverage Visual Communication with Live Diagrams
+## 3. Use Interactive Task Lists and Diagrams Directly in Notes
 
-A diagram often replaces hundreds of ambiguous words. Modern engineering scratchpads support live diagramming via Mermaid syntax directly in the document flow. Rather than taking screenshots in separate diagram software and pasting stale PNGs, maintain declarative diagram definitions alongside the explanatory text:
+Instead of opening separate checklist apps or pasting screenshots that go stale minutes later, keep decisions and state inside the shared Markdown note itself:
+
+- **Task Checklists (\`- [ ]\`):** In FileShare's live preview, clicking a task checkbox updates the underlying Markdown line cleanly so anyone watching sees progress immediately.
+- **Mermaid Diagrams:** Fenced \`\`\`mermaid\`\` code blocks render sequence and flow diagrams inline alongside written specs.
 
 \`\`\`mermaid
 sequenceDiagram
-  autonumber
-  participant User as Client Browser
-  participant Edge as API Gateway
-  participant SSE as Event Broker
-  participant DB as Workspace Vault
+  participant BrowserA as Editor Tab A
+  participant API as PATCH /content
+  participant Broker as SSE Event Stream
+  participant BrowserB as Viewer Tab B
 
-  User->>Edge: POST /api/pages/sprint-notes/update
-  Edge->>DB: Atomic write to workspace database
-  DB-->>Edge: Commit ACK
-  Edge->>SSE: Publish invalidation broadcast
-  SSE-->>User: Stream SSE payload to active subscribers
+  BrowserA->>API: Save Markdown payload
+  API->>Broker: Emit content_updated
+  Broker-->>BrowserB: Push update via EventSource
 \`\`\`
 
-When teammates see diagrams rendered live, misunderstandings about message flows, schema dependencies, and API boundaries are caught immediately during discussion rather than during pull request reviews.
+---
+
+## 4. Keep Notes and Supporting Files in One Link
+
+When a meeting note references a PDF specification, screenshot, or dataset, dropping the file into the same workspace's file vault prevents teammates from hunting through old emails or chat threads. Remember that each uploaded file can be up to **500 MB** and must pass FileShare's MIME allowlist.
 
 ---
 
-## 4. Tackle Editing Collisions with Modular Document Sectioning
+## 5. Export Durable Work Before the 30-Day Cleanup Window
 
-In real-time workspaces with multiple concurrent typists, editing the exact same sentence creates cursor fighting and cognitive friction. To maintain smooth collaboration:
-1. **Partition by Headers:** When five people are writing simultaneously, assign each person an explicit heading or subsection (e.g., *Frontend Impact*, *Database Migrations*, *DevOps Considerations*).
-2. **Use Markdown Blockquotes for Inline Feedback:** Rather than modifying someone else's draft in progress, insert a blockquote immediately below their paragraph:
-   > **Note from Security Review:** Ensure this endpoint enforces rate limiting of 60 req/min per IP to prevent exhaustion attacks.
-3. **Use Markdown Task Checkboxes for Live Status:** Use \`- [ ]\` and \`- [x]\` syntax so anyone on the team can visibly check off items as deployment steps proceed in real-time.
+Temporary workspaces are built for active sessions, not permanent documentation archives:
 
----
+- **Inactive workspaces older than 30 days are pruned** by FileShare's background retention sweep (\`src/lib/retention.ts\`).
+- Workspaces are **not end-to-end encrypted**, and unprotected workspace links can be opened by anyone who knows the URL slug.
+- At the end of a session, export clean notes via Markdown or download the full workspace archive (\`/api/pages/[slug]/files/zip?includeNotes=1\`) into version control or permanent storage.
 
-## 5. Post-Session Archival and Ephemeral Hygiene
-
-Not every note needs to be preserved forever. In fact, keeping every ephemeral scratchpad indefinitely clutters search indexes and confuses onboarding engineers with outdated context.
-- **Ephemeral Scratchpads:** Use disposable workspaces for ad-hoc debugging sessions, pairing calls, and temporary link drops. Once the task is completed and conclusions are merged into git repositories, let the scratchpad retire.
-- **Durable Documentation:** Export finalized notes to permanent version-controlled repositories (e.g., markdown files committed directly to git alongside the source code).
-
-By pairing frictionless, instant workspaces with disciplined structural conventions, distributed engineering teams can turn collaborative note-taking into a strategic competitive advantage.
+For more syntax tips or to start a shared session immediately, see the [Shared Online Notepad guide](/shared-online-notepad) and the [User Guide](/guide#section-5).
     `,
   },
   {
     slug: "secure-file-sharing-without-email",
-    title: "How to Securely Share Large Files Without Clunky Email Attachments",
-    seoTitle: "Share Large Files Securely Without Email",
-    description: "Learn why email attachments fail modern security and performance requirements, and explore zero-friction, encrypted file vault strategies for moving up to 500MB securely.",
-    date: "September 20, 2026",
+    title: "Why Email Attachments Fail Over 25 MB and How Streaming File Vaults Solve It",
+    seoTitle: "Share Large Files Without Email Caps",
+    description:
+      "Technical breakdown of SMTP attachment limits, RFC 2045 Base64 payload expansion (+33%), and how streaming multipart uploads handle up to 500 MB per file cleanly.",
+    date: "January 2, 2027",
+    publishedAt: "2027-01-02T00:00:00.000Z",
+    updatedAt: "2027-01-02T00:00:00.000Z",
     readTime: "6 min read",
     category: "Security",
-    author: "Sandesh Patel",
-    wordCount: 1150,
+    keywords: [
+      "share large files without email",
+      "email attachment size limit",
+      "base64 overhead RFC 2045",
+      "streaming file upload 500MB",
+    ],
+    references: [
+      {
+        title: "RFC 2045 §6.8 Base64 Content-Transfer-Encoding",
+        publisher: "IETF",
+        url: "https://www.rfc-editor.org/rfc/rfc2045.html",
+      },
+      {
+        title: "RFC 9110 HTTP Semantics §14 Range Requests",
+        publisher: "IETF",
+        url: "https://www.rfc-editor.org/rfc/rfc9110.html",
+      },
+      {
+        title: "Backblaze B2 S3-Compatible API Documentation",
+        publisher: "Backblaze",
+        url: "https://www.backblaze.com/docs/cloud-storage-s3-compatible-api",
+      },
+    ],
     content: `
-## The Crisis of Email Attachments in Modern Workflows
+## Why Email Fails for Larger Assets
 
-Email was designed in an era when text-based memos and minuscule plain-text messages made up the entirety of digital office communication. Yet decades later, professionals across industries still attempt to send multi-gigabyte build artifacts, high-resolution design mocks, raw database dumps, and multi-file archives through email attachments.
+Most email providers reject attachments larger than **20 MB to 25 MB**, and even a 15 MB binary file inflates during mail transport. Under **RFC 2045 (§6.8)**, MIME converts every 3 binary bytes (24 bits) into 4 US-ASCII characters (32 bits), increasing raw payload size by **33.33%**—and closer to **36–37%** once 76-character line-break CRLF sequences are added.
 
-This practice is not only frustrating due to arbitrary 25MB attachment limits, but it also creates severe security and governance vulnerabilities:
-1. **Unencrypted In-Transit Exposure:** While modern email providers use TLS between major servers, email hops through relay agents and rests unencrypted on intermediate backup mail spools.
-2. **Permanent Inadvertent Archival:** When you email a sensitive file to five stakeholders, that file now exists in six distinct sent/inbox folders, smartphone local caches, and corporate backup tapes with zero access revocation.
-3. **Bandwidth Inefficiency:** Email systems encode binary files using base64 ASCII encoding, which inflates file size by approximately 33%, consuming extra network bandwidth and server storage.
+Beyond payload inflation, attaching a file to email creates copies across sender outboxes, relay spools, and every recipient device, with no practical way to delete copies or update the file after hitting Send.
 
 ---
 
-## Modern Alternative: URL-Based Disposable File Vaults
+## How Link-Based Streaming File Vaults Differ
 
-URL-based file vaults provide an elegant solution to the attachment dilemma. Instead of pushing bloated binary files through mail transport agents, the sender uploads the file to a secure, dedicated storage bucket and shares a single lightweight link with the recipient.
+A URL-based workspace stores one copy of the file and distributes lightweight HTTPS links to recipients. In FileShare:
 
 \`\`\`
-Traditional Email Attachment:
-Sender [100MB File -> Base64 133MB] -> SMTP Relays -> 5 Inboxes [133MB x 5 = 665MB Stored Forever]
+Email Attachment:
+  20 MB ZIP -> Base64 (~26.7 MB+) -> Sent + N Recipient Mailboxes (Permanent Duplicates)
 
-URL Vault Strategy:
-Sender [100MB File] -> Encrypted S3/B2 Bucket [100MB] -> Recipient Downloads via HTTPS Link
+URL File Vault (FileShare):
+  Up to 500 MB Binary -> Multipart Stream (busboy) -> Local Disk / Optional Backblaze B2 -> Single HTTPS Link
 \`\`\`
 
-### Key Benefits of Vault-Based Distribution:
-- **Zero Registration Barriers:** Recipients do not need to register accounts, install software, or verify corporate single-sign-on just to download a single archive.
-- **Support for Large Payloads:** Modern vaults easily handle 500MB or larger files, streaming uploads directly to cloud storage engines without choking local server memory.
-- **Instant Revocation & Time Limits:** Senders can lock the workspace with a passphrase or purge the space once the recipient confirms download completion.
+### Actual Architecture in FileShare
+
+1. **Streaming Multipart Ingestion:** \`POST /api/pages/[slug]/files/upload\` streams incoming bytes via \`busboy\` directly to disk rather than buffering up to 500 MB inside Node.js heap memory.
+2. **Allowlist & Size Verification:** Uploads exceeding \`MAX_FILE_SIZE\` (500 MB) are terminated mid-stream, and MIME types are checked against \`ALLOWED_MIME_TYPES\` in \`src/lib/validators.ts\` before accepting the file.
+3. **Optional Object Storage & Range Downloads:** Files can mirror to S3-compatible **Backblaze B2**, and \`GET /api/uploads/[filename]\` supports **RFC 9110 HTTP Range requests** (\`206 Partial Content\`) so browsers can seek media and resume downloads cleanly.
 
 ---
 
-## 4 Principles for Secure File Sharing
+## Security Boundaries You Should Know
 
-When selecting or operating a file-sharing vault for project collaboration, ensure your workflow adheres to these four security benchmarks:
+> [!WARNING]
+> **FileShare is not end-to-end encrypted.** Transfers are protected in transit over HTTPS, and workspaces support an optional password lock, but the server stores and can read uploaded files and Markdown text.
 
-### 1. Enforce Transport-Layer Encryption and Modern Ciphers
-Ensure all transfers use HTTPS with TLS 1.3. Unencrypted HTTP endpoints leave binary streams vulnerable to man-in-the-middle sniffing, especially on public Wi-Fi networks in coffee shops, airports, and coworking offices.
+Follow these practical precautions whenever sharing larger files through a temporary link:
 
-### 2. Protect Workspaces with Strong Cryptographic Passphrases
-For sensitive proprietary data—such as financial ledgers, code repositories, or customer data exports—always lock your workspace with a passphrase before uploading. 
-- Ensure the vault uses modern password hashing (such as **bcrypt with 10+ rounds** or Argon2) to store access credentials.
-- Transmit the access passphrase through an out-of-band communication channel (e.g., tell the recipient the password over a phone call or encrypted messaging app, rather than pasting it in the same chat where you shared the link).
+| Risk Area | Recommended Practice |
+| :--- | :--- |
+| **Access control** | Enable a workspace password before uploading sensitive files, and share that passphrase in a separate channel from the URL. |
+| **Hidden file metadata** | Strip GPS/EXIF metadata from photos and omit \`.env\` or \`.git\` directories before archiving code into a ZIP. |
+| **Inline XSS scripts** | FileShare serves potentially executable MIME types (HTML, SVG, JS, XML) with \`Content-Disposition: attachment\` and \`Content-Security-Policy: sandbox\`. |
+| **Long-term retention** | Download important assets promptly. FileShare is designed for short-term exchange and prunes inactive spaces after 30 days. |
 
-### 3. Check for Ephemeral Storage Policies
-Sensitive files should not linger indefinitely on public servers. Choose platforms with transparent retention policies or manual deletion capabilities so that once a file transfer is complete, the data can be permanently erased from object storage buckets.
-
-### 4. Verify Chunked, Streamed Upload Pipelines
-Uploading a 400MB video or ISO file should never crash the browser or exhaust web server RAM. High-performance file vaults utilize streamed multipart uploads, piping binary data chunks directly from browser memory to scalable object storage (like Backblaze B2 or AWS S3) with SHA-256 checksum verification.
-
----
-
-## Summary Comparison: File Delivery Mechanisms
-
-| Feature | Email Attachments | Cloud Drives (Drive/Dropbox) | Instant File Vaults (FileShare) |
-| :--- | :--- | :--- | :--- |
-| **Max File Size** | 20MB – 25MB | 1GB+ | Up to 500MB |
-| **Recipient Sign-up** | Required for email | Mandatory account required | **Zero sign-up required** |
-| **Access Control** | None once sent | Permissions management | URL Slug + Bcrypt Passphrase |
-| **Storage Hygiene** | Clutters inbox forever | Permanent cloud storage | Ephemeral / Scratchpad |
-| **Bandwidth Overhead** | +33% Base64 inflation | Standard HTTPS | Direct streamed HTTPS |
-
-By transitioning routine file exchanges from bloated email attachments to secure, URL-driven file vaults, teams achieve faster delivery, better security, and cleaner communication.
+Need to send files across devices quickly? Explore [Share Large Files up to 500 MB](/share-large-files) or [Phone-to-PC Transfer by QR Code](/phone-to-pc-transfer).
     `,
   },
   {
     slug: "markdown-guide-developers",
-    title: "The Developer's Modern Markdown Handbook: From Syntax to Live Diagrams",
-    seoTitle: "Markdown Guide: Syntax & Mermaid",
-    description: "Master modern GitHub Flavored Markdown, syntax-highlighted code blocks, and interactive Mermaid.js architecture diagrams in real-time workspaces.",
-    date: "September 18, 2026",
-    readTime: "8 min read",
+    title: "Complete Markdown Reference for Shared Docs: CommonMark, GFM, Math & Mermaid",
+    seoTitle: "Markdown Reference: GFM, Math & Mermaid",
+    description:
+      "Developer guide covering CommonMark, GitHub Flavored Markdown tables and task lists, GitHub Alerts, KaTeX math formulas, syntax highlighting, and Mermaid diagrams.",
+    date: "January 2, 2027",
+    publishedAt: "2027-01-02T00:00:00.000Z",
+    updatedAt: "2027-01-02T00:00:00.000Z",
+    readTime: "7 min read",
     category: "Developer Tools",
-    author: "Sandesh Patel",
-    wordCount: 1350,
+    keywords: [
+      "Markdown guide developers",
+      "GitHub Flavored Markdown syntax",
+      "Mermaid diagrams Markdown",
+      "KaTeX Markdown equations",
+    ],
+    references: [
+      {
+        title: "CommonMark Specification 0.31.2",
+        publisher: "CommonMark",
+        url: "https://spec.commonmark.org/0.31.2/",
+      },
+      {
+        title: "GitHub Flavored Markdown (GFM) Specification",
+        publisher: "GitHub",
+        url: "https://github.github.com/gfm/",
+      },
+      {
+        title: "Mermaid Diagramming Documentation",
+        publisher: "Mermaid",
+        url: "https://mermaid.js.org/",
+      },
+      {
+        title: "KaTeX Supported TeX Functions",
+        publisher: "KaTeX",
+        url: "https://katex.org/docs/supported.html",
+      },
+    ],
     content: `
-## Why Markdown Continues to Dominate Developer Workflows
+## Why Plain-Text Markdown Scales Better Than Proprietary Rich Text
 
-Created by John Gruber and Aaron Swartz in 2004, Markdown remains the undisputed lingua franca of technical communication. While proprietary rich-text editors come and go with complex binary formats, plain-text Markdown delivers three immutable advantages:
-1. **Portability:** A \`.md\` document can be read on a terminal, rendered on GitHub, parsed by documentation engines, or transformed into static websites without vendor lock-in.
-2. **Speed & Focus:** Developers keep their hands on the home row. Formatting headers, bullet lists, and code blocks takes milliseconds without touching a mouse.
-3. **Diff-Friendly Version Control:** Because Markdown is plain text, git diffs display exact line-by-line changes clearly during pull requests.
+CommonMark (0.31.2) standardized Markdown's core parsing rules, and **GitHub Flavored Markdown (GFM)** added tables, task lists, strikethrough, and autolinks on top of it. Because the source stays plain text, documentation can move cleanly between terminal viewers, Git repositories, and browser workspaces without binary format lock-in.
 
-In modern collaborative workspaces like FileShare, Markdown is enhanced with real-time rendering, syntax highlighting, and live diagram compilation. Here is your comprehensive guide to mastering modern Markdown syntax.
+Below is the exact syntax supported in FileShare's live Markdown pipeline (\`MarkdownRenderer.tsx\`), covering standard formatting through diagrams and math.
 
 ---
 
-## 1. Structuring Documents with Clear Typography
+## 1. Headings, Checklists, and Links
 
-Clear documentation relies on predictable visual hierarchy. Use ATX-style headers with a space after the hash symbol:
-
-\`\`\`markdown
-# Top-Level Document Title (H1 — Use only once per document)
-## Major System Component or Chapter (H2)
-### Specific Subsystem or Feature (H3)
-#### Implementation Detail (H4)
-\`\`\`
-
-### Lists, Task Tracking, and Nested Items
-Markdown supports ordered, unordered, and interactive task checklists:
+Use one \`#\` through \`######\` with a leading space for headings. Inside GFM task lists, clicking checkboxes in FileShare's preview toggles \`- [ ]\` and \`- [x]\` directly in the workspace text:
 
 \`\`\`markdown
-### Sprint Deliverables
-- [x] Configure PostgreSQL read-replica cluster
-- [x] Implement JWT token verification middleware
-- [ ] Conduct load testing with 10,000 concurrent SSE subscribers
-  - [ ] Measure server memory saturation
-  - [ ] Profile SQLite write lock duration
+## Verification Checklist
+- [x] Validate JWT with \`jose\`
+- [ ] Run TypeScript check (\`tsc --noEmit\`)
+  - [ ] Confirm zero ESLint errors
 \`\`\`
+
+FileShare also turns \`[[workspace-slug]]\` into internal links to other workspaces, normalizing capitalization and spaces into valid lowercase hyphenated slugs.
 
 ---
 
-## 2. Code Blocks, Fencing, and Syntax Highlighting
+## 2. Tables with Column Alignment & Inline Formatting
 
-Inline code is enclosed with single backticks: \`const token = verifyJwt(header)\`.
-For multi-line snippets, use triple backticks with explicit language identifiers for accurate syntax highlighting:
+Control column alignment using colons inside the separator row:
+
+| Format | Alignment | Notes |
+| :--- | :---: | ---: |
+| Bold & Italic | Center | \`***emphasis***\` |
+| Highlights | Center | \`==highlighted==\` or \`<mark>\` |
+| Strikethrough | Center | \`~~deprecated~~\` |
+
+\`rehype-sanitize\` keeps table alignment attributes (\`align\`) and \`<mark>\` tags intact while stripping unsafe scripts and event handlers.
+
+---
+
+## 3. Fenced Code Blocks (Including \`c++\`, \`typescript\`, \`bash\`)
+
+FileShare uses \`rehype-highlight\` with support for multi-character language tags such as \`typescript\`, \`c++\`, \`bash\`, and \`json\`. Always pair FileShare API examples with the real \`jose\` library used in \`src/lib/jwt.ts\`:
 
 \`\`\`typescript
-import { NextRequest, NextResponse } from "next/server";
-import jwt from "jsonwebtoken";
+import { jwtVerify } from "jose";
 
-export async function middleware(req: NextRequest) {
-  const authHeader = req.headers.get("authorization");
-  if (!authHeader?.startsWith("Bearer ")) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
-  const token = authHeader.substring(7);
-  try {
-    const payload = jwt.verify(token, process.env.JWT_SECRET!);
-    return NextResponse.next();
-  } catch {
-    return NextResponse.json({ error: "Invalid token" }, { status: 403 });
-  }
+export async function verifyWorkspaceSession(token: string, expectedSlug: string) {
+  const secret = new TextEncoder().encode(process.env.JWT_SECRET!);
+  const { payload } = await jwtVerify(token, secret, { algorithms: ["HS256"] });
+  return payload.slug === expectedSlug;
 }
 \`\`\`
 
 ---
 
-## 3. Visual Architecture Modeling with Mermaid.js
+## 4. Callout Alerts, Collapsible Logs, and Footnotes
 
-Modern documentation tools eliminate the need for third-party drawing tools by compiling Mermaid markup directly into interactive SVG diagrams.
-
-### System Architecture Flowchart
-\`\`\`mermaid
-flowchart TD
-    Client["Browser Client (React / Next.js)"]
-    API["API Edge Gateway"]
-    DB[("SQLite / PostgreSQL DB")]
-    B2[("Backblaze B2 Vault")]
-    SSE["SSE Event Bus"]
-
-    Client -->|1. Live Edits| API
-    API -->|2. Store Text| DB
-    API -->|3. Broadcast Event| SSE
-    SSE -->|4. Push Stream| Client
-    Client -->|5. Binary Upload (500MB)| B2
-\`\`\`
-
-### State Machine Diagram
-Track complex component lifecycles visually:
-
-\`\`\`mermaid
-stateDiagram-v2
-    [*] --> Idle
-    Idle --> Uploading : File Selected
-    Uploading --> Processing : Transfer Complete
-    Processing --> Verified : SHA-256 Match
-    Processing --> Error : Checksum Failure
-    Verified --> [*]
-    Error --> Idle : Retry
-\`\`\`
-
----
-
-## 4. Tables and Structured Data
-
-Format comparison tables cleanly using pipes and dashes. Colons indicate alignment:
+Use GitHub-style Alerts inside blockquotes for warnings and key decisions:
 
 \`\`\`markdown
-| Algorithm | Key Length | Performance (100k ops) | Recommended Use Case |
-| :--- | :---: | :---: | ---: |
-| **bcrypt** | 60 chars | ~850 ms (Cost 10) | Passphrase storage |
-| **Argon2id** | Configurable | ~920 ms (Memory 64MB) | High-threat password vaults |
-| **AES-256-GCM** | 256 bits | < 5 ms | In-transit payload encryption |
+> [!NOTE]
+> Use \`Cmd/Ctrl + Shift + F\` in FileShare to run local deterministic Markdown formatting without altering fenced code blocks.
+
+> [!WARNING]
+> Workspaces are not end-to-end encrypted; avoid storing unredacted secrets.
 \`\`\`
+
+You can also collapse long terminal traces with HTML \`<details>\` and \`<summary>\` tags, or add footnotes with \`[^1]\` markers.
 
 ---
 
-## 5. Pro Tips for Real-Time Markdown Collaboration
+## 5. Technical Equations with KaTeX Math
 
-1. **Leverage AI Formatting Copilots:** When multiple collaborators type notes haphazardly, headers, bullet spacing, and indentation can get messy. Use one-click AI formatters to automatically normalize spacing and headers without altering your raw code blocks.
-2. **Collapse Verbose Logs with HTML Details:** Markdown permits inline HTML. Use \`<details>\` tags to keep long terminal outputs tidy:
-   \`\`\`markdown
-   <details>
-   <summary>Click to view deployment stderr trace</summary>
+Inline math uses single dollar signs (\`$O(n \\log n)$\`), while display equations use \`$$ ... $$\` delimiters rendered by \`remark-math\` and \`rehype-katex\` with \`trust: false\`:
 
-   \`\`\`bash
-   2026-09-24T14:02:11Z [WARN] Reconnect socket pool exhausted. Retrying in 500ms...
-   2026-09-24T14:02:12Z [INFO] Successfully established fallback SSE stream.
-   \`\`\`
-   </details>
-   \`\`\`
-3. **Use Meaningful Link Anchors:** Avoid writing "click [here](https://...)". Always use descriptive anchor text: "Refer to the [PostgreSQL Connection Pool Guide](https://...)."
+$$
+E = \\log_2(60 \\times 156 \\times 155) \\approx 20.47 \\text{ bits}
+$$
 
-Mastering these syntax conventions turns your shared notes into living engineering runbooks that elevate team clarity and technical rigor.
+---
+
+## 6. Architecture Diagrams with Mermaid
+
+Fenced \`\`\`mermaid\`\` blocks render client-side SVG diagrams in strict security mode and adapt automatically between dark and light themes:
+
+\`\`\`mermaid
+flowchart LR
+  Markdown["Plain-Text Markdown"] --> Remark["remark-gfm + remark-math"]
+  Remark --> Rehype["rehype-raw + rehype-sanitize"]
+  Rehype --> UI["KaTeX + Highlight.js + Mermaid"]
+\`\`\`
+
+Try every syntax block interactively in the [Online Markdown Editor](/markdown-editor-online).
     `,
   },
   {
     slug: "privacy-first-file-sharing-2026",
-    title: "Privacy-First File Sharing in 2026: Ephemeral Storage and Zero-Trace Collaboration",
-    seoTitle: "Privacy-First File Sharing in 2026",
-    description: "Explore the modern privacy paradigm: why persistent cloud accounts introduce risk, how ephemeral scratchpads protect user anonymity, and the mechanics of zero-trace file vaults.",
-    date: "September 15, 2026",
-    readTime: "7 min read",
+    title: "Link-Based File Sharing vs. Cloud Accounts: Threat Models & Honest Boundaries",
+    seoTitle: "Link-Based Sharing: Privacy & Threat Models",
+    description:
+      "Clear comparison of account-free URL workspaces and account-based drives: bearer-link exposure, bcrypt cost 12 password locks, sessionStorage JWTs, and non-E2E limits.",
+    date: "January 2, 2027",
+    publishedAt: "2027-01-02T00:00:00.000Z",
+    updatedAt: "2027-01-02T00:00:00.000Z",
+    readTime: "6 min read",
     category: "Security",
-    author: "Sandesh Patel",
-    wordCount: 1220,
+    keywords: [
+      "privacy file sharing without account",
+      "bcrypt password hash OWASP",
+      "JWT security RFC 8725",
+      "bearer URL security risks",
+    ],
+    references: [
+      {
+        title: "Password Storage Cheat Sheet",
+        publisher: "OWASP Foundation",
+        url: "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html",
+      },
+      {
+        title: "RFC 8725: JSON Web Token Best Current Practices",
+        publisher: "IETF",
+        url: "https://www.rfc-editor.org/rfc/rfc8725.html",
+      },
+      {
+        title: "panva/jose — JWS/JWT Library for JavaScript Runtimes",
+        publisher: "GitHub",
+        url: "https://github.com/panva/jose",
+      },
+    ],
     content: `
-## The Shift Toward Ephemeral Privacy in 2026
+## Two Different Privacy Risks
 
-For over two decades, the dominant web paradigm was simple: create an account, provide your personal phone number or email, accept universal tracking cookies, and store all your files in permanent centralized cloud silos. 
+Most people equate privacy with requiring a login. In practice, traditional account-centric drives and account-free link workspaces solve completely different problems and introduce different risks:
 
-By 2026, user awareness and regulatory standards have shifted dramatically. High-profile corporate data breaches, credential stuffing attacks, and aggressive third-party data broker profiling have highlighted a critical vulnerability: **data you store permanently is data that will eventually be breached or subpoenaed.**
+- **Account-centric drives** verify user identity via email or SSO, retain long-term file histories, and tie every upload to a persistent user account.
+- **No-signup URL workspaces** avoid collecting email addresses or personal profiles entirely, trading identity tracking for a **bearer-link access model**.
 
-Privacy-first engineering flips this assumption upside-down. The safest data is the data that is never collected, or data that is created ephemerally and discarded once its operational purpose has ended.
-
----
-
-## 1. The Perils of Account-Centric File Storage
-
-When a user creates an account on a traditional cloud drive to send a quick document to a colleague, a massive surveillance footprint is generated:
-- **Identity Linkage:** The user's real name, credit card or email, IP geolocation, and device hardware fingerprint are irreversibly tied to the uploaded file.
-- **Metadata Harvesting:** EXIF data from photos, author metadata embedded in PDF documents, and timestamp logs are parsed and indexed by search algorithms.
-- **Orphaned Access Permissions:** Shared folders routinely retain read/write permissions for former employees, contractors, or casual acquaintances years after a project ends.
+Understanding that trade-off prevents misusing an instant scratchpad for data that requires strict zero-knowledge guarantees.
 
 ---
 
-## 2. What Is Zero-Trace Ephemeral Collaboration?
+## How Password Locking Works in FileShare
 
-Zero-trace collaboration platforms, like FileShare, are built on three fundamental architectural principles:
+Because any unprotected workspace slug is accessible to whoever holds the link, FileShare includes optional per-workspace password locks built on documented standards:
 
 \`\`\`
-1. Zero Registration Barrier
-   [User Enters URL] -> [Instant Workspace Ready] -> [No PII Collected]
+1. Lock Workspace (PATCH /api/pages/[slug]/password)
+   -> Password >= 6 chars hashed with bcryptjs (12 rounds)
+   -> tokenVersion incremented atomically to revoke older sessions
 
-2. Cryptographic Passphrase Protection
-   [Bcrypt 10 Rounds] -> [Stateless JWT Auth in Session Storage] -> [No Raw Passwords Stored]
+2. Verify Password (POST /api/pages/[slug]/verify)
+   -> Rate limit: 5 requests / 60s per IP
+   -> 200ms uniform response floor to prevent timing side-channels
+   -> Issues HS256 JWT via \`jose\` (24h exp, scoped to { slug, tv })
 
-3. Ephemeral Lifecycle & Direct Revocation
-   [Transfer Completed] -> [Delete or Overwrite] -> [Permanent Object Storage Purge]
+3. Client Session Handling
+   -> Stored in browser sessionStorage (cleared automatically on tab close)
 \`\`\`
 
-### A. Zero Mandatory Identity Collection
-No email address, no phone verification, and no social login SSO trackers. Users navigate to a randomly generated or customized slug (such as \`/s/project-phoenix-sprint\`) and begin collaborating immediately.
+### Why Cryptographic Choices Matter Here
 
-### B. In-Memory and Ephemeral Session Tokens
-When a workspace is password-protected, the server verifies the passphrase using **bcrypt hashing** and issues a short-lived JSON Web Token (JWT). The token is stored strictly in the client's temporary \`sessionStorage\` rather than persistent tracking cookies, ensuring that closing the browser tab revokes administrative access.
-
-### C. Direct-to-Object Encrypted Storage
-Files uploaded to the vault are streamed over TLS directly to secure cloud object storage (e.g., S3-compatible Backblaze B2 buckets). Each object is referenced by unique identifiers, preventing unauthorized directory indexing or crawler scraping.
+- **Cost Factor 12 (\`bcryptjs\`):** Exceeds OWASP's baseline minimum bcrypt work factor recommendation of 10, slowing offline brute-force attempts if password hashes are ever exposed.
+- **Algorithm Pinning (RFC 8725):** \`src/lib/jwt.ts\` pins verification strictly to \`HS256\` and checks both \`slug\` and \`tv\` (token version) so changing or removing a password invalidates existing tokens immediately.
+- **Search Engine Isolation:** Workspaces (\`/s/*\`) send \`X-Robots-Tag: noindex, nofollow, noarchive\` headers and are disallowed in \`robots.txt\` and all sitemaps.
 
 ---
 
-## 3. Privacy Threat Modeling: Who Benefits from Ephemeral Vaults?
+## Honest Limitations to Keep in Mind
 
-### Investigative Journalists & Sources
-Whistleblowers and reporters require platforms where evidence documents, transcripts, and audio recordings can be shared without leaving a trail of registered accounts, subscription invoices, or linked phone numbers.
+> [!CAUTION]
+> **What FileShare does NOT provide:** End-to-end (zero-knowledge) encryption. Because the server must read password flags, store notes, stream uploaded assets, and sync updates across tabs, server operators and hosting infrastructure can technically inspect unencrypted workspace contents.
 
-### Security Researchers & Penetration Testers
-During authorized vulnerability assessments, ethical hackers frequently need to transfer proof-of-concept scripts, sanitized memory dumps, or network logs between staging machines without routing them through personal cloud accounts.
+For practical privacy hygiene:
 
-### Temporary Client Consultancies & Freelancers
-Contractors working with multiple clients can spin up a dedicated workspace for each client engagement, share design assets and specifications, and close the space once the contract milestone is delivered.
+1. **Choose random multi-word slugs** rather than guessable dictionary words like \`notes\` or \`test\`.
+2. **Lock sensitive spaces first** before pasting text or uploading files, and pass the password out-of-band.
+3. **Never upload highly regulated secrets** (production keys, unencrypted PII dumps, medical/financial records) to any platform that is not end-to-end encrypted.
+4. **Delete finished workspaces** explicitly when transfers finish rather than waiting for the 30-day inactive cleanup sweep.
 
----
-
-## 4. How to Audit a Privacy-First Platform Yourself
-
-Before trusting any online service with sensitive files or draft notes, run through this five-point privacy audit:
-
-1. **Inspect Network Headers:** Open Developer Tools (\`F12\`) and examine the Network tab. Are your uploads transmitting over \`https://\`? Are tracking pixels or third-party behavioral analytics querying your keystrokes?
-2. **Review the Cookie Jar:** Check Application > Cookies. A privacy-conscious platform should not plant tracking cookies across third-party domains.
-3. **Verify the Password Gate:** If the platform advertises password protection, ensure entering an incorrect password returns an HTTP 401/403 status code and denies file download payloads.
-4. **Read the Robots & Sitemap Policy:** Does the service submit private workspace URLs to search engines? Public sitemaps must strictly exclude private workspaces, ensuring search crawlers cannot index your confidential data.
-5. **Inspect the Codebase:** Where possible, choose open-source platforms whose server endpoints, database schemas, and cryptographic methods can be verified in public source repositories.
-
-By understanding and adopting privacy-first file sharing, individuals and teams can communicate freely, collaborate effectively, and safeguard their digital footprint.
+Read our full [Privacy Policy](/privacy) or review the [HackMD Alternative comparison](/hackmd-alternative).
     `,
   },
   {
     slug: "organize-temporary-workspaces",
-    title: "How to Organize Temporary Workspaces Productively for Fast Sprints & Hackathons",
-    seoTitle: "Hackathon & Sprint War Room Setup",
-    description: "A battle-tested blueprint for setting up, organizing, and executing fast-paced 48-hour sprints, hackathons, and incident war rooms using instant collaborative scratchpads.",
-    date: "September 12, 2026",
-    readTime: "7 min read",
+    title: "Setting Up Fast Temporary Workspaces for Sprints, Workshops, and Triage",
+    seoTitle: "Temporary Workspaces for Sprints & Workshops",
+    description:
+      "A clean, realistic workflow for running short hackathons, classroom sessions, and technical triage using instant workspaces, slash commands, local formatting, and ZIP exports.",
+    date: "January 2, 2027",
+    publishedAt: "2027-01-02T00:00:00.000Z",
+    updatedAt: "2027-01-02T00:00:00.000Z",
+    readTime: "5 min read",
     category: "Productivity",
-    author: "Sandesh Patel",
-    wordCount: 1180,
+    keywords: [
+      "temporary workspace hackathon",
+      "workshop file sharing link",
+      "sprint war room notepad",
+      "workspace zip export",
+    ],
+    references: [
+      {
+        title: "Writing on GitHub: Basic Formatting Syntax",
+        publisher: "GitHub Docs",
+        url: "https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax",
+      },
+      {
+        title: "FileShare Source Code (TextEditor & ZIP Export)",
+        publisher: "GitHub — sandeshPatel06/FileShare",
+        url: "https://github.com/sandeshPatel06/FileShare",
+      },
+    ],
     content: `
-## The Velocity Paradox in Fast-Paced Sprints
+## Keep Setup Lighter Than the Task Itself
 
-Whether you are participating in a 48-hour hackathon, coordinating a critical DevOps incident response, or running a three-day product design sprint, speed is everything. Yet teams frequently lose their first two hours debating which project management board to create, wrestling with invite permissions, or setting up complex software stacks.
-
-This is the **Velocity Paradox**: the more elaborate your organizational tooling, the more cognitive friction slows your team down when momentum matters most.
-
-Disposable, instant workspaces solve this problem by eliminating setup friction. In this guide, we provide a battle-tested framework for turning an instant Markdown workspace into a high-velocity command center.
+Short events—a two-hour workshop, a weekend build sprint, or an incident debugging call—rarely need permanent wiki permissions or workspace billing. Opening a single shared URL lets attendees focus on the task rather than account onboarding.
 
 ---
 
-## Phase 1: The 5-Minute War Room Setup
+## Step 1: Start With a Clear Template or Custom Slug
 
-When an urgent incident occurs or a hackathon countdown begins, execute this instant setup routine:
+From FileShare's [Projects Hub](/projects), you can start from pre-structured workspace templates (meeting notes, sprint task boards, or clean scratchpads) or open a custom slug directly at \`/s/your-topic\`.
 
-1. **Generate a Memorable Workspace Slug:** Navigate to an intuitive, project-specific URL (e.g., \`/s/hack-team-alpha\` or \`/s/incident-2026-auth-spike\`).
-2. **Secure the Space:** Click the lock icon and set a passphrase known to your team members to prevent outsiders from altering notes or files.
-3. **Paste the War Room Template:** Paste the standardized sprint template below into the Markdown editor.
-
-\`\`\`markdown
-# [Sprint / Incident Title]
-> **Status:** 🔴 Active Investigation | 🟡 Implementing Fix | 🟢 Resolved
-> **Primary Contact:** @sarah (Lead) | **Discord/Slack Channel:** #war-room-alpha
+For classrooms and live events:
+- **Open the QR code dialog** inside the workspace header so attendees can scan into the exact URL from a phone camera without mistyping characters.
+- **Set a quick passphrase** if workshop files or handouts should stay limited to participants in the room.
 
 ---
 
-## 🎯 North Star Deliverables (Must Ship Within 48h)
-1. Complete working user authentication with OAuth2.
-2. Build responsive search interface with instant filter debouncing.
-3. Deploy working demo container to cloud host.
+## Step 2: Compose Fast Using Slash Commands and Clean Formatting
+
+Instead of stopping to hunt through nested menus while leading a session, type \`/\` inside FileShare's editor to insert structural blocks quickly:
+
+- \`Heading 1–3\` sections to separate agenda items and contributor lanes
+- \`To-do list\` items (\`- [ ]\`) for live status tracking
+- \`Callout Note\` (\`> [!NOTE]\`) for decisions or prerequisites
+- \`Table\` and \`Code block\` blocks for commands and structured specs
+
+When multiple contributors finish adding bullet points at uneven indentation, press **\`Cmd/Ctrl + Shift + F\`** (or click the **Cleanup** button) to normalize headings, list markers, and spacing locally in the browser without touching code blocks.
 
 ---
 
-## 👥 Role Matrix & Work Streams
-- **Frontend Lead:** @sarah (UI components, Tailwind layout)
-- **Backend / DB:** @marcus (FastAPI, PostgreSQL schema, Dockerfile)
-- **Design & Assets:** @elena (Figma exports, landing hero graphics)
-\`\`\`
+## Step 3: Collect Assets Alongside Notes
+
+Drop slide decks, starter archives, screenshots, or log files (up to **500 MB per file**) directly into the file drawer beside the notes. Everyone with the workspace link sees both the written instructions and the supporting assets on one screen.
 
 ---
 
-## Phase 2: Managing Multi-File Assets in Real Time
+## Step 4: Export Everything Before Closing the Room
 
-A hackathon team needs to share environment files, sample datasets, SVGs, and build logs continuously. Passing these across chat channels quickly buries them in message history.
+Because temporary workspaces are pruned automatically after **30 days of inactivity**, always save durable outputs when a sprint or workshop wraps up:
 
-### The Workspace Vault Strategy:
-- **Centralize Environment Variables (\`.env.example\`):** Upload a sanitized configuration file directly to the workspace file panel. New teammates can download it immediately upon joining the room.
-- **Store Benchmark Datasets:** Instead of forcing teammates to download 300MB CSV files from external cloud links, drop them into the workspace vault where everyone can preview and download at full bandwidth.
-- **Log Bundles for Debugging:** When debugging backend exceptions, paste the stack trace into a Markdown code block or upload the full log file to the file panel so team members can inspect it in their own browsers.
+- Download an individual file or export the entire workspace at once as a single ZIP bundle containing both notes and uploaded files (\`/api/pages/[slug]/files/zip?includeNotes=1\`).
+- Export raw \`.md\` or printable HTML directly from the editor toolbar and commit lasting notes to your project repository.
 
----
-
-## Phase 3: The Live Scrumboard Table
-
-While specialized Kanban boards are great for year-long roadmaps, a live Markdown table inside your scratchpad gives instant visibility without context switching:
-
-\`\`\`markdown
-| Task Description | Assignee | Priority | Status |
-| :--- | :---: | :---: | :--- |
-| Mockup hero illustration | @elena | High | **Done** (In Vault) |
-| Implement JWT auth route | @marcus | Urgent | **In Review** |
-| Configure CORS headers | @marcus | Medium | **To Do** |
-| Build mobile drawer menu | @sarah | High | **In Progress** |
-\`\`\`
-
-Because the workspace updates live across all connected screens via Server-Sent Events, moving a status from "In Progress" to "Done" provides immediate feedback to the entire team.
-
----
-
-## Phase 4: Sprint Wrap-Up and Handoff
-
-When the sprint ends or the incident is mitigated, do not abandon the workspace in a messy state:
-1. **Run the AI Copilot Formatter:** Clean up indentation, trailing whitespace, and inconsistent list markers with a single click.
-2. **Draft the Retrospective Section:**
-   \`\`\`markdown
-   ## 🏁 Retrospective & Learnings
-   - **What Went Well:** SSE sync kept everyone aligned without duplicate work.
-   - **Bottlenecks:** Database migrations required manual intervention on staging.
-   - **Follow-up Tickets:** Add automated health checks to deployment pipeline.
-   \`\`\`
-3. **Export and Archive:** Copy the finalized Markdown notes into your team's permanent git repository (e.g., \`docs/sprints/hackathon-2026.md\`) and download any essential media files from the vault.
-
-By standardizing on a lightweight, instant workspace pattern, teams can spend less time configuring tools and more time building high-impact software.
+See the [Workshops & Classrooms workflow guide](/for-workshops) for attendee onboarding tips.
     `,
   },
   {
     slug: "collaborative-tools-comparison",
-    title: "Comparing Modern Collaboration Tools: Disposable Workspaces vs. Heavy Enterprise Suites",
+    title: "Disposable Workspaces vs. Notion & Confluence: Choosing by Document Lifespan",
     seoTitle: "Disposable Workspaces vs. Notion & Confluence",
-    description: "An honest, architectural comparison of instant disposable workspaces, traditional office suites, and heavyweight enterprise knowledge bases. Find the right tool for your use case.",
-    date: "September 8, 2026",
-    readTime: "8 min read",
+    description:
+      "Honest architectural trade-offs between instant URL scratchpads, relational workspace tools, and enterprise wikis so teams pick tools matching document lifespan.",
+    date: "January 2, 2027",
+    publishedAt: "2027-01-02T00:00:00.000Z",
+    updatedAt: "2027-01-02T00:00:00.000Z",
+    readTime: "6 min read",
     category: "Collaboration",
-    author: "Sandesh Patel",
-    wordCount: 1420,
+    keywords: [
+      "disposable workspace vs Notion",
+      "Notion vs Confluence vs scratchpad",
+      "temporary collaboration tools comparison",
+      "zero registration notepad comparison",
+    ],
+    references: [
+      {
+        title: "CommonMark 0.31.2 Plain-Text Portability",
+        publisher: "CommonMark",
+        url: "https://spec.commonmark.org/0.31.2/",
+      },
+      {
+        title: "FileShare Architecture Documentation",
+        publisher: "GitHub — sandeshPatel06/FileShare",
+        url: "https://github.com/sandeshPatel06/FileShare",
+      },
+    ],
     content: `
-## The Collaboration Tool Spectrum in 2026
+## Match the Tool to How Long the Document Needs to Live
 
-Modern software professionals are surrounded by an overwhelming abundance of collaboration software. From heavyweight enterprise suites like Microsoft 365 and Google Workspace to complex relational knowledge bases like Notion and Confluence, every platform promises to solve documentation and team communication.
-
-Yet, despite these multi-billion-dollar platforms, developers and creators routinely resort to sending temporary text snippets over chat, pasting code into throwaway pastebins, or emailing file attachments back and forth.
-
-Why does this happen? The answer lies in **Setup Friction vs. Lifespan Alignment**. Not every document is an official corporate HR policy that requires five-year retention and multi-tiered role-based access control. Many collaboration moments are ephemeral, ad-hoc, and require immediate execution.
-
-In this deep dive, we evaluate the architectural tradeoffs between three primary categories of collaboration tools.
+A recurring mistake in software teams is forcing short-lived scratchpads into heavy wiki suites, or leaving long-term operational specs inside temporary chat threads. Different tools optimize for completely different document lifespans.
 
 ---
 
-## Category 1: Heavyweight Enterprise Suites (Confluence, SharePoint)
+## Comparing Three Collaboration Categories
 
-Enterprise knowledge bases are engineered for compliance, hierarchical governance, and permanent record-keeping.
-
-### Strengths:
-- **Granular Permissions:** Active Directory integration, LDAP role mapping, and detailed auditing logs.
-- **Enterprise Search:** Deep indexing across thousands of internal company manuals and quarterly reports.
-- **Audit Trails:** Strict version history showing every keystroke made by employee ID over a multi-year horizon.
-
-### Weaknesses:
-- **Severe Setup Friction:** Opening a new page often requires permissions requests, directory selection, and navigation through complex template pickers.
-- **Slow Performance:** Heavy single-page web applications with multi-megabyte JavaScript bundles, complex WYSIWYG editors, and noticeable typing latency.
-- **Hostile to External Collaborators:** Inviting an outside freelancer, vendor, or candidate requires corporate tenant provisioning and IT tickets.
-
----
-
-## Category 2: Relational Productivity Apps (Notion, Coda)
-
-These tools combine rich text with relational databases, kanban boards, and customizable block-based layouts.
-
-### Strengths:
-- **Flexible Data Modeling:** Ability to filter tasks by status, associate relational tables, and create customized dashboard views.
-- **Aesthetic Appeal:** Beautiful default typography, icon support, and cover images that make roadmaps look polished.
-
-### Weaknesses:
-- **Proprietary Format Lock-In:** Documents are stored in internal proprietary JSON block structures. Exporting to clean Markdown often produces broken tables and lost formatting.
-- **Over-Engineering Trap:** Teams frequently spend hours organizing database schemas and aesthetic templates rather than doing actual work.
-- **Account Wall:** Every participant must create an account and join the workspace team workspace.
-
----
-
-## Category 3: Instant Disposable Workspaces (FileShare)
-
-Instant workspaces focus entirely on zero-friction, real-time collaboration with Markdown and direct file vaults.
-
-### Strengths:
-- **Zero Registration Barrier:** Anyone can type a URL (e.g., \`/s/my-sprint\`) and begin collaborating in under two seconds.
-- **Universal Standards:** Fully powered by GitHub Flavored Markdown (GFM), Mermaid.js diagrams, and native file streaming.
-- **Cross-Device Simplicity:** Built-in QR code sharing allows users to transition between desktop PCs, laptops, and mobile devices instantly without logging in.
-- **Privacy & Hygiene:** Workspaces can be locked with a password or discarded when finished, preventing stale documentation sprawl.
-
-### Weaknesses:
-- **Not Built for Permanent Corporate Wikis:** Lacks deeply nested multi-tier page trees or complex relational database querying.
-- **Designed for Focus, Not Bloat:** Intentionally omits complex plugin ecosystems in favor of raw typing speed and minimal latency.
-
----
-
-## Architectural Comparison Matrix
-
-| Evaluation Criteria | Enterprise Suites (Confluence) | Relational Apps (Notion) | Instant Workspaces (FileShare) |
+| Capability | Enterprise Wikis (Confluence) | Relational Docs (Notion) | Instant Scratchpads (FileShare) |
 | :--- | :--- | :--- | :--- |
-| **Time to First Edit** | 2–5 minutes (Login, pick space) | 1–3 minutes (Account required) | **< 2 seconds (Open URL & type)** |
-| **Format Portability** | Proprietary HTML / XML | Proprietary JSON Blocks | **Clean Plain-Text Markdown** |
-| **File Handling** | Strict 10MB–50MB caps | 5MB (free) to 5GB (paid) | **Direct 500MB File Vault** |
-| **External Guests** | IT approval needed | Email invites required | **Instant via URL / QR Code** |
-| **Real-Time Tech** | Periodic polling / WS | Operational Transformation | **Server-Sent Events (SSE)** |
-| **Data Retention** | Permanent / Mandatory | Permanent until deleted | **Ephemeral / User-Managed** |
+| **Signup Required** | Corporate SSO / Account | User Account | **None** |
+| **Document Format** | Proprietary Storage Format | Block Tree Storage | **Plain-Text Markdown + Mermaid** |
+| **Revision History** | Multi-year audit diffs | Page version history | **Current state only (export to save)** |
+| **Access Permissions** | Granular RBAC / groups | Workspace & page roles | **URL slug + optional password** |
+| **Concurrent Editing** | Collaborative editor | Block/CRDT sync | **SSE push + last-write-wins** |
+| **Bundled File Sharing** | Attachments within pages | Plan-dependent caps | **Built-in 500 MB per-file vault + ZIP export** |
+| **Intended Lifespan** | Permanent compliance / manuals | Long-term team hubs | **Temporary sessions (pruned after 30d idle)** |
 
 ---
 
-## Decision Framework: When to Use Which Tool
+## Where Enterprise Suites and Relational Docs Win
+
+Choose Confluence, Notion, or Git-backed static docs whenever you need:
+
+- Named author attribution and audit logs per paragraph
+- Full multi-revision rollback history
+- Role-based permissions controlling view vs. comment vs. edit rights across hundreds of employees
+- Structured databases, cross-page backlinks, and guaranteed multi-year retention
+
+---
+
+## Where Instant URL Workspaces Win
+
+Choose an instant workspace like FileShare when **onboarding delay is the main bottleneck**:
+
+- External guests, students, or interview candidates who should not create a new account just to read a note or download a 200 MB file
+- Quick cross-device handoffs via QR code between a phone and a workstation
+- Live debugging scratchpads, daily triage notes, or draft READMEs that will later be exported cleanly as plain \`.md\`
+
+---
+
+## Practical Decision Rule
+
+1. **Permanent runbooks or company policies:** Write directly in Git or your team's permanent wiki.
+2. **Temporary scratchpads, workshops, or one-off file handoffs:** Open a FileShare link, keep notes and assets in one place, and export finished outputs when the session ends.
+
+Explore the [Lightweight HackMD Alternative](/hackmd-alternative) overview for additional trade-offs.
+    `,
+  },
+  {
+    slug: "streaming-zip-archives-and-large-uploads-nodejs",
+    title: "Streaming 500 MB Uploads and PKZIP Archives Without Server Memory Bloat in Node.js",
+    seoTitle: "Stream 500 MB Uploads & PKZIP in Node.js",
+    description:
+      "How FileShare processes 500 MB multipart uploads with busboy and generates dynamic multi-file ZIP downloads using PKZIP STORE mode, CRC-32, and Data Descriptors over Web ReadableStream.",
+    date: "January 2, 2027",
+    publishedAt: "2027-01-02T00:00:00.000Z",
+    updatedAt: "2027-01-02T00:00:00.000Z",
+    readTime: "7 min read",
+    category: "Developer Tools",
+    keywords: [
+      "streaming ZIP Node.js ReadableStream",
+      "busboy large file upload Next.js",
+      "PKZIP data descriptor CRC-32",
+      "stream multipart upload without buffering",
+    ],
+    references: [
+      {
+        title: "PKZIP / ZIP File Format Family Specification Record (APPNOTE 6.3.3)",
+        publisher: "Library of Congress Digital Formats",
+        url: "https://www.loc.gov/preservation/digital/formats/fdd/fdd000354.shtml",
+      },
+      {
+        title: "ReadableStream Web API",
+        publisher: "MDN Web Docs",
+        url: "https://developer.mozilla.org/en-US/docs/Web/API/ReadableStream",
+      },
+      {
+        title: "Node.js Stream API Documentation",
+        publisher: "Node.js Foundation",
+        url: "https://nodejs.org/api/stream.html",
+      },
+      {
+        title: "mscdex/busboy — Streaming Multipart Parser",
+        publisher: "GitHub",
+        url: "https://github.com/mscdex/busboy",
+      },
+    ],
+    content: `
+## The Problem With Buffering Large Files in Serverless and Container Runtimes
+
+A naive file upload or ZIP download handler collects incoming chunks into a \`Buffer\` in memory before writing to storage or returning the HTTP response. On small containers (512 MB–1 GB RAM), two concurrent users uploading or exporting 400 MB files will quickly exhaust heap memory and crash the process.
+
+FileShare avoids buffering large payloads in RAM on **both** the upload path (\`POST /api/pages/[slug]/files/upload\`) and the multi-file export path (\`GET /api/pages/[slug]/files/zip\`).
+
+---
+
+## 1. Upload Pipeline: Streaming Multipart Parsing With \`busboy\`
+
+Instead of calling \`await req.formData()\`—which reads entire files into memory—FileShare converts the Web \`req.body\` stream into a Node stream (\`Readable.fromWeb\`) and pipes it straight into \`busboy\`:
+
+1. **Pre-Flight Cap:** Requests advertising \`Content-Length\` above \`500 MB + 1 MB\` return \`413\` immediately.
+2. **Early Header & MIME Validation:** As \`busboy\` emits the \`file\` event, the route checks \`ALLOWED_MIME_TYPES\`. Rejected types drain the stream and abort immediately without persisting to disk.
+3. **Byte-Limited Disk Streaming:** Accepted streams pipe directly to \`fs.createWriteStream\`. When \`busboy\`'s \`limit\` event fires at 500 MB, the route unpipes, deletes the partial file asynchronously, and responds with HTTP \`413\`.
+4. **Optional Remote Mirroring:** After disk write completion, assets can stream to **Backblaze B2**, while \`src/proxy.ts\` excludes upload paths so Next.js's proxy layer never buffers the request body.
+
+---
+
+## 2. Export Pipeline: Dynamic PKZIP \`STORE\` Streaming Without Known File Sizes
+
+When a client clicks **Download All (.zip)**, FileShare does not assemble an archive in memory or create a second copy on disk. Instead, \`src/app/api/pages/[slug]/files/zip/route.ts\` writes standard PKZIP headers chunk-by-chunk straight into a Web \`ReadableStream\`:
 
 \`\`\`
-Start New Document
-  │
-  ├─► Is this an official company policy or permanent compliance record?
-  │     └── YES ──► Use Enterprise Suite (Confluence / SharePoint)
-  │
-  ├─► Does this require relational databases, formula columns, or client dashboards?
-  │     └── YES ──► Use Relational Apps (Notion / Coda)
-  │
-  └─► Is this a live sprint, meeting scratchpad, code pairing, or rapid file drop?
-        └── YES ──► Use Instant Workspace (FileShare)
+[Local File Header #1 (bit 3 = 1, CRC/size = 0)]
+[Raw File #1 Bytes streamed 64KB at a time -> progressive CRC-32]
+[Data Descriptor: 0x08074b50 + CRC-32 + Compressed + Uncompressed Size]
+   ... repeat for each file + optional NOTES.md ...
+[Central Directory Records]
+[End of Central Directory (0x06054b50)]
 \`\`\`
 
-By pairing the right tool with the appropriate document lifecycle, teams maximize productivity without drowning in unnecessary administrative overhead.
+### Why Bit 3 Data Descriptors Matter
+
+Standard ZIP writers normally write CRC-32 checksums and file sizes inside the **Local File Header** before file bytes start. When streaming from object storage or calculating checksums on the fly, those values are unknown up front.
+
+Setting **Bit 3** (\`0x0008\`, combined with \`0x0800\` for UTF-8 filenames -> flag \`0x0808\`) tells every compliant unzipper—as documented in PKWARE's ZIP APPNOTE specification—to read CRC-32 and byte counts from the **16-byte Data Descriptor** (\`0x08074b50\`) immediately following the entry's data stream.
+
+Using uncompressed **\`STORE\` (method \`0\`)** avoids burning server CPU re-compressing already-compressed formats (PNG, MP4, PDF, ZIP), keeps throughput network-bound, and uses near-constant memory regardless of archive size.
+
+---
+
+## Trade-Offs and Limitations
+
+- **Single-file ceiling remains 500 MB** to protect disk headroom and runtime duration limits (\`maxDuration = 300\`).
+- **Central Directory buffering:** While file bytes stream continuously without buffering, metadata pointers (\`CentralDirRecord\`) stay in memory until the final trailer—lightweight for normal workspaces, though designed for tens of files rather than hundreds of thousands.
     `,
   },
   {
     slug: "temporary-links-security-guide",
-    title: "How to Use Ephemeral Links and Temporary File Drops Safely: A Security Checklist",
-    seoTitle: "Temporary File Links: Security Checklist",
-    description: "Essential security practices for utilizing temporary URL links and disposable file vaults without exposing sensitive credentials, confidential source code, or personal data.",
-    date: "September 5, 2026",
-    readTime: "6 min read",
+    title: "Pre-Share Checklist: Sanitizing Files, Metadata, and Temporary URLs Before Sending",
+    seoTitle: "Pre-Share Hygiene for Temporary File Links",
+    description:
+      "Practical pre-upload security checklist: stripping EXIF metadata from images, keeping .git and .env files out of archives, QR device handoff checks, and deleting workspaces cleanly.",
+    date: "January 2, 2027",
+    publishedAt: "2027-01-02T00:00:00.000Z",
+    updatedAt: "2027-01-02T00:00:00.000Z",
+    readTime: "5 min read",
     category: "Security",
-    author: "Sandesh Patel",
-    wordCount: 1120,
+    keywords: [
+      "sanitize files before sharing",
+      "strip EXIF metadata temporary link",
+      "safe ZIP archive checklist",
+      "QR code file handoff safety",
+    ],
+    references: [
+      {
+        title: "CIPA DC-008 Exif Specification (Image Metadata Background)",
+        publisher: "Library of Congress Digital Formats",
+        url: "https://www.loc.gov/preservation/digital/formats/fdd/fdd000146.shtml",
+      },
+      {
+        title: "Password Storage Cheat Sheet",
+        publisher: "OWASP Foundation",
+        url: "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html",
+      },
+    ],
     content: `
-## The Balance of Speed and Security
+## Fast File Drops Still Need Clean Payload Hygiene
 
-Temporary links and disposable file drops have become indispensable for modern professionals. Whether you are sending a sanitized crash dump to an external contractor, distributing workshop assets to a classroom of 40 students, or transferring raw 4K video clips between your phone and editing workstation, instant links bypass cumbersome cloud drive logins.
+When sending a folder or screenshot quickly over a URL workspace, most leaks happen inside the file itself before you even press Upload. Photos carry embedded camera GPS coordinates, and zipped project directories accidentally bundle \`.env\` secrets or full \`.git\` histories.
 
-However, the very feature that makes temporary links convenient—their frictionless accessibility—also requires conscious security awareness. An open link accessible by URL slug is theoretically accessible to anyone who discovers that URL.
-
-This guide provides a comprehensive security checklist to ensure your ephemeral file sharing remains completely secure and protected against unauthorized access.
+Run through this short check before sharing any temporary link.
 
 ---
 
-## 1. Avoid Predictable or Dictionary Workspace Slugs
+## 1. Strip Hidden Metadata From Photos and Source Archives
 
-If you create a workspace at \`/s/test\`, \`/s/notes\`, or \`/s/files\`, you are choosing common dictionary words that automated scrapers and curious users probe constantly.
+- **Images (JPEG, HEIC, PNG):** Phone photos often store GPS latitude/longitude, timestamps, and camera serial info inside EXIF metadata headers. Strip EXIF metadata before uploading screenshots or photos taken at private locations.
+- **Project ZIP Archives:** Always exclude \`.env\`, local database files, and \`.git/\` history unless intended:
 
-### Best Practice for Slug Generation:
-- **Use Multi-Word High-Entropy Slugs:** Instead of \`/s/budget\`, use \`/s/q3-audit-delta-9821\`.
-- **Use Cryptographic Random Generators:** Allow the platform's random slug generator to produce non-guessable slugs (e.g., \`/s/swift-falcon-7492\`).
-- **Never Include Secrets in the Slug Name:** Never name a workspace \`/s/api-key-stripe-live\` or \`/s/john-doe-ssn\`.
-
----
-
-## 2. Implement Cryptographic Password Gates
-
-For any document containing proprietary code, internal architecture notes, or sensitive assets, **always activate the password lock before uploading content**:
-
-\`\`\`
-Security Flow:
-1. User navigates to /s/secure-sprint-vault
-2. Clicks "Lock Space" -> Enters passphrase
-3. Server computes: hash = bcrypt.hash(passphrase, 10 rounds)
-4. Database updates: isProtected = 1, passwordHash = hash
-5. Subsequent requests without valid JWT are blocked (HTTP 401)
-\`\`\`
-
-### Guidelines for Strong Workspace Passphrases:
-- Use a four-word passphrase (e.g., \`correct-horse-battery-staple\`) which offers high cryptographic entropy while remaining easy to speak over a video call.
-- Distribute the password out-of-band: send the URL link on your primary communication channel (e.g., Slack or Email), but share the passphrase via an alternate channel (e.g., SMS or Signal).
-
----
-
-## 3. Scrub Metadata from Uploaded Files Before Sharing
-
-Files generated by digital cameras, smartphones, and desktop software often contain invisible metadata tags that leak private information:
-- **Photos & Videos:** EXIF metadata frequently includes exact GPS coordinates where the photo was taken, device serial numbers, and camera firmware details.
-- **PDF & Word Documents:** Document properties often reveal the author's real full name, local corporate network file paths, and editing history revisions.
-- **Code & Archives:** Ensure zip archives do not inadvertently bundle \`.git/\` directories (which contain full commit histories and author emails) or unencrypted \`.env\` files containing production database passwords.
-
-### Quick Terminal Scrubbing Checklist:
 \`\`\`bash
-# Strip EXIF metadata from images using exiftool
-exiftool -all= photo.jpg
-
-# Create clean zip archive excluding git and secret files
-zip -r project-clean.zip ./src -x "*.git*" "*.env*" "*node_modules*"
+zip -r share-bundle.zip ./src -x "*.git*" "*.env*" "*node_modules*"
 \`\`\`
 
 ---
 
-## 4. Understand Network Ingress and Public Wi-Fi Risks
+## 2. Avoid Guessable Names and Lock First
 
-When sharing files from public venues—such as airport lounges, conference centers, or cafes—be aware of local network eavesdropping:
-- **Always verify HTTPS:** Look for the padlock in your browser's address bar. An HTTPS connection ensures that even on unencrypted public Wi-Fi, your data packets are encrypted with TLS 1.3, rendering them unreadable to local packet sniffers.
-- **Leverage QR Codes for Mobile Handoff:** Manually retyping a 30-character URL onto your mobile phone invites typing errors. Use the built-in QR code modal to scan and transfer workspaces between devices securely over TLS.
+- **Never reuse common words** such as \`/s/notes\`, \`/s/test\`, or \`/s/backup\` for anything sensitive; anyone guessing or mistyping the URL lands on the same space.
+- **Set the password lock before adding files** so no unauthenticated window exists between upload and locking (\`PATCH /api/pages/[slug]/password\`).
+- **Send the password separately** from the link itself (for example, link in email, passphrase over chat).
 
 ---
 
-## Ephemeral Sharing Security Checklist
+## 3. Keep QR Code Transfers Physically Scoped
 
-Before uploading or sharing files, review this quick five-point checklist:
+FileShare's built-in QR code modal renders locally in the browser without sending workspace URLs to third-party QR image APIs. When displaying a workspace QR code on a projector or desk monitor:
 
-- [ ] **Slug Entropy:** Is the URL slug non-guessable and free of dictionary patterns?
-- [ ] **Access Gate:** Is the workspace locked with a bcrypt passphrase if content is private?
-- [ ] **Out-of-Band Delivery:** Is the passphrase communicated separately from the link?
-- [ ] **Sanitized Payload:** Have proprietary secrets, \`.git\` histories, and \`.env\` files been stripped?
-- [ ] **Lifecycle Plan:** Do you plan to overwrite or clear the workspace once the transfer is verified?
+- Verify onlookers cannot photograph the QR code if the workspace is unlocked.
+- Remember FileShare is **not end-to-end encrypted**, and closing the workspace drawer does not delete server files unless you click delete or wait for the 30-day idle cleanup.
 
-By incorporating these simple precautions into your daily workflow, you can enjoy all the benefits of fast, instant collaboration without sacrificing security or privacy.
+For a deeper breakdown of how FileShare isolates session tokens, read [Link-Based Sharing: Privacy & Threat Models](/resources/privacy-first-file-sharing-2026).
     `,
   },
   {
     slug: "productivity-workflows-shared-docs",
-    title: "7 High-Impact Productivity Workflows Powered by Live Shared Workspaces",
-    seoTitle: "7 Workflows for Live Shared Markdown Notes",
-    description: "Practical, real-world workflows that leverage instant real-time collaborative Markdown notes and multi-file vaults to accelerate developer sprints, meetings, and content creation.",
-    date: "September 1, 2026",
-    readTime: "7 min read",
+    title: "5 Everyday Browser Workflows Using QR Handoffs, Live Notes, and Bundled Uploads",
+    seoTitle: "5 Everyday Shared Workspace Workflows",
+    description:
+      "Concrete ways to move files from phone to PC, run pair programming scratchpads, share classroom packs, and organize async checklists under one temporary link.",
+    date: "January 2, 2027",
+    publishedAt: "2027-01-02T00:00:00.000Z",
+    updatedAt: "2027-01-02T00:00:00.000Z",
+    readTime: "5 min read",
     category: "Productivity",
-    author: "Sandesh Patel",
-    wordCount: 1240,
+    keywords: [
+      "phone to PC QR code workflow",
+      "pair programming scratchpad online",
+      "classroom file distribution link",
+      "shared notepad everyday workflows",
+    ],
+    references: [
+      {
+        title: "FileShare User Guide",
+        publisher: "FileShare Documentation",
+        url: "https://filesp.pages.dev/guide",
+      },
+      {
+        title: "FileShare Source Code (QRCodeModal & FilePanel)",
+        publisher: "GitHub — sandeshPatel06/FileShare",
+        url: "https://github.com/sandeshPatel06/FileShare",
+      },
+    ],
     content: `
-## Beyond Simple Text Editing: The Power of Dynamic Scratchpads
+## One Link for Both Context and Binary Files
 
-Most people view document editors simply as digital paper: places to type text, save a file, and close the window. But when an editor combines instant URL creation, real-time Server-Sent Events (SSE) synchronization, full GitHub Flavored Markdown support, and an integrated 500MB file vault, it transforms into an agile productivity workspace.
-
-In this guide, we explore seven high-impact workflows that engineering teams, designers, and educators use every day to supercharge their productivity.
+Keeping a working note beside its related files solves everyday handoffs that otherwise bounce between messaging apps, self-sent emails, and USB cables. Here are five workflows suited to a temporary browser workspace.
 
 ---
 
-## Workflow 1: The Zero-Friction Pair Programming Scratchpad
+## 1. Asynchronous Phone-to-PC File Handoff
 
-During remote pair programming sessions, developers frequently need to exchange snippets of code, API payloads, or regex patterns that are too long for Slack and too temporary to commit to git.
+Unlike direct peer-to-peer tools where both screens must stay open simultaneously, uploading photos, PDFs, or builds to a FileShare workspace lets your phone finish sending now and your laptop retrieve them later:
 
-### How to Run It:
-1. Open \`/s/pairing-[ticket-id]\`.
-2. Both developers open the URL. As the "driver" tests code locally, the "navigator" pastes relevant documentation snippets, curl commands, and regex test strings into the workspace.
-3. Use Markdown code blocks with syntax highlighting to verify TypeScript types or JSON structures without leaves the pairing call.
+1. Open a fresh three-word workspace URL on mobile.
+2. Upload the photo, log bundle, or PDF (up to 500 MB per file).
+3. Scan the workspace QR code on your computer—or type the memorable three-word slug—and download directly.
 
-\`\`\`bash
-# Quick curl test command shared by navigator
-curl -X POST https://api.staging.internal/v1/auth/exchange \\
-  -H "Content-Type: application/json" \\
-  -d '{"client_id": "test_app_42", "code": "temp_auth_code_99"}'
+---
+
+## 2. Remote Pair Programming Scratchpad
+
+During a screen-share or debugging call, chat boxes mangle multiline code and curl commands. Keep one tab open for shared commands, test payloads, and trace excerpts using syntax-highlighted code blocks while sharing sample response JSON payloads in the file panel.
+
+---
+
+## 3. Classroom or Live Workshop Material Drop
+
+Put session instructions, starter links, and reference slides together at a clean custom slug (for example, \`/s/workshop-notes-01\`) and put its QR code on your opening slide. Attendees download materials directly in their browser without onboarding delays.
+
+---
+
+## 4. Incident Timeline and Checklists
+
+During an outage or release deploy, list exact steps as interactive task checkboxes (\`- [ ]\`) alongside timestamped status updates in Markdown. Because edits push over SSE, teammates checking the status link see checked steps in real time without asking in chat.
+
+---
+
+## 5. Clean Export When Work Wraps Up
+
+When a temporary workflow ends, copy lasting notes into Git, download any kept files (or the whole bundle as a ZIP), and clear sensitive workspaces rather than leaving active artifacts behind before the 30-day inactive cleanup window.
+
+See the [Phone-to-PC Transfer guide](/phone-to-pc-transfer) or [Workshops workflow page](/for-workshops) for dedicated walkthroughs.
+    `,
+  },
+  {
+    slug: "sse-vs-websockets-realtime-sync-architecture",
+    title: "Server-Sent Events (SSE) vs. WebSockets for Real-Time Document Sync",
+    seoTitle: "SSE vs. WebSockets for Real-Time Sync",
+    description:
+      "Architectural comparison of Server-Sent Events and WebSockets grounded in the WHATWG standard and FileShare's SSE event bus, client multiplexing, and proxy configuration.",
+    date: "January 2, 2027",
+    publishedAt: "2027-01-02T00:00:00.000Z",
+    updatedAt: "2027-01-02T00:00:00.000Z",
+    readTime: "6 min read",
+    category: "Developer Tools",
+    keywords: [
+      "Server-Sent Events vs WebSockets",
+      "Next.js SSE EventSource architecture",
+      "X-Accel-Buffering no SSE",
+      "real-time workspace sync architecture",
+    ],
+    references: [
+      {
+        title: "HTML Standard §9.2 Server-Sent Events",
+        publisher: "WHATWG",
+        url: "https://html.spec.whatwg.org/multipage/server-sent-events.html",
+      },
+      {
+        title: "EventSource Interface",
+        publisher: "MDN Web Docs",
+        url: "https://developer.mozilla.org/en-US/docs/Web/API/EventSource",
+      },
+      {
+        title: "FileShare Architecture Documentation",
+        publisher: "GitHub — sandeshPatel06/FileShare",
+        url: "https://github.com/sandeshPatel06/FileShare",
+      },
+    ],
+    content: `
+## Why FileShare Chose SSE + HTTP PATCH Over WebSockets
+
+When building live shared workspaces in Next.js App Router, engineers commonly default to WebSockets. Yet for workflows where writes happen through authenticated REST endpoints and updates only need to fan out from server to browsers, **Server-Sent Events (SSE)** provide a simpler fit over standard HTTP.
+
+---
+
+## Protocol Comparison in Practice
+
+| Dimension | Server-Sent Events (\`EventSource\`) | WebSockets (\`ws\`) |
+| :--- | :--- | :--- |
+| **Direction** | Server-to-Client push (writes via \`PATCH\`) | Full-duplex bi-directional frames |
+| **Transport** | Standard HTTP/1.1 & HTTP/2 (\`text/event-stream\`) | Separate \`Upgrade: websocket\` handshake |
+| **Auto-Reconnect** | Built into browser \`EventSource\` | Must be implemented manually |
+| **Proxy & Auth Fit** | Works natively with HTTP middleware & headers | Requires custom WebSocket upgrade server |
+| **Binary Frames** | UTF-8 text only (files use multipart HTTP) | Supports binary + text |
+
+---
+
+## How FileShare Implements SSE Reliability
+
+Three implementation details in FileShare's codebase resolve common SSE pitfalls:
+
+### 1. Proxy Buffering & Heartbeats (\`/api/pages/[slug]/events\`)
+Reverse proxies often buffer small HTTP chunks until a buffer threshold fills, stalling real-time delivery. FileShare explicitly returns:
+
+\`\`\`http
+Content-Type: text/event-stream; charset=utf-8
+Cache-Control: no-cache, no-store, must-revalidate
+X-Accel-Buffering: no
+Content-Encoding: none
 \`\`\`
 
----
+A comment heartbeat (\`: ping\\n\\n\`) every **10 seconds** prevents idle proxies and load balancers from closing the stream, while emitting live \`presence_updated\` listener counts on subscribe and abort.
 
-## Workflow 2: Cross-Device Quick Handoff (PC to Phone)
+### 2. Single-\`EventSource\` Multiplexing Per Tab
+HTTP/1.1 browsers typically limit domains to around 6 concurrent HTTP connections. Opening separate streams for notes, file lists, and presence would quickly exhaust that budget across two open tabs. \`src/lib/pageEventsClient.ts\` maintains **one \`EventSource\` per workspace tab** and fans out \`content_updated\`, \`files_updated\`, and \`presence_updated\` events locally to subscribed React hooks.
 
-Moving a screenshot, a downloaded APK, or a two-factor backup code from a desktop workstation to an iPhone or Android device usually requires emailing yourself or using cloud messaging apps.
-
-### How to Run It:
-1. On your desktop, visit \`/s/my-device-drop\` and drag the file into the File Panel.
-2. Click the **QR Code** button in the header bar.
-3. Point your smartphone camera at the screen and tap the link.
-4. Your mobile browser opens the exact workspace instantly—tap the file to download or preview it directly on your phone.
+### 3. Local-Edit Guard + Fallback Polling
+In \`usePageContent.ts\`, remote \`content_updated\` pushes are ignored while the active user has typed within **2,500 ms**, avoiding cursor jumps during debounced saves, with a **12-second fallback poll** if an \`EventSource\` disconnects cleanly.
 
 ---
 
-## Workflow 3: Live Incident Post-Mortem and Root Cause Analysis
+## Known Scaling Limit of Process-Local EventEmitter
 
-When a production outage strikes, chaos ensues if the response team's findings are scattered across multiple Slack channels.
+> [!NOTE]
+> **Single-Instance Constraint:** FileShare's \`pageEvents\` broker (\`src/lib/events.ts\`) is a process-local Node \`EventEmitter\`. If you run multiple horizontally scaled Node containers behind a load balancer without adding an external broker such as Redis Pub/Sub, a user connected to Instance B will not receive instant SSE broadcasts from a write handled by Instance A until fallback polling catches up.
+    `,
+  },
+  {
+    slug: "human-readable-workspace-slugs-collision-prevention",
+    title: "Designing Memorable Three-Word URL Slugs Without Database Bottlenecks",
+    seoTitle: "Memorable Three-Word URL Slugs Architecture",
+    description:
+      "How FileShare generates readable adjective-noun-noun workspace URLs (~1.45M combinations), coalesces availability checks via TTL-LRU caches, and batches SQL collision lookups.",
+    date: "January 2, 2027",
+    publishedAt: "2027-01-02T00:00:00.000Z",
+    updatedAt: "2027-01-02T00:00:00.000Z",
+    readTime: "5 min read",
+    category: "Developer Tools",
+    keywords: [
+      "three word slug generator",
+      "human readable URL slugs",
+      "database slug collision batching",
+      "TTL LRU cache deduplication",
+    ],
+    references: [
+      {
+        title: "FileShare Slug Generator (src/lib/slugGenerator.ts)",
+        publisher: "GitHub — sandeshPatel06/FileShare",
+        url: "https://github.com/sandeshPatel06/FileShare",
+      },
+      {
+        title: "FileShare Workspace Service (src/lib/workspaceService.ts)",
+        publisher: "GitHub — sandeshPatel06/FileShare",
+        url: "https://github.com/sandeshPatel06/FileShare",
+      },
+    ],
+    content: `
+## Why Raw Random Strings Hurt Cross-Device Usability
 
-### How to Run It:
-Create an instant incident workspace at \`/s/incident-YYYY-MM-DD\`. Use a standardized post-mortem layout:
-- **Timeline of Events (UTC):** Record key timestamps as alerts fire and mitigation steps are applied.
-- **Current Hypotheses:** Group ongoing investigation theories.
-- **Active Diagnostic Commands:** Record which queries were executed to prevent duplicate database stress.
-
-\`\`\`markdown
-### Real-Time Incident Timeline
-- **14:02 UTC:** Prometheus alert fired: \`API Gateway 5xx rate > 5%\`.
-- **14:06 UTC:** @carlos confirmed database connection pool saturation.
-- **14:11 UTC:** Restarted worker instances; error rate dropped to 0.1%.
-- **14:25 UTC:** Identified runaway cron job querying unindexed analytics table.
-\`\`\`
-
----
-
-## Workflow 4: Interactive Workshop & Classroom Distribution
-
-Educators and workshop leaders often struggle with sharing exercise files, slide PDFs, and code boilerplate to dozens of students simultaneously without signup delays.
-
-### How to Run It:
-1. Create a memorable slug (e.g., \`/s/react-masterclass-2026\`).
-2. Upload the starter \`.zip\` archive, slides PDF, and reference links before class begins.
-3. Write the workspace URL on the whiteboard or present the QR code on the projector screen.
-4. All students access the materials simultaneously in seconds, with zero registration barriers.
-
----
-
-## Workflow 5: Rapid Customer Interview & UX Testing Log
-
-When conducting user experience testing or customer discovery calls, maintaining a live shared scratchpad allows multiple observers to capture insights silently without distracting the participant.
-
-### How to Run It:
-- **Interviewer:** Focuses completely on engaging the customer and asking probing questions.
-- **Observers / Product Managers:** Take notes simultaneously in the shared workspace, categorizing customer feedback under \`[Pain Point]\`, \`[Delight]\`, or \`[Feature Request]\`.
-- Use the **AI Copilot Formatter** immediately after the call to clean up inconsistent bullet lists and indentation for immediate executive sharing.
-
----
-
-## Workflow 6: Ephemeral Code Review Runbook
-
-When preparing a complex multi-service pull request involving database migrations, infrastructure updates, and frontend changes, a PR description can become unwieldy.
-
-### How to Run It:
-1. Create \`/s/deploy-runbook-v2-4\`.
-2. Outline the exact sequence of deployment commands, migration verification scripts, and rollback procedures.
-3. Embed a Mermaid sequence diagram showing the architectural changes.
-4. Check off each step collaboratively as the release progresses through staging and production environments.
+Random base62 tokens or UUIDs (\`/s/9f3k-b82p-x1m\`) work well when copy-pasted, but they fail the moment someone reads a link aloud in a classroom or types it manually across a phone and laptop. Conversely, naive loops that query the database one candidate slug at a time create unnecessary database round-trips under traffic spikes.
 
 ---
 
-## Workflow 7: Daily Standup Micro-Dashboard
+## 1. Vocabulary Design in \`src/lib/slugGenerator.ts\`
 
-Rather than listening to team members verbally recall what they worked on yesterday, engineering squads can use a 5-minute async standup routine:
-1. At 09:00 AM, everyone opens the team's shared daily workspace.
-2. Each team member fills out their three lines:
-   - **Yesterday:** Merged PR #412, fixed edge-case auth cookie bug.
-   - **Today:** Implementing Backblaze B2 streaming multipart uploads.
-   - **Blockers:** Awaiting API keys from DevOps team.
-3. The team lead reviews the notes in 90 seconds, resolves blockers immediately, and saves the team a 30-minute status meeting.
+FileShare generates three-word lowercase slugs formatted as \`adjective-noun-noun\` (for example, \`sunny-maple-brook\`) using:
 
-By integrating these lightweight workflows into your daily routine, you can eliminate unnecessary administrative meetings, reduce context switching, and accelerate team execution.
+- **60 everyday adjectives**
+- **156 short, familiar nouns** (selecting a distinct second noun so \`nounB !== nounA\`)
+
+$$
+60 \\times 156 \\times 155 = 1,450,800 \\text{ unique combinations}
+$$
+
+Every generated slug automatically satisfies the Zod \`slugSchema\` constraint in \`src/lib/validators.ts\` (**3–48 characters**, matching \`^[a-z0-9]+(-[a-z0-9]+)*$\`) with zero punctuation ambiguity.
+
+> [!IMPORTANT]
+> **Security Distinction:** Readable three-word slugs (~20.5 bits of entropy) optimize for memorability and verbal sharing, not cryptographic secrecy. Workspaces containing sensitive notes should always use the **bcrypt password lock**.
+
+---
+
+## 2. Batched Collision Checks & Short-Lived Reservations
+
+Instead of running sequential \`SELECT\` queries per random guess, \`generateAvailableSlug()\` in \`src/lib/workspaceService.ts\`:
+
+1. Picks **8 candidate slugs** per batch in memory, skipping entries already present in \`slugExists\` or \`reservedSlugs\` \`TtlLruCache\` instances.
+2. Executes **one batched SQL query**:
+   \`SELECT slug FROM pages WHERE slug IN (?, ?, ?, ?, ?, ?, ?, ?)\`.
+3. Marks taken candidates in \`slugExists\` (15-second TTL), claims the first unused slug in \`reservedSlugs\` (10-second TTL) so concurrent \`GET /api/pages/create?new=true\` requests do not hand two users the same suggestion, and falls back to adding a 4-digit numeric suffix only if three batch rounds collide.
+
+---
+
+## 3. Single-Flight Request Coalescing on Live Availability Checks
+
+When users type a custom slug into the homepage input, \`checkSlugAvailability(slug)\` wraps database lookups in \`getCachedOrFetch()\` + \`dedupeInFlight()\`. Identical concurrent requests share a single in-flight query, while the database \`PRIMARY KEY\` constraint on \`pages.slug\` always remains the final authority during workspace creation and atomic renames (\`PATCH /api/pages/[slug]/rename\`).
     `,
   },
 ];
+
+export const ARTICLES: Article[] = ARTICLE_SEEDS.map((seed) => ({
+  ...seed,
+  author: AUTHOR.name,
+  authorSlug: AUTHOR.slug,
+  wordCount: countMarkdownWords(seed.content),
+}));
 
 export function getArticleBySlug(slug: string): Article | undefined {
   return ARTICLES.find((a) => a.slug === slug);
@@ -820,4 +998,8 @@ export function getArticleBySlug(slug: string): Article | undefined {
 
 export function getAllArticles(): Article[] {
   return ARTICLES;
+}
+
+export function getArticlesByAuthor(authorSlug: string): Article[] {
+  return ARTICLES.filter((a) => a.authorSlug === authorSlug);
 }

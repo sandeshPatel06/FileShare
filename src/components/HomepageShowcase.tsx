@@ -104,6 +104,37 @@ function toggleTaskLine(source: string, lineIndex: number): string {
   return lines.join("\n");
 }
 
+function renderInlineMarkdown(text: string): React.ReactNode {
+  const parts: React.ReactNode[] = [];
+  const pattern = /(\*\*[^*]+\*\*|~~[^~]+~~|`[^`]+`|\*[^*]+\*)/g;
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+  let keyIdx = 0;
+
+  while ((match = pattern.exec(text)) !== null) {
+    if (match.index > lastIndex) {
+      parts.push(text.slice(lastIndex, match.index));
+    }
+    const token = match[0];
+    const key = keyIdx++;
+    if (token.startsWith("**") && token.endsWith("**")) {
+      parts.push(<strong key={key} className="font-semibold text-[var(--hp-ink)]">{token.slice(2, -2)}</strong>);
+    } else if (token.startsWith("~~") && token.endsWith("~~")) {
+      parts.push(<del key={key} className="line-through text-[var(--hp-faint)]">{token.slice(2, -2)}</del>);
+    } else if (token.startsWith("`") && token.endsWith("`")) {
+      parts.push(<code key={key} className="rounded bg-[var(--hp-accent-soft)] px-1.5 py-0.5 font-mono text-xs text-[var(--hp-accent-ink)]">{token.slice(1, -1)}</code>);
+    } else if (token.startsWith("*") && token.endsWith("*")) {
+      parts.push(<em key={key} className="italic">{token.slice(1, -1)}</em>);
+    }
+    lastIndex = pattern.lastIndex;
+  }
+
+  if (lastIndex < text.length) {
+    parts.push(text.slice(lastIndex));
+  }
+  return parts.length > 0 ? parts : text;
+}
+
 function InlineRenderedNote({
   content,
   onToggleLine,
@@ -125,7 +156,7 @@ function InlineRenderedNote({
               key={index}
               className="border-b border-[var(--hp-border)] pb-2 text-xl font-semibold tracking-tight text-[var(--hp-ink)]"
             >
-              {trimmed.slice(2)}
+              {renderInlineMarkdown(trimmed.slice(2))}
             </h2>
           );
         }
@@ -136,7 +167,7 @@ function InlineRenderedNote({
               key={index}
               className="pt-2 text-sm font-semibold tracking-tight text-[var(--hp-ink)]"
             >
-              {trimmed.slice(3)}
+              {renderInlineMarkdown(trimmed.slice(3))}
             </h3>
           );
         }
@@ -171,7 +202,7 @@ function InlineRenderedNote({
                     : "text-[var(--hp-ink)]"
                 }
               >
-                {taskMatch[2]}
+                {renderInlineMarkdown(taskMatch[2])}
               </span>
             </label>
           );
@@ -181,7 +212,7 @@ function InlineRenderedNote({
           return (
             <div key={index} className="flex items-start gap-2 pl-2">
               <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--hp-faint)]" aria-hidden="true" />
-              <span>{trimmed.slice(2)}</span>
+              <span>{renderInlineMarkdown(trimmed.slice(2))}</span>
             </div>
           );
         }
@@ -192,14 +223,14 @@ function InlineRenderedNote({
               key={index}
               className="mt-4 border-l-2 border-[var(--hp-accent)] pl-4 text-sm text-[var(--hp-muted)]"
             >
-              {trimmed.slice(2)}
+              {renderInlineMarkdown(trimmed.slice(2))}
             </blockquote>
           );
         }
 
         return (
           <p key={index} className="text-[var(--hp-muted)]">
-            {line}
+            {renderInlineMarkdown(line)}
           </p>
         );
       })}

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getAllArticles } from "@/lib/articles";
+import { AUTHOR } from "@/lib/author";
 import { INTENT_LANDINGS } from "@/lib/intentLandings";
 import { HOMEPAGE_FAQ } from "@/lib/homepageFaq";
 import { getAppUrl } from "@/lib/seo";
@@ -14,7 +15,7 @@ export function GET() {
     "# FileShare — Expanded Documentation (`llms-full.txt`)",
     "",
     `Canonical URL: ${appUrl}`,
-    "Publisher: SHP Technology (Sandesh Patel)",
+    `Author: ${AUTHOR.name} (@${AUTHOR.githubUsername}) · ${appUrl}${AUTHOR.path} · ${AUTHOR.githubUrl}`,
     "Product Model: Zero-registration collaborative notepad and 500 MB file sharing workspace.",
     "Security Note: Workspaces support optional per-link password locks for your browser session, but are NOT end-to-end encrypted; inactive workspaces may be cleaned up after 30 days.",
     "",

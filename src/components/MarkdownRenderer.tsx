@@ -1,5 +1,7 @@
 "use client";
 import React, {
+  createContext,
+  useContext,
   isValidElement,
   cloneElement,
   useState,
@@ -10,42 +12,147 @@ import React, {
 } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
+import remarkMath from "remark-math";
 import rehypeRaw from "rehype-raw";
-import rehypeSanitize from "rehype-sanitize";
+import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
+import rehypeKatex from "rehype-katex";
 import rehypeHighlight from "rehype-highlight";
 import rehypeSlug from "rehype-slug";
-import { Copy, Check } from "lucide-react";
+import {
+  AlertCircle,
+  AlertTriangle,
+  Check,
+  Copy,
+  Info,
+  Lightbulb,
+  ShieldAlert,
+} from "lucide-react";
 import { MermaidRenderer } from "@/components/MermaidRenderer";
 import { copyToClipboard } from "@/lib/clipboard";
+import "katex/dist/katex.min.css";
 
 interface MarkdownRendererProps {
   content: string;
   onToggleTask?: (lineIndex: number, checked: boolean) => void;
 }
 
+// Track parent task list item's source line index because rehype-raw/sanitize drops `position` on <input>.
+const TaskLineContext = createContext<number | undefined>(undefined);
+
+const SANITIZE_SCHEMA = {
+  ...defaultSchema,
+  tagNames: [...(defaultSchema.tagNames || []), "mark"],
+  attributes: {
+    ...(defaultSchema.attributes || {}),
+    code: [
+      ...(defaultSchema.attributes?.code || []),
+      ["className", /^language-./, "math-inline", "math-display"],
+    ],
+    div: [
+      ...(defaultSchema.attributes?.div || []),
+      ["className", "math-display"],
+    ],
+    span: [
+      ...(defaultSchema.attributes?.span || []),
+      ["className", "math-inline"],
+    ],
+    th: [...(defaultSchema.attributes?.th || []), "align"],
+    td: [...(defaultSchema.attributes?.td || []), "align"],
+  },
+};
+
 // ── Static Plugin Pipelines (hoisted to prevent unified re-initialization) ──
-const REMARK_PLUGINS = [remarkGfm];
-const REHYPE_PLUGINS = [rehypeRaw, rehypeSanitize, rehypeHighlight, rehypeSlug];
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const REMARK_PLUGINS: any[] = [remarkGfm, remarkMath];
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const REHYPE_PLUGINS: any[] = [
+  rehypeRaw,
+  [rehypeSanitize, SANITIZE_SCHEMA],
+  [rehypeKatex, { strict: false, trust: false }],
+  [rehypeHighlight, { detect: false, ignoreMissing: true }],
+  rehypeSlug,
+];
+
+// ── Alert Callout Config ──
+type AlertType = "NOTE" | "TIP" | "IMPORTANT" | "WARNING" | "CAUTION";
+
+const ALERT_STYLES: Record<
+  AlertType,
+  {
+    label: string;
+    icon: React.ComponentType<{ size?: number; className?: string }>;
+    container: string;
+    title: string;
+  }
+> = {
+  NOTE: {
+    label: "Note",
+    icon: Info,
+    container: "border-l-4 border-[var(--accent-sky)] bg-[var(--badge-bg)]",
+    title: "text-[var(--accent-sky)]",
+  },
+  TIP: {
+    label: "Tip",
+    icon: Lightbulb,
+    container: "border-l-4 border-[var(--status-success-text)] bg-[var(--status-success-bg)]",
+    title: "text-[var(--status-success-text)]",
+  },
+  IMPORTANT: {
+    label: "Important",
+    icon: AlertCircle,
+    container: "border-l-4 border-[var(--accent-indigo)] bg-[var(--badge-bg)]",
+    title: "text-[var(--accent-indigo)]",
+  },
+  WARNING: {
+    label: "Warning",
+    icon: AlertTriangle,
+    container: "border-l-4 border-[var(--status-warning-text)] bg-[var(--status-warning-bg)]",
+    title: "text-[var(--status-warning-text)]",
+  },
+  CAUTION: {
+    label: "Caution",
+    icon: ShieldAlert,
+    container: "border-l-4 border-[var(--status-danger-text)] bg-[var(--status-danger-bg)]",
+    title: "text-[var(--status-danger-text)]",
+  },
+};
 
 // ── Pure Helpers ──
 
+function slugifyTarget(raw: string): string {
+  return raw
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9-\s]/g, "")
+    .replace(/[\s/]+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
 /**
- * Bidirectional Page Linking: converts [[slug]] to [slug](/s/slug) outside code fences and spans.
- * Fast path: returns early if no "[[" substring exists in the document.
+ * Applies bidirectional [[slug]] links and ==highlight== outside fenced code blocks and inline code spans.
  */
-function parseBidirectionalLinks(text: string): string {
-  if (!text.includes("[[")) return text;
+function preprocessExtendedMarkdown(text: string): string {
+  const hasLinks = text.includes("[[");
+  const hasMarks = text.includes("==");
+  if (!hasLinks && !hasMarks) return text;
 
   const parts = text.split(/(```[\s\S]*?```)/g);
   for (let i = 0; i < parts.length; i += 2) {
     const inlineParts = parts[i].split(/(`[^`]+`)/g);
     for (let j = 0; j < inlineParts.length; j += 2) {
-      if (inlineParts[j].includes("[[")) {
-        inlineParts[j] = inlineParts[j].replace(/\[\[(.*?)\]\]/g, (_match, p1) => {
-          const cleanSlug = p1.trim();
-          return `[${cleanSlug}](/s/${cleanSlug})`;
+      let segment = inlineParts[j];
+      if (hasLinks && segment.includes("[[")) {
+        segment = segment.replace(/\[\[(.*?)\]\]/g, (_match, p1: string) => {
+          const label = p1.trim();
+          const target = slugifyTarget(label) || encodeURIComponent(label);
+          return `[${label}](/s/${target})`;
         });
       }
+      if (hasMarks && segment.includes("==")) {
+        segment = segment.replace(/==([^\n=`]+?)==/g, "<mark>$1</mark>");
+      }
+      inlineParts[j] = segment;
     }
     parts[i] = inlineParts.join("");
   }
@@ -54,7 +161,6 @@ function parseBidirectionalLinks(text: string): string {
 
 /**
  * Recursively extracts plain text from React nodes, strings, and elements.
- * Critical for syntax-highlighted code blocks where children are AST span elements.
  */
 function extractText(node: ReactNode): string {
   if (typeof node === "string") return node;
@@ -73,9 +179,6 @@ function extractText(node: ReactNode): string {
   return "";
 }
 
-/**
- * Checks whether any descendant is an input checkbox.
- */
 function hasTaskCheckbox(children: ReactNode): boolean {
   if (!children) return false;
   if (isValidElement(children)) {
@@ -93,6 +196,41 @@ function hasTaskCheckbox(children: ReactNode): boolean {
     }
   }
   return false;
+}
+
+/** Strips `[!ALERT]` prefix token from the first paragraph child inside a blockquote. */
+function parseAlertBlockquote(children: ReactNode): {
+  type: AlertType;
+  content: ReactNode;
+} | null {
+  const childArray = React.Children.toArray(children);
+  const firstIdx = childArray.findIndex((c) => !(typeof c === "string" && !c.trim()));
+  if (firstIdx === -1) return null;
+
+  const first = childArray[firstIdx];
+  if (!isValidElement<{ children?: ReactNode }>(first)) return null;
+
+  const pChildren = React.Children.toArray(first.props.children);
+  const firstTextNode = pChildren[0];
+  if (typeof firstTextNode !== "string") return null;
+
+  const match = /^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\](?:\r?\n|\s+)?/i.exec(firstTextNode);
+  if (!match) return null;
+
+  const alertType = match[1].toUpperCase() as AlertType;
+  const remainder = firstTextNode.slice(match[0].length);
+  const updatedPChildren = remainder
+    ? [remainder, ...pChildren.slice(1)]
+    : pChildren.slice(1);
+
+  const nextChildren = [...childArray];
+  if (updatedPChildren.length > 0) {
+    nextChildren[firstIdx] = cloneElement(first, {}, ...updatedPChildren);
+  } else {
+    nextChildren.splice(firstIdx, 1);
+  }
+
+  return { type: alertType, content: nextChildren };
 }
 
 // ── Copy Code Button ──
@@ -145,7 +283,7 @@ const STATIC_COMPONENTS: Partial<Components> = {
       ? children.find(isValidElement)
       : null;
     const className = (codeElement?.props as { className?: string } | undefined)?.className || "";
-    const match = /language-(\w+)/.exec(className);
+    const match = /language-([\w#+.-]+)/.exec(className);
     const lang = match?.[1];
     const rawCode = extractText(children).replace(/\n$/, "");
 
@@ -214,36 +352,79 @@ const STATIC_COMPONENTS: Partial<Components> = {
   tr: ({ children }) => (
     <tr className="hover:bg-[var(--bg-surface)]/50 transition-colors">{children}</tr>
   ),
-  th: ({ children, style }) => (
+  th: ({ children, style, align }) => (
     <th
-      style={style}
+      style={{
+        ...(align && align !== "char" ? { textAlign: align } : {}),
+        ...style,
+      }}
       className="px-4 py-2 text-left text-xs font-extrabold uppercase tracking-wider text-[var(--text-muted)] border-r border-[var(--border-color)] last:border-r-0 whitespace-nowrap [overflow-wrap:anywhere]"
     >
       {children}
     </th>
   ),
-  td: ({ children, style }) => (
+  td: ({ children, style, align }) => (
     <td
-      style={style}
+      style={{
+        ...(align && align !== "char" ? { textAlign: align } : {}),
+        ...style,
+      }}
       className="px-4 py-2 border-r border-[var(--border-color)] last:border-r-0 break-words [overflow-wrap:anywhere] min-w-[8rem] max-w-[20rem]"
     >
       {children}
     </td>
   ),
 
-  // Blockquotes
-  blockquote: ({ children }) => (
-    <blockquote className="my-4 pl-4 border-l-4 border-[var(--accent-indigo)] bg-[var(--badge-bg)] text-[var(--text-main)] italic rounded-r-xl py-2 pr-4 break-words [overflow-wrap:anywhere]">
+  // Blockquotes & GitHub Alerts
+  blockquote: ({ children }) => {
+    const alert = parseAlertBlockquote(children);
+    if (alert) {
+      const cfg = ALERT_STYLES[alert.type];
+      const Icon = cfg.icon;
+      return (
+        <div
+          role="note"
+          className={`my-4 pl-4 pr-4 py-3 rounded-r-xl text-[var(--text-main)] break-words [overflow-wrap:anywhere] ${cfg.container}`}
+        >
+          <div className={`flex items-center gap-2 text-xs font-bold uppercase tracking-wider mb-1 ${cfg.title}`}>
+            <Icon size={14} className="shrink-0" aria-hidden="true" />
+            <span>{cfg.label}</span>
+          </div>
+          <div className="not-italic text-sm [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
+            {alert.content}
+          </div>
+        </div>
+      );
+    }
+
+    return (
+      <blockquote className="my-4 pl-4 border-l-4 border-[var(--accent-indigo)] bg-[var(--badge-bg)] text-[var(--text-main)] italic rounded-r-xl py-2 pr-4 break-words [overflow-wrap:anywhere]">
+        {children}
+      </blockquote>
+    );
+  },
+
+  // Collapsible Details / Summary
+  details: ({ children, ...props }) => (
+    <details
+      className="glass-layer-2 my-4 rounded-xl px-4 py-2 text-sm text-[var(--text-main)]"
+      {...props}
+    >
       {children}
-    </blockquote>
+    </details>
+  ),
+  summary: ({ children }) => (
+    <summary className="cursor-pointer font-semibold text-[var(--text-main)] py-2 select-none hover:text-[var(--accent-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] rounded">
+      {children}
+    </summary>
   ),
 
   // Links
   a: ({ href, children }) => (
     <a
       href={href}
-      target="_blank"
-      rel="noopener noreferrer"
+      target={href?.startsWith("#") ? undefined : "_blank"}
+      rel={href?.startsWith("#") ? undefined : "noopener noreferrer"}
       className="text-[var(--accent-sky)] underline underline-offset-2 decoration-[var(--accent-sky)]/40 hover:decoration-[var(--accent-sky)] transition-colors font-medium break-all [overflow-wrap:anywhere]"
     >
       {children}
@@ -303,20 +484,25 @@ const STATIC_COMPONENTS: Partial<Components> = {
   ul: ({ children }) => (
     <ul className="my-2 pl-5 space-y-1 list-disc marker:text-[var(--accent-primary)]">{children}</ul>
   ),
-  ol: ({ children }) => (
-    <ol className="my-2 pl-5 space-y-1 list-decimal marker:text-[var(--text-muted)] marker:font-bold">{children}</ol>
+  ol: ({ children, start }) => (
+    <ol start={start} className="my-2 pl-5 space-y-1 list-decimal marker:text-[var(--text-muted)] marker:font-bold">
+      {children}
+    </ol>
   ),
-  li({ className, children, node, ...props }: React.ComponentPropsWithoutRef<"li"> & { node?: unknown }) {
-    void node;
+  li({ className, children, node, ...props }: React.ComponentPropsWithoutRef<"li"> & { node?: { position?: { start?: { line?: number } } } }) {
     const isTask = className?.includes("task-list-item") || hasTaskCheckbox(children);
+    const liLine = node?.position?.start?.line;
+
     if (isTask) {
       return (
-        <li
-          className="my-1 list-none ml-0 pl-0 flex items-start gap-2 min-w-0 min-h-11 sm:min-h-7 break-words [overflow-wrap:anywhere] [&>p]:min-w-0 [&>p]:flex-1 [&>p]:break-words py-1 sm:py-0"
-          {...props}
-        >
-          {children}
-        </li>
+        <TaskLineContext.Provider value={liLine}>
+          <li
+            className="my-1 list-none ml-0 pl-0 flex items-start gap-2 min-w-0 min-h-11 sm:min-h-7 break-words [overflow-wrap:anywhere] [&>p]:min-w-0 [&>p]:flex-1 [&>p]:break-words py-1 sm:py-0"
+            {...props}
+          >
+            {children}
+          </li>
+        </TaskLineContext.Provider>
       );
     }
     return (
@@ -344,7 +530,7 @@ const STATIC_COMPONENTS: Partial<Components> = {
     );
   },
 
-  // Formatting
+  // Inline Formatting
   strong: ({ children }) => (
     <strong className="font-extrabold text-[var(--accent-indigo)]">{children}</strong>
   ),
@@ -354,18 +540,54 @@ const STATIC_COMPONENTS: Partial<Components> = {
   del: ({ children }) => (
     <del className="line-through text-[var(--text-muted)]">{children}</del>
   ),
+  mark: ({ children }) => (
+    <mark className="px-1 py-0.5 rounded bg-[var(--mark-bg)] text-[var(--text-main)]">{children}</mark>
+  ),
 };
+
+function TaskCheckboxInput({
+  checked,
+  id,
+  fallbackLine,
+  onToggleTask,
+  ...props
+}: React.ComponentPropsWithoutRef<"input"> & {
+  fallbackLine?: number;
+  onToggleTask?: (lineIndex: number, checked: boolean) => void;
+}) {
+  const liLine = useContext(TaskLineContext);
+  const resolvedLine = liLine ?? fallbackLine;
+
+  return (
+    <input
+      type="checkbox"
+      checked={Boolean(checked)}
+      disabled={!onToggleTask || resolvedLine === undefined}
+      onChange={(e) => {
+        if (onToggleTask && resolvedLine !== undefined) {
+          onToggleTask(resolvedLine - 1, e.target.checked);
+        }
+      }}
+      id={id}
+      aria-label="Toggle task checklist item"
+      className={`rounded accent-[var(--accent-primary)] mr-2 mt-1 align-middle w-4 h-4 shrink-0 ${
+        onToggleTask && resolvedLine !== undefined ? "cursor-pointer" : ""
+      }`}
+      {...props}
+    />
+  );
+}
 
 // ── MarkdownRenderer Component ──
 
 /**
  * Full-featured Markdown renderer supporting:
- * - GitHub Flavored Markdown (tables, task lists, strikethrough, autolinks)
- * - Syntax-highlighted fenced code blocks with language badge & copy button
- * - Mermaid diagrams via ```mermaid fences
- * - Sanitized raw HTML (safe formatting only)
- * - Heading anchor IDs (`rehype-slug`)
- * - Bidirectional page links (`[[slug]]`)
+ * - CommonMark + GitHub Flavored Markdown (tables with alignment, nested/interactive task lists, strikethrough, autolinks, footnotes)
+ * - GitHub Alert callouts (> [!NOTE], > [!TIP], > [!IMPORTANT], > [!WARNING], > [!CAUTION])
+ * - LaTeX math expressions ($inline$ and $$block$$ via KaTeX)
+ * - Extended ==highlight== & sanitized safe HTML (<details>, <summary>, <kbd>, <sub>, <sup>, <mark>)
+ * - Syntax-highlighted fenced code blocks + Mermaid diagrams
+ * - Heading anchor IDs (`rehype-slug`) & bidirectional links (`[[slug]]`)
  */
 export const MarkdownRenderer = React.memo(function MarkdownRenderer({
   content,
@@ -375,7 +597,7 @@ export const MarkdownRenderer = React.memo(function MarkdownRenderer({
   const isEmpty = !safeContent.trim();
 
   const parsedContent = useMemo(
-    () => (isEmpty ? "" : parseBidirectionalLinks(safeContent)),
+    () => (isEmpty ? "" : preprocessExtendedMarkdown(safeContent)),
     [safeContent, isEmpty]
   );
 
@@ -384,22 +606,14 @@ export const MarkdownRenderer = React.memo(function MarkdownRenderer({
       ...STATIC_COMPONENTS,
       input({ type, checked, disabled, id, node, ...props }) {
         if (type === "checkbox") {
-          const lineIndex = node?.position?.start?.line;
           return (
-            <input
-              type="checkbox"
+            <TaskCheckboxInput
               checked={checked}
-              disabled={!onToggleTask}
-              onChange={(e) => {
-                if (onToggleTask && lineIndex) {
-                  onToggleTask(lineIndex - 1, e.target.checked);
-                }
-              }}
+              disabled={disabled}
               id={id}
-              aria-label="Toggle task checklist item"
-              className={`rounded accent-[var(--accent-primary)] mr-2 mt-1 align-middle w-4 h-4 shrink-0 ${
-                onToggleTask ? "cursor-pointer" : ""
-              }`}
+              fallbackLine={node?.position?.start?.line}
+              onToggleTask={onToggleTask}
+              {...props}
             />
           );
         }

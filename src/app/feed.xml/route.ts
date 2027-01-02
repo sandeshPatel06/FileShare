@@ -13,7 +13,7 @@ export function GET() {
   const itemsXml = articles
     .map((article) => {
       const url = `${appUrl}/resources/${article.slug}`;
-      const pubDate = new Date(article.date);
+      const pubDate = new Date(article.publishedAt || article.date);
       const pubDateStr = Number.isNaN(pubDate.getTime())
         ? lastBuildDate
         : pubDate.toUTCString();

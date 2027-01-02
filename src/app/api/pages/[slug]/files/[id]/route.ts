@@ -48,6 +48,7 @@ export async function DELETE(req: NextRequest, ctx: RouteContext) {
   }
 
   await db.prepare("DELETE FROM files WHERE fileId = ? AND slug = ?").run(id, slug);
+  await db.prepare("UPDATE pages SET updatedAt = CURRENT_TIMESTAMP WHERE slug = ?").run(slug);
   invalidateFileListCache(slug);
 
   try {

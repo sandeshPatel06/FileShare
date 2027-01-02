@@ -296,6 +296,7 @@ function normalizeRow(
 }
 
 function memoryRun(sql: string, params: unknown[]) {
+  const MAX_MEMORY_PAGES = 2000;
   const lower = sql.toLowerCase().replace(/\s+/g, " ").trim();
   if (lower.includes("insert into pages") || lower.includes("insert or ignore into pages")) {
     const slug = params[0] as string;
@@ -303,6 +304,17 @@ function memoryRun(sql: string, params: unknown[]) {
     const isProtected = (params[2] as number | undefined) ?? 0;
     const passwordHash = (params[3] as string | undefined) ?? null;
     if (!memoryStore.pages.has(slug)) {
+      if (memoryStore.pages.size >= MAX_MEMORY_PAGES) {
+        const oldestSlug = memoryStore.pages.keys().next().value;
+        if (oldestSlug) {
+          memoryStore.pages.delete(oldestSlug);
+          for (const [id, file] of memoryStore.files.entries()) {
+            if (file.slug === oldestSlug) {
+              memoryStore.files.delete(id);
+            }
+          }
+        }
+      }
       memoryStore.pages.set(slug, {
         slug,
         content,
@@ -369,6 +381,13 @@ function memoryRun(sql: string, params: unknown[]) {
         page.slug = newSlug;
         page.updatedAt = new Date().toISOString();
         memoryStore.pages.set(newSlug, page);
+      }
+    } else if (lower.includes("set updatedat =")) {
+      const [slug] = params as [string];
+      const page = memoryStore.pages.get(slug);
+      if (page) {
+        page.updatedAt = new Date().toISOString();
+        memoryStore.pages.set(slug, page);
       }
     }
   } else if (lower.includes("delete from pages")) {

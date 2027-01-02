@@ -2,6 +2,7 @@ import db from "@/lib/db";
 import { dedupeInFlight, getCachedOrFetch, TtlLruCache } from "@/lib/cache";
 import { generateSlug } from "@/lib/slugGenerator";
 import { parseUtcSeconds } from "@/lib/apiHelpers";
+import { scheduleRetentionCleanup } from "@/lib/retention";
 
 export interface PageSummary {
   slug: string;
@@ -126,6 +127,7 @@ export async function generateAvailableSlug(rawPrefix = ""): Promise<string> {
 
 /** Fetches minimal workspace protection metadata (`slug`, `isProtected`, `tokenVersion`) using TTL cache + single-flight. */
 export async function getPageSummary(slug: string): Promise<PageSummary | null> {
+  scheduleRetentionCleanup();
   return getCachedOrFetch(
     caches.pageSummary,
     slug,

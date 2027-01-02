@@ -2,7 +2,8 @@
 import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
 import { Copy, CheckCheck, ExternalLink } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import QRCode from "qrcode";
 import { showToast } from "@/components/ui/Toast";
 import { copyToClipboard } from "@/lib/clipboard";
 
@@ -14,10 +15,34 @@ interface QRCodeModalProps {
 
 export function QRCodeModal({ open, onClose, slug }: QRCodeModalProps) {
   const [copied, setCopied] = useState(false);
+  const [qrDataUrl, setQrDataUrl] = useState<string>("");
   const qrCardRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef({ active: false, startX: 0, startY: 0, lastX: 0, lastY: 0, lastTime: 0 });
   const prefix = typeof window !== "undefined" && window.location.pathname.startsWith("/projects") ? "/projects" : "/s";
   const url = typeof window !== "undefined" ? `${window.location.origin}${prefix}/${slug}` : `${prefix}/${slug}`;
+
+  useEffect(() => {
+    if (!open) return;
+    let active = true;
+    QRCode.toDataURL(url, {
+      width: 360,
+      margin: 2,
+      errorCorrectionLevel: "M",
+      color: {
+        dark: "#0f172a",
+        light: "#ffffff",
+      },
+    })
+      .then((dataUrl) => {
+        if (active) setQrDataUrl(dataUrl);
+      })
+      .catch(() => {
+        if (active) setQrDataUrl("");
+      });
+    return () => {
+      active = false;
+    };
+  }, [open, url]);
 
   async function handleCopy() {
     const ok = await copyToClipboard(url);
@@ -29,9 +54,6 @@ export function QRCodeModal({ open, onClose, slug }: QRCodeModalProps) {
       showToast("Failed to copy link", "error");
     }
   }
-
-  // 400x400 high-DPI QR Code ensures crisp sharpness on Retina and mobile screens
-  const qrImageUrl = `https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=${encodeURIComponent(url)}&color=0f172a&bgcolor=ffffff&margin=10`;
 
   return (
     <Modal
@@ -101,15 +123,21 @@ export function QRCodeModal({ open, onClose, slug }: QRCodeModalProps) {
           }}
           className="p-4 rounded-2xl bg-white border border-[var(--border-color)] shadow-md mb-4 shrink-0 max-w-full cursor-grab active:cursor-grabbing touch-none select-none"
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={qrImageUrl}
-            alt={`QR code for ${url}`}
-            width={180}
-            height={180}
-            className="rounded-xl max-w-full h-auto select-none"
-            style={{ imageRendering: "auto" }}
-          />
+          {qrDataUrl ? (
+            /* eslint-disable-next-line @next/next/no-img-element */
+            <img
+              src={qrDataUrl}
+              alt={`QR code for ${url}`}
+              width={180}
+              height={180}
+              className="rounded-xl max-w-full h-auto select-none"
+            />
+          ) : (
+            <div
+              className="w-[180px] h-[180px] rounded-xl skeleton skeleton-shimmer"
+              aria-label="Generating QR code"
+            />
+          )}
         </div>
 
         <p className="text-xs text-[var(--text-muted)] font-medium mb-4 w-full min-w-0 max-w-full break-words px-2">

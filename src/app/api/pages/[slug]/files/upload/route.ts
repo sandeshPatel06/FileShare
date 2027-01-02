@@ -232,6 +232,9 @@ export async function POST(req: NextRequest, ctx: RouteContext) {
         console.warn(
           `[Storage] Warning: Backblaze B2 upload failed for ${uploadedInfo.storedName}; file remains on local disk.`
         );
+      } else {
+        // Free temporary container disk space once durable B2 object is stored.
+        await unlinkLocalFile(filePath);
       }
     }
 
@@ -249,6 +252,10 @@ export async function POST(req: NextRequest, ctx: RouteContext) {
         uploadedInfo.size,
         downloadURL
       );
+
+    await db
+      .prepare(`UPDATE pages SET updatedAt = CURRENT_TIMESTAMP WHERE slug = ?`)
+      .run(slug);
 
     invalidateFileListCache(slug);
 

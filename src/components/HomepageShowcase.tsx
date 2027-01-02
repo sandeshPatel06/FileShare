@@ -7,17 +7,12 @@ import {
   Check,
   Columns2,
   Copy,
-  Download,
   Eye,
   FileArchive,
-  FileCode2,
   FileText,
   FileVideo,
   FolderOpen,
-  LockKeyhole,
   Pencil,
-  QrCode,
-  Smartphone,
   UploadCloud,
 } from "lucide-react";
 import { copyToClipboard } from "@/lib/clipboard";
@@ -31,14 +26,13 @@ interface DemoFile {
   name: string;
   size: string;
   ext: string;
-  kind: "pdf" | "video" | "archive" | "code";
+  kind: "pdf" | "video" | "archive" | "text";
 }
 
 interface Scenario {
   id: ScenarioId;
   label: string;
   prefix: string;
-  docTitle: string;
   content: string;
   files: DemoFile[];
 }
@@ -48,31 +42,29 @@ const SCENARIOS: Scenario[] = [
     id: "meeting",
     label: "Meeting notes",
     prefix: "sync",
-    docTitle: "Product sync",
-    content: `# Product sync — Thursday
-- [x] Finalize onboarding copy
-- [x] Attach Q1 slides PDF
-- [ ] Send summary link to Priya
+    content: `# Thursday product sync
+- [x] Finalize onboarding checklist
+- [x] Attach Q1 deck PDF
+- [ ] Share summary link with Priya
 
-> One link keeps the agenda, tasks, and files together.`,
+> Keep notes and attached files together under one link.`,
     files: [
       { name: "Q1-Roadmap-Slides.pdf", size: "4.8 MB", ext: "PDF", kind: "pdf" },
       { name: "Brand-Assets.zip", size: "42.3 MB", ext: "ZIP", kind: "archive" },
-      { name: "api-notes.json", size: "18 KB", ext: "JSON", kind: "code" },
+      { name: "agenda-notes.txt", size: "18 KB", ext: "TXT", kind: "text" },
     ],
   },
   {
     id: "transfer",
     label: "Phone to PC",
     prefix: "handoff",
-    docTitle: "Phone handoff",
     content: `# From my phone
-Uploaded on mobile browser — ready to open on laptop.
+Uploaded from mobile browser — ready to download on laptop.
 
-- [x] Travel video clip (340 MB)
-- [ ] Download invoice PDF before Friday`,
+- [x] Travel clip (340 MB)
+- [ ] Download hotel invoice PDF`,
     files: [
-      { name: "Goa-Trip-4K.mp4", size: "340.2 MB", ext: "MP4", kind: "video" },
+      { name: "Trip-Clip-4K.mp4", size: "340.2 MB", ext: "MP4", kind: "video" },
       { name: "Hotel-Invoice.pdf", size: "1.4 MB", ext: "PDF", kind: "pdf" },
     ],
   },
@@ -80,13 +72,12 @@ Uploaded on mobile browser — ready to open on laptop.
     id: "study",
     label: "Study group",
     prefix: "study",
-    docTitle: "Exam packet",
     content: `# Chemistry study packet
 - [x] Upload chapter 6 summary
 - [ ] Add lab dataset archive
-- [ ] Mark tricky questions before 6 PM
+- [ ] Review questions before 6 PM
 
-> Scan the QR code to review on your phone.`,
+> Scan the QR code from a phone to open in seconds.`,
     files: [
       { name: "Chapter-6-Summary.pdf", size: "3.1 MB", ext: "PDF", kind: "pdf" },
       { name: "Lab-Data-Set.zip", size: "118.4 MB", ext: "ZIP", kind: "archive" },
@@ -98,7 +89,6 @@ function FileKindIcon({ kind }: { kind: DemoFile["kind"] }) {
   const cls = "h-4 w-4 shrink-0 text-[var(--hp-muted)]";
   if (kind === "video") return <FileVideo className={cls} aria-hidden="true" />;
   if (kind === "archive") return <FileArchive className={cls} aria-hidden="true" />;
-  if (kind === "code") return <FileCode2 className={cls} aria-hidden="true" />;
   return <FileText className={cls} aria-hidden="true" />;
 }
 
@@ -131,23 +121,23 @@ function InlineRenderedNote({
 
         if (trimmed.startsWith("# ")) {
           return (
-            <h3
+            <h2
               key={index}
               className="border-b border-[var(--hp-border)] pb-2 text-xl font-semibold tracking-tight text-[var(--hp-ink)]"
             >
               {trimmed.slice(2)}
-            </h3>
+            </h2>
           );
         }
 
         if (trimmed.startsWith("## ")) {
           return (
-            <h4
+            <h3
               key={index}
               className="pt-2 text-sm font-semibold tracking-tight text-[var(--hp-ink)]"
             >
               {trimmed.slice(3)}
-            </h4>
+            </h3>
           );
         }
 
@@ -217,50 +207,7 @@ function InlineRenderedNote({
   );
 }
 
-/** Clean vector QR graphic for offline-safe, crisp Retina preview (black-on-white for authentic QR visual). */
-function CrispQrPattern({ className = "h-24 w-24" }: { className?: string }) {
-  const matrix = [
-    [1,1,1,1,1,1,1,0,1,0,1,0,1,0,1,1,1,1,1,1,1],
-    [1,0,0,0,0,0,1,0,0,1,0,1,0,0,1,0,0,0,0,0,1],
-    [1,0,1,1,1,0,1,0,1,1,1,0,1,0,1,0,1,1,1,0,1],
-    [1,0,1,1,1,0,1,0,1,0,0,1,1,0,1,0,1,1,1,0,1],
-    [1,0,1,1,1,0,1,0,0,1,1,0,0,0,1,0,1,1,1,0,1],
-    [1,0,0,0,0,0,1,0,1,0,1,1,0,0,1,0,0,0,0,0,1],
-    [1,1,1,1,1,1,1,0,1,0,1,0,1,0,1,1,1,1,1,1,1],
-    [0,0,0,0,0,0,0,0,0,1,0,1,1,0,0,0,0,0,0,0,0],
-    [1,1,0,1,1,0,1,1,0,0,1,0,1,1,0,1,0,1,1,0,1],
-    [0,0,1,0,1,1,0,0,1,1,0,1,0,0,1,0,1,0,0,1,0],
-    [1,0,1,1,0,0,1,0,1,0,1,0,1,0,1,1,0,1,0,1,1],
-    [0,1,0,0,1,1,0,1,0,1,0,1,1,1,0,0,1,0,1,0,0],
-    [1,1,0,1,0,1,1,0,1,0,1,0,0,0,1,1,0,1,1,0,1],
-    [0,0,0,0,0,0,0,0,1,1,0,1,0,1,0,0,1,0,0,1,0],
-    [1,1,1,1,1,1,1,0,1,0,1,0,1,0,1,1,1,0,1,0,1],
-    [1,0,0,0,0,0,1,0,0,1,0,1,1,1,0,0,0,1,0,1,0],
-    [1,0,1,1,1,0,1,0,1,1,1,0,0,0,1,1,0,1,1,0,1],
-    [1,0,1,1,1,0,1,0,1,0,0,1,1,0,1,0,1,0,0,1,0],
-    [1,0,1,1,1,0,1,0,0,1,1,0,0,1,0,1,1,1,0,1,1],
-    [1,0,0,0,0,0,1,0,1,0,1,1,0,0,1,0,0,0,1,0,0],
-    [1,1,1,1,1,1,1,0,1,1,0,0,1,1,0,1,1,0,1,1,1],
-  ];
-
-  return (
-    <svg
-      viewBox="0 0 21 21"
-      shapeRendering="crispEdges"
-      className={className}
-      aria-hidden="true"
-    >
-      <rect width="21" height="21" fill="#ffffff" />
-      {matrix.flatMap((row, y) =>
-        row.map((cell, x) =>
-          cell ? <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" fill="#0e1116" /> : null
-        )
-      )}
-    </svg>
-  );
-}
-
-/** Faithful, hairline-precision interactive FileShare workspace frame for the hero. */
+/** Interactive FileShare sample frame embedded in the hero. */
 export interface HomepageHeroShowcaseProps {
   previewSlug: string;
   onSaveDraft: (content: string, prefix?: string) => Promise<void> | void;
@@ -303,20 +250,12 @@ export function HomepageHeroShowcase({
 
   return (
     <div className="hp-frame overflow-hidden rounded-2xl text-left">
-      {/* Faithful top bar — Layer 1 floating chrome */}
+      {/* Top workspace chrome bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--hp-border)] bg-[var(--hp-panel-elevated)]/70 px-4 py-2 sm:px-6">
-        <div className="flex min-w-0 items-center gap-4">
-          <div className="hidden items-center gap-2 sm:flex" aria-hidden="true">
-            <span className="h-2.5 w-2.5 rounded-full bg-[var(--hp-border-strong)]" />
-            <span className="h-2.5 w-2.5 rounded-full bg-[var(--hp-border-strong)]" />
-            <span className="h-2.5 w-2.5 rounded-full bg-[var(--hp-border-strong)]" />
-          </div>
-
-          <span className="hidden h-4 w-px bg-[var(--hp-border)] sm:inline-block" aria-hidden="true" />
-
+        <div className="flex min-w-0 items-center gap-3">
           <div className="flex min-w-0 items-center gap-2">
             <span className="h-2 w-2 shrink-0 rounded-full bg-[var(--hp-accent)]" aria-hidden="true" />
-            <span className="truncate font-mono text-xs text-[var(--hp-ink)] max-w-[168px] sm:max-w-[240px]">
+            <span className="truncate font-mono text-xs text-[var(--hp-ink)] max-w-[168px] sm:max-w-[260px]">
               <span className="text-[var(--hp-faint)]">filesp.pages.dev/s/</span>
               {previewSlug}
             </span>
@@ -376,7 +315,7 @@ export function HomepageHeroShowcase({
         </div>
       </div>
 
-      {/* Underline scenario strip */}
+      {/* Interactive scenario strip */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--hp-border)] px-4 pb-2 sm:px-6 sm:pb-0">
         <div className="flex items-center gap-6 overflow-x-auto no-scrollbar">
           {SCENARIOS.map((item) => {
@@ -415,10 +354,9 @@ export function HomepageHeroShowcase({
 
       {/* Main Workspace Canvas */}
       <div className="grid grid-cols-1 lg:grid-cols-12">
-        {/* Left: Markdown + Rendered Preview */}
         <div className="min-w-0 lg:col-span-8 lg:border-r lg:border-[var(--hp-border)]">
           <div
-            className={`grid min-h-[296px] sm:min-h-[328px] ${
+            className={`grid min-h-[280px] sm:min-h-[312px] ${
               viewMode === "split" ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1"
             }`}
           >
@@ -431,7 +369,7 @@ export function HomepageHeroShowcase({
                 } flex-col bg-[var(--hp-panel-inset)]`}
               >
                 <div className="flex items-center justify-between px-4 pt-4 text-xs font-mono text-[var(--hp-faint)]">
-                  <span>markdown</span>
+                  <span>notes source</span>
                   <span>{draft.length} chars</span>
                 </div>
                 <textarea
@@ -440,9 +378,9 @@ export function HomepageHeroShowcase({
                     setDraft(e.target.value);
                     setEdited(true);
                   }}
-                  aria-label="Interactive sample Markdown editor"
+                  aria-label="Interactive sample note editor"
                   spellCheck={false}
-                  className="h-full min-h-[248px] w-full flex-1 resize-none bg-transparent px-4 py-4 font-mono text-sm text-[var(--hp-body)] focus:outline-none"
+                  className="h-full min-h-[232px] w-full flex-1 resize-none bg-transparent px-4 py-4 font-mono text-sm text-[var(--hp-body)] focus:outline-none"
                 />
               </div>
             )}
@@ -465,19 +403,19 @@ export function HomepageHeroShowcase({
           </div>
         </div>
 
-        {/* Right: Clean File Vault Sidebar */}
+        {/* File Panel Sample */}
         <div className="flex flex-col justify-between border-t border-[var(--hp-border)] bg-[var(--hp-panel-inset)]/70 lg:col-span-4 lg:border-t-0">
           <div>
-            <div className="flex items-center justify-between border-b border-[var(--hp-border)] px-4 py-4">
+            <div className="flex items-center justify-between border-b border-[var(--hp-border)] px-4 py-3.5">
               <div className="flex items-center gap-2 text-xs font-semibold text-[var(--hp-ink)]">
                 <FolderOpen className="h-4 w-4 text-[var(--hp-muted)]" aria-hidden="true" />
-                <span>Files</span>
+                <span>Attached files</span>
                 <span className="font-mono text-xs text-[var(--hp-faint)]">
                   {scenario.files.length}
                 </span>
               </div>
-              <span className="font-mono text-xs uppercase tracking-wider text-[var(--hp-faint)]">
-                500 MB max
+              <span className="font-mono text-xs text-[var(--hp-faint)]">
+                Up to 500 MB
               </span>
             </div>
 
@@ -485,7 +423,7 @@ export function HomepageHeroShowcase({
               {scenario.files.map((file) => (
                 <li
                   key={file.name}
-                  className="flex items-center justify-between gap-4 px-4 py-3 transition-colors hover:bg-[var(--hp-panel-hover)]"
+                  className="flex items-center justify-between gap-4 px-4 py-3"
                 >
                   <div className="flex min-w-0 items-center gap-2">
                     <FileKindIcon kind={file.kind} />
@@ -510,258 +448,8 @@ export function HomepageHeroShowcase({
             className="flex w-full min-h-12 cursor-pointer items-center justify-center gap-2 border-t border-dashed border-[var(--hp-border-strong)] px-4 py-3 text-xs font-medium text-[var(--hp-muted)] transition-colors hover:bg-[var(--hp-panel-hover)] hover:text-[var(--hp-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
           >
             <UploadCloud className="h-4 w-4 text-[var(--hp-accent-ink)]" aria-hidden="true" />
-            <span>Drop or upload a real file</span>
+            <span>Drop or choose a real file to start</span>
           </button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/** Chapter 1 Visual: Markdown source alongside rendered Mermaid-style flow & syntax snippet. */
-export function HomepageNotesVisual() {
-  return (
-    <div className="hp-frame overflow-hidden rounded-2xl">
-      <div className="flex items-center justify-between border-b border-[var(--hp-border)] bg-[var(--hp-panel-elevated)]/70 px-4 py-2 text-xs font-mono text-[var(--hp-faint)]">
-        <span>/s/release-checklist</span>
-        <span className="flex items-center gap-2 text-[var(--hp-muted)]">
-          <span className="h-2 w-2 rounded-full bg-[var(--hp-accent)]" aria-hidden="true" />
-          synced
-        </span>
-      </div>
-
-      <div className="grid grid-cols-1 divide-y divide-[var(--hp-border)] sm:grid-cols-12 sm:divide-x sm:divide-y-0">
-        <div className="bg-[var(--hp-panel-inset)] p-6 font-mono text-xs leading-6 sm:col-span-5">
-          <p className="mb-4 text-xs uppercase tracking-wider text-[var(--hp-faint)]">
-            source.md
-          </p>
-          <div className="space-y-1 text-[var(--hp-muted)]">
-            <p><span className="text-[var(--hp-ink)]">## Release flow</span></p>
-            <p className="pt-2"><span className="text-[var(--hp-code-com)]">```mermaid</span></p>
-            <p><span className="text-[var(--hp-code-key)]">flowchart</span> LR</p>
-            <p className="pl-4">Draft <span className="text-[var(--hp-faint)]">--&gt;</span> Review</p>
-            <p className="pl-4">Review <span className="text-[var(--hp-faint)]">--&gt;</span> Share</p>
-            <p><span className="text-[var(--hp-code-com)]">```</span></p>
-            <p className="pt-2"><span className="text-[var(--hp-code-str)]">- [x]</span> Attach PDF</p>
-            <p><span className="text-[var(--hp-code-fn)]">- [ ]</span> Lock link</p>
-          </div>
-        </div>
-
-        <div className="bg-[var(--hp-panel)] p-6 sm:col-span-7">
-          <p className="mb-4 text-xs font-mono uppercase tracking-wider text-[var(--hp-faint)]">
-            rendered preview
-          </p>
-          <h4 className="text-xl font-semibold tracking-tight text-[var(--hp-ink)]">
-            Release flow
-          </h4>
-
-          <div className="mt-4 rounded-xl border border-[var(--hp-border)] bg-[var(--hp-panel-inset)] p-4">
-            <svg
-              viewBox="0 0 360 64"
-              className="h-auto w-full"
-              fill="none"
-              role="img"
-              aria-label="Diagram showing Draft connected to Review connected to Share"
-            >
-              <rect x="4" y="14" width="90" height="36" rx="8" stroke="var(--hp-border-strong)" fill="var(--hp-panel)" strokeWidth="1.2" />
-              <text x="49" y="36" textAnchor="middle" fill="var(--hp-ink)" fontSize="12" fontWeight="500">Draft</text>
-
-              <line x1="94" y1="32" x2="128" y2="32" stroke="var(--hp-faint)" strokeWidth="1.2" />
-              <path d="M124 27.5L129.5 32L124 36.5" stroke="var(--hp-faint)" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
-
-              <rect x="132" y="14" width="96" height="36" rx="8" stroke="var(--hp-accent-border)" fill="var(--hp-accent-soft)" strokeWidth="1.2" />
-              <text x="180" y="36" textAnchor="middle" fill="var(--hp-accent-ink)" fontSize="12" fontWeight="500">Review</text>
-
-              <line x1="228" y1="32" x2="262" y2="32" stroke="var(--hp-faint)" strokeWidth="1.2" />
-              <path d="M258 27.5L263.5 32L258 36.5" stroke="var(--hp-faint)" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
-
-              <rect x="266" y="14" width="90" height="36" rx="8" stroke="var(--hp-border-strong)" fill="var(--hp-panel)" strokeWidth="1.2" />
-              <text x="311" y="36" textAnchor="middle" fill="var(--hp-ink)" fontSize="12" fontWeight="500">Share</text>
-            </svg>
-          </div>
-
-          <div className="mt-4 flex items-center justify-between border-t border-[var(--hp-border)] pt-4 text-xs text-[var(--hp-muted)]">
-            <span className="flex items-center gap-2">
-              <Check className="h-4 w-4 text-[var(--hp-accent-ink)]" aria-hidden="true" />
-              Attach PDF
-            </span>
-            <span className="font-mono text-xs text-[var(--hp-faint)]">Export: .md · .html · PDF</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/** Chapter 2 Visual: Realistic streaming upload queue & vault inspector. */
-export function HomepageFilesVisual() {
-  return (
-    <div className="hp-frame overflow-hidden rounded-2xl">
-      <div className="flex items-center justify-between border-b border-[var(--hp-border)] bg-[var(--hp-panel-elevated)]/70 px-4 py-2 text-xs">
-        <div className="flex items-center gap-2 font-medium text-[var(--hp-ink)]">
-          <FolderOpen className="h-4 w-4 text-[var(--hp-muted)]" aria-hidden="true" />
-          <span>Workspace files</span>
-          <span className="font-mono text-xs text-[var(--hp-faint)]">3</span>
-        </div>
-        <span className="font-mono text-xs uppercase tracking-wider text-[var(--hp-faint)]">
-          streamed · 500 MB cap
-        </span>
-      </div>
-
-      <div className="divide-y divide-[var(--hp-border)] bg-[var(--hp-panel)]">
-        <div className="p-4 sm:p-6">
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex min-w-0 items-center gap-2">
-              <FileVideo className="h-4 w-4 shrink-0 text-[var(--hp-accent-ink)]" aria-hidden="true" />
-              <div className="min-w-0">
-                <p className="truncate text-sm font-medium text-[var(--hp-ink)]">
-                  Product-Demo-Cut.mp4
-                </p>
-                <p className="font-mono text-xs text-[var(--hp-muted)] tabular-nums">
-                  231.2 MB of 340.0 MB · 14.2 MB/s · 8s left
-                </p>
-              </div>
-            </div>
-            <span className="shrink-0 font-mono text-xs font-medium text-[var(--hp-accent-ink)] tabular-nums">
-              68%
-            </span>
-          </div>
-          <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-[var(--hp-panel-inset)]">
-            <div className="h-full w-[68%] rounded-full bg-[var(--hp-accent)]" />
-          </div>
-        </div>
-
-        <div className="flex items-center justify-between gap-4 p-4 sm:px-6">
-          <div className="flex min-w-0 items-center gap-2">
-            <FileText className="h-4 w-4 shrink-0 text-[var(--hp-muted)]" aria-hidden="true" />
-            <div className="min-w-0">
-              <p className="truncate text-sm font-medium text-[var(--hp-ink)]">
-                Workshop-Handout.pdf
-              </p>
-              <p className="font-mono text-xs text-[var(--hp-faint)] tabular-nums">
-                12.4 MB · Ready to preview
-              </p>
-            </div>
-          </div>
-          <span className="inline-flex shrink-0 items-center gap-2 font-mono text-xs text-[var(--hp-muted)]">
-            <Download className="h-4 w-4" aria-hidden="true" />
-            PDF
-          </span>
-        </div>
-
-        <div className="flex items-center justify-between gap-4 p-4 sm:px-6">
-          <div className="flex min-w-0 items-center gap-2">
-            <FileArchive className="h-4 w-4 shrink-0 text-[var(--hp-muted)]" aria-hidden="true" />
-            <div className="min-w-0">
-              <p className="truncate text-sm font-medium text-[var(--hp-ink)]">
-                Design-Exports.zip
-              </p>
-              <p className="font-mono text-xs text-[var(--hp-faint)] tabular-nums">
-                84.6 MB · Ready to download
-              </p>
-            </div>
-          </div>
-          <span className="inline-flex shrink-0 items-center gap-2 font-mono text-xs text-[var(--hp-muted)]">
-            <Download className="h-4 w-4" aria-hidden="true" />
-            ZIP
-          </span>
-        </div>
-      </div>
-
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--hp-border)] bg-[var(--hp-panel-inset)] px-4 py-4 text-xs text-[var(--hp-faint)] sm:px-6">
-        <span className="font-mono">PDF · MP4 · MOV · ZIP · PNG · DOCX · TXT · JSON</span>
-        <span className="text-[var(--hp-muted)]">Download all as ZIP</span>
-      </div>
-    </div>
-  );
-}
-
-/** Chapter 3 Visual: Crisp Laptop ↔ Phone cross-device handoff diagram. */
-export function HomepageHandoffVisual() {
-  return (
-    <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-12 md:gap-4">
-      <div className="hp-frame overflow-hidden rounded-2xl md:col-span-7">
-        <div className="flex items-center justify-between border-b border-[var(--hp-border)] bg-[var(--hp-panel-elevated)]/70 px-4 py-2 text-xs font-mono text-[var(--hp-muted)]">
-          <span>Laptop · /s/trip-plan</span>
-          <span className="inline-flex items-center gap-2 text-[var(--hp-accent-ink)]">
-            <QrCode className="h-3.5 w-3.5" aria-hidden="true" />
-            QR open
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 gap-6 bg-[var(--hp-panel)] p-4 sm:grid-cols-12 sm:items-center sm:p-6">
-          <div className="space-y-4 sm:col-span-7">
-            <h4 className="text-xl font-semibold text-[var(--hp-ink)]">
-              Weekend itinerary
-            </h4>
-            <p className="text-sm text-[var(--hp-muted)]">
-              Boarding passes and route notes live in the same workspace link.
-            </p>
-            <div className="space-y-2 border-t border-[var(--hp-border)] pt-4 font-mono text-xs text-[var(--hp-muted)]">
-              <div className="flex items-center justify-between">
-                <span>Flight-Tickets.pdf</span>
-                <span className="text-[var(--hp-faint)]">1.8 MB</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span>Hotel-Booking.png</span>
-                <span className="text-[var(--hp-faint)]">940 KB</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex flex-col items-center rounded-xl border border-[var(--hp-border)] bg-[var(--hp-panel-inset)] p-4 sm:col-span-5">
-            <div className="rounded-lg bg-white p-2">
-              <CrispQrPattern className="h-24 w-24" />
-            </div>
-            <p className="mt-2 font-mono text-xs text-[var(--hp-faint)]">
-              scan to open link
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <div className="flex items-center justify-center gap-2 md:col-span-2 md:flex-col">
-        <span className="h-px w-8 bg-[var(--hp-border-strong)] md:h-px md:w-full" aria-hidden="true" />
-        <span className="shrink-0 font-mono text-xs uppercase tracking-wider text-[var(--hp-faint)]">
-          same url
-        </span>
-        <span className="h-px w-8 bg-[var(--hp-border-strong)] md:h-px md:w-full" aria-hidden="true" />
-      </div>
-
-      <div className="mx-auto w-full max-w-[240px] md:col-span-3 md:max-w-none">
-        <div className="hp-frame overflow-hidden rounded-[24px] p-2">
-          <div className="overflow-hidden rounded-[16px] border border-[var(--hp-border)] bg-[var(--hp-panel-inset)]">
-            <div className="flex items-center justify-between border-b border-[var(--hp-border)] px-4 py-2 text-xs font-mono text-[var(--hp-muted)]">
-              <span className="inline-flex items-center gap-2">
-                <Smartphone className="h-3.5 w-3.5 text-[var(--hp-accent-ink)]" aria-hidden="true" />
-                Mobile
-              </span>
-              <span className="h-2 w-2 rounded-full bg-[var(--hp-accent)]" aria-hidden="true" />
-            </div>
-
-            <div className="space-y-4 p-4">
-              <div>
-                <p className="font-mono text-xs text-[var(--hp-faint)]">/s/trip-plan</p>
-                <p className="mt-1 text-sm font-semibold text-[var(--hp-ink)]">
-                  Weekend itinerary
-                </p>
-              </div>
-              <div className="divide-y divide-[var(--hp-border)] border-y border-[var(--hp-border)] text-xs text-[var(--hp-body)]">
-                <div className="flex items-center justify-between py-2">
-                  <span className="truncate pr-2">Flight-Tickets.pdf</span>
-                  <Download className="h-3.5 w-3.5 shrink-0 text-[var(--hp-muted)]" aria-hidden="true" />
-                </div>
-                <div className="flex items-center justify-between py-2">
-                  <span className="truncate pr-2">Hotel-Booking.png</span>
-                  <Download className="h-3.5 w-3.5 shrink-0 text-[var(--hp-muted)]" aria-hidden="true" />
-                </div>
-              </div>
-              <div className="flex items-center justify-center gap-2 rounded-lg bg-[var(--hp-accent-soft)] py-2 text-xs font-medium text-[var(--hp-accent-ink)]">
-                <LockKeyhole className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Synced over web security</span>
-              </div>
-            </div>
-          </div>
         </div>
       </div>
     </div>

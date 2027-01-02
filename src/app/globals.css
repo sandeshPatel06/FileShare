@@ -1170,6 +1170,12 @@ details[open] > :not(summary) {
   -webkit-backdrop-filter: blur(22px) saturate(155%);
 }
 
+.hp-surface {
+  background: var(--hp-panel);
+  border: 1px solid var(--hp-border);
+  box-shadow: var(--hp-highlight);
+}
+
 .hp-launcher {
   background: var(--hp-panel);
   box-shadow: var(--hp-shadow-bar), var(--hp-highlight);

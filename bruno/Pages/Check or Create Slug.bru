@@ -12,7 +12,9 @@ get {
 
 docs {
   GET /api/pages/create?slug=xyz — slug availability `{available: true|false}`.
-  Used live by the rename-workspace dialog. To explicitly CREATE a page, use
-  POST /api/pages/create with `{"slug": "...", "password?": "..."}` (see
-  "Create Page" request). Slugs: 3-48 chars, lowercase alphanumerics + hyphens.
+  Uses bounded TTL cache (15s) + single-flight `dedupeInFlight()` coalescing.
+  For generating an unused random slug, use `GET /api/pages/create?new=true`
+  (see "Generate Unused Random Slug"). To explicitly CREATE a page, use
+  POST /api/pages/create with `{"slug": "...", "password?": "..."}`.
+  Slugs: 3-48 chars, lowercase alphanumerics + hyphens.
 }

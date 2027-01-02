@@ -21,13 +21,14 @@ const secret = new TextEncoder().encode(
 
 export interface PageSessionPayload {
   slug: string;
+  tv?: number;
   iat?: number;
   exp?: number;
 }
 
-/** Issue a 24-hour JWT scoped to a specific page slug */
-export async function signPageToken(slug: string): Promise<string> {
-  return new SignJWT({ slug })
+/** Issue a 24-hour JWT scoped to a specific page slug and password token version */
+export async function signPageToken(slug: string, tokenVersion = 1): Promise<string> {
+  return new SignJWT({ slug, tv: tokenVersion })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime("24h")
@@ -42,7 +43,11 @@ export async function verifyPageToken(
     const { payload } = await jwtVerify(token, secret, {
       algorithms: ["HS256"],
     });
-    if (typeof (payload as Record<string, unknown>).slug !== "string") {
+    const record = payload as Record<string, unknown>;
+    if (typeof record.slug !== "string") {
+      return null;
+    }
+    if (record.tv !== undefined && typeof record.tv !== "number") {
       return null;
     }
     return payload as unknown as PageSessionPayload;

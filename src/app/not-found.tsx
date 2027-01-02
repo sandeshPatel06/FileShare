@@ -13,7 +13,7 @@ export default function NotFound() {
 
         <h1 className="text-4xl font-extrabold text-[var(--text-main)] mb-2">404</h1>
         <p className="text-xl text-[var(--text-muted)] mb-2 font-medium">This space doesn&apos;t exist</p>
-        <p className="text-sm text-[var(--text-subtle)] dark:text-[var(--text-muted)] mb-8 font-medium">The slug may have been renamed or never created.</p>
+        <p className="text-sm text-[var(--text-subtle)] dark:text-[var(--text-muted)] mb-8 font-medium">This workspace link may have been changed or never existed.</p>
 
         <div className="flex flex-col gap-3 items-center">
           <Link

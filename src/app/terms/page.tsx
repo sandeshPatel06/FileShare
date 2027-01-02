@@ -87,7 +87,7 @@ export default function TermsPage() {
               Under Section 79 safe harbor provisions, here is what that means in plain English:
             </p>
             <ul className="list-disc pl-6 space-y-2 text-sm text-[var(--text-muted)]">
-              <li><strong>You own your content:</strong> You keep full ownership of all notes, markdown documents, and files you create or upload.</li>
+              <li><strong>You own your content:</strong> You keep full ownership of all notes, formatted documents, and files you create or upload.</li>
               <li><strong>We provide the tool:</strong> We do not review, endorse, edit, or curate your content, and we do not choose who receives your workspace links.</li>
               <li><strong>You are responsible:</strong> Because you choose what to write and upload, you are solely responsible for what you share.</li>
             </ul>
@@ -159,9 +159,9 @@ export default function TermsPage() {
             <p className="text-[var(--text-muted)]">
               If you discover unlawful material, copyright infringement, or a violation of your legal rights on FileShare, send an email to our Grievance Officer with the exact workspace link and a short description:
             </p>
-            <div className="glass-layer-1 p-4 rounded-xl text-xs font-mono space-y-1 break-all">
+            <div className="glass-layer-1 p-4 rounded-xl text-xs font-mono space-y-1 break-words [overflow-wrap:anywhere]">
               <div><strong>Grievance &amp; Abuse Officer:</strong> Sandesh Patel</div>
-              <div><strong>Email:</strong> sandeshpatel.sp.93@gmail.com</div>
+              <div><strong>Email:</strong> <span className="break-all">sandeshpatel.sp.93@gmail.com</span></div>
               <div><strong>Address:</strong> 1st floor, SHP Technology, Near Underground Bridge, Madan Mahal Station, Jabalpur, Madhya Pradesh 482001, India</div>
             </div>
             <p className="text-sm text-[var(--text-muted)]">
@@ -176,11 +176,11 @@ export default function TermsPage() {
               5. Storage Limits &amp; Temporary Workspaces
             </h2>
             <p className="text-[var(--text-muted)]">
-              FileShare is designed for quick collaboration, live Markdown editing, and fast file sharing, not permanent cloud storage or long-term archiving.
+              FileShare is designed for quick collaboration, live note editing, and fast file sharing, not permanent cloud storage or long-term backups.
             </p>
             <ul className="list-disc pl-6 space-y-2 text-sm text-[var(--text-muted)]">
               <li><strong>500 MB per file limit:</strong> You can upload individual files up to 500 MB. Larger files are rejected automatically.</li>
-              <li><strong>Temporary workspaces:</strong> Workspaces and uploaded files that remain inactive (typically untouched for 30 to 90 days) may be automatically deleted to free up server resources.</li>
+              <li><strong>Temporary workspaces:</strong> Workspaces and uploaded files that remain inactive (typically untouched for 30 to 90 days) may be automatically deleted to keep storage clean.</li>
               <li><strong>Keep your own backups:</strong> Please save copies of important notes and files on your own device. We cannot recover deleted or expired workspaces.</li>
             </ul>
           </section>

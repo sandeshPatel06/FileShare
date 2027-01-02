@@ -23,8 +23,9 @@ body:json {
 docs {
   POST /api/pages/create — explicit create `{"slug": "...", "password?": "..."}`.
   201 on creation, 200 `{exists: true}` if the slug is taken, 422 on Zod failure.
-  Optional `password` (min 6 chars) creates the page already protected.
-  Note: workspaces also auto-provision on first visit, so this is optional.
+  Optional `password` (min 6 chars, bcrypt cost-12) creates the page protected.
+  Protected by the sensitive rate limiter (30 req / 60s per IP).
+  Updates slug/page caches cleanly while relying on DB constraints as authority.
   The post-response script points {{slug}} at the created slug.
 }
 

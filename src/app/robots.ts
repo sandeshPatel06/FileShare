@@ -24,7 +24,7 @@ export default function robots(): MetadataRoute.Robots {
         allow: ["/", "/_next/static/"],
         disallow: DISALLOWED_WORKSPACE_AND_API,
       },
-      // AI search discovery & live user-triggered assistants (explicitly allowed on public docs)
+      // AI search discovery & live user-triggered assistants (explicitly allowed on public pages)
       {
         userAgent: [
           "OAI-SearchBot",
@@ -34,22 +34,7 @@ export default function robots(): MetadataRoute.Robots {
           "PerplexityBot",
           "Perplexity-User",
         ],
-        allow: [
-          "/",
-          "/guide",
-          "/resources",
-          "/about",
-          "/contact",
-          "/phone-to-pc-transfer",
-          "/share-large-files",
-          "/shared-online-notepad",
-          "/markdown-editor-online",
-          "/for-workshops",
-          "/hackmd-alternative",
-          "/llms.txt",
-          "/llms-full.txt",
-          "/feed.xml",
-        ],
+        allow: ["/", "/_next/static/"],
         disallow: DISALLOWED_WORKSPACE_AND_API,
       },
       // AI model training bots & opt-out control tokens (explicitly blocked)
@@ -63,6 +48,7 @@ export default function robots(): MetadataRoute.Robots {
           "CCBot",
           "Bytespider",
           "FacebookBot",
+          "meta-externalagent",
         ],
         disallow: ["/"],
       },
@@ -74,6 +60,5 @@ export default function robots(): MetadataRoute.Robots {
       },
     ],
     sitemap: [`${appUrl}/sitemap.xml`, `${appUrl}/sitemap-index.xml`],
-    host: appUrl,
   };
 }

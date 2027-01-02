@@ -16,7 +16,7 @@ headers {
 
 docs {
   DELETE /api/pages/:slug — permanently deletes the workspace and its file
-  RECORDS (DB rows cascade). 404 if missing. Bearer token required when the
-  page is password-protected. Irreversible. Note: orphaned objects in local
-  disk / B2 storage are not garbage-collected by this endpoint.
+  records inside `db.transaction()`, invalidates cached page/file entries, and
+  asynchronously deletes local disk + Backblaze B2 objects via `removeStoredAsset()`.
+  Returns 404 if missing. Bearer token required when password-protected. Irreversible.
 }

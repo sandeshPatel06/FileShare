@@ -42,21 +42,21 @@ export const INTENT_LANDINGS: IntentLanding[] = [
       {
         heading: "Transfer through a browser, not a device pairing app",
         paragraphs: [
-          "A browser-based workspace is useful when you cannot install software on one of the devices, such as a work computer, borrowed laptop, or classroom machine. Open the workspace URL on your phone, choose a file from the device, and upload it over HTTPS. On the computer, open the same URL and download the uploaded file.",
+          "A browser-based workspace is useful when you cannot install software on one of the devices, such as a work computer, borrowed laptop, or classroom machine. Open the workspace link on your phone, choose a file from the device, and upload it over a secure web connection. On the computer, open the same link and download the uploaded file.",
           "The transfer is link-based rather than a direct peer-to-peer connection. That makes it possible to upload from one device and retrieve the file later, but it also means the file is stored by the service while the workspace exists. Do not use a public workspace for information that needs end-to-end encryption or a controlled retention guarantee.",
         ],
       },
       {
         heading: "Use the QR code when both screens are nearby",
         paragraphs: [
-          "When both devices are in the same room, open the workspace on one screen and use its QR code to load that same link on the other. The QR code is a convenience for opening the URL; it is not a separate transfer protocol and does not change who can access a public workspace.",
+          "When both devices are in the same room, open the workspace on one screen and use its QR code to load that same link on the other. The QR code is a quick way to open the link without typing; it does not send files directly between phones or change who can open a public workspace.",
           "If you are moving a file for someone else, share the URL directly or show the QR code in person. For a private transfer, set a password before sharing and send the password using a separate channel. Remember that anyone who has the link, and the password if one is set, can access the workspace.",
         ],
       },
       {
         heading: "Know when a stored workspace is the right fit",
         paragraphs: [
-          "Peer-to-peer tools can be a better fit for a one-time transfer when both devices are online and can connect directly. FileShare is useful when you want the file to wait in a workspace for another device to retrieve, or when notes and files need to travel together under one URL.",
+          "Direct device-to-device apps can be a better fit for a one-time transfer when both devices are online at the exact same moment. FileShare is useful when you want the file to wait in a workspace for another device to pick up later, or when notes and files need to travel together under one link.",
           "The per-file limit is 500 MB, so choose a different service for a larger video or archive. Workspace data is not permanent storage: inactive spaces may be cleaned up after 30 days. Download important files to a device you control rather than treating a temporary workspace as a backup.",
         ],
       },
@@ -121,7 +121,7 @@ export const INTENT_LANDINGS: IntentLanding[] = [
       {
         question: "Is the file encrypted end to end?",
         answer:
-          "No. Transfers use HTTPS, but FileShare is not end-to-end encrypted. Do not upload sensitive files that require zero-knowledge storage.",
+          "No. Uploads travel over a secure web connection, but FileShare is not end-to-end encrypted. Do not upload sensitive files that require completely private, unreadable-by-server storage.",
       },
     ],
     guideSection: "section-8",
@@ -151,8 +151,8 @@ export const INTENT_LANDINGS: IntentLanding[] = [
       {
         heading: "Keep shared notes readable as they grow",
         paragraphs: [
-          "Markdown headings provide lightweight structure without interrupting typing. Use one heading per topic, then add decisions, action items, or links underneath. Task lists help a group see what remains; tables work for compact comparisons; code fences keep snippets readable.",
-          "When several people edit at once, agree on sections or assign a scribe. FileShare syncs content but does not merge simultaneous edits with a conflict-free editing algorithm. If two people change the same text at nearly the same time, one update can replace the other. Separate headings reduce that risk.",
+          "Formatting headings keep long notes organized without interrupting typing. Use one heading per topic, then add decisions, action items, or links underneath. Task checklists help a group see what remains; tables work for quick comparisons; code blocks keep snippets readable.",
+          "When several people edit at once, agree on separate sections or pick one person to type. FileShare syncs changes live, so if two people edit the exact same sentence at the same moment, the newest save wins. Keeping separate headings helps avoid overwriting each other.",
         ],
       },
       {
@@ -167,7 +167,7 @@ export const INTENT_LANDINGS: IntentLanding[] = [
       {
         title: "Create a workspace",
         description:
-          "Choose a short slug or create a random one. The editor opens without an account or email address.",
+          "Choose a short link name or generate a random one. The editor opens without an account or email address.",
       },
       {
         title: "Write and organize",
@@ -253,15 +253,15 @@ export const INTENT_LANDINGS: IntentLanding[] = [
       {
         heading: "Add diagrams and project files beside the draft",
         paragraphs: [
-          "Mermaid code fences render diagrams in the preview, so a sequence or flow can sit beside its explanation. Keep the diagram source in the note; it can be copied into a repository or a permanent documentation site later. Code snippets and checklists work the same way as other Markdown.",
+          "Diagram code blocks turn simple text into charts in the preview, so a process flow can sit right beside its explanation. Keep the diagram text inside your note to copy it anywhere later. Code snippets and checklists work the same way.",
           "The file panel can hold supporting artifacts such as a screenshot or PDF. The maximum upload size is 500 MB for each file. If the work needs a versioned asset library, team permissions, or permanent retention, move the finished material into a tool built for that purpose.",
         ],
       },
       {
         heading: "Choose the right collaboration model",
         paragraphs: [
-          "FileShare synchronizes notes across open workspaces, but it does not provide operational transforms or a CRDT to resolve every concurrent edit. For a short session, use section ownership and a shared outline. For sustained team documentation with detailed history and permissions, a durable collaborative editor may be a better fit.",
-          "Workspaces are temporary: inactive spaces may be cleaned up after 30 days. Export the Markdown when a draft is ready to keep, and do not treat the workspace as the canonical copy of a policy, specification, or runbook.",
+          "FileShare updates notes live across open screens, though simultaneous edits to the same line are saved on a latest-change-wins basis. For a short session, assign sections under clear headings. For long-term team manuals that need full version history and user roles, a dedicated team documentation tool may fit better.",
+          "Workspaces are temporary: inactive spaces may be cleaned up after 30 days. Export your notes when a draft is ready to keep, rather than treating a workspace as your only saved copy of an important document or guide.",
         ],
       },
     ],
@@ -325,7 +325,7 @@ export const INTENT_LANDINGS: IntentLanding[] = [
       {
         question: "Can FileShare resolve simultaneous edits?",
         answer:
-          "Changes sync live, but the editor does not merge conflicting edits with a CRDT. Coordinate by section when multiple people are writing at once.",
+          "Changes sync live, and if two people edit the exact same line at once, the latest save replaces the earlier one. Work in separate sections when multiple people write together.",
       },
     ],
     guideSection: "section-4",
@@ -355,7 +355,7 @@ export const INTENT_LANDINGS: IntentLanding[] = [
       {
         heading: "Stay within the upload limit",
         paragraphs: [
-          "Each individual file can be up to 500 MB. Check the file size before uploading, especially for video exports and compressed archives. If your file exceeds the limit, use a transfer service designed for larger payloads rather than splitting the file in a way that could confuse the recipient.",
+          "Each individual file can be up to 500 MB. Check the file size before uploading, especially for video exports and compressed folders. If your file exceeds 500 MB, choose a transfer service built for larger files instead of splitting it into confusing pieces.",
           "The 500 MB cap is intentionally stated plainly: some dedicated transfer services advertise larger limits. FileShare's distinguishing workflow is bringing a file and collaborative notes together under one link, not competing on maximum storage size.",
         ],
       },
@@ -363,7 +363,7 @@ export const INTENT_LANDINGS: IntentLanding[] = [
         heading: "Share links with appropriate care",
         paragraphs: [
           "A workspace URL is a bearer link: a person who has it can access the workspace unless a password has been set. Random names are harder to guess, but they are not a substitute for authorization. Add the optional password before sharing files that should not be openly accessible.",
-          "Transport uses HTTPS, but the service is not end-to-end encrypted and can read content. Do not upload malware, illegal material, or sensitive files that require a stronger security model. Download important files and keep a separate copy; temporary workspaces are not a backup service.",
+          "Transfers use a standard secure web connection, but FileShare is not end-to-end encrypted and the service can read stored files. Do not upload harmful files, illegal material, or confidential records that require private-key encryption. Download important files to your own device, as temporary workspaces are not backups.",
         ],
       },
     ],
@@ -371,7 +371,7 @@ export const INTENT_LANDINGS: IntentLanding[] = [
       {
         title: "Create a workspace",
         description:
-          "Use a random slug or choose a clear name for the handoff. Add a password before uploading if you need an extra access check.",
+          "Use a random link name or choose a clear name for the handoff. Add a password before uploading if you want an extra lock.",
       },
       {
         title: "Upload and describe the file",
@@ -451,7 +451,7 @@ export const INTENT_LANDINGS: IntentLanding[] = [
         heading: "Prepare materials before participants arrive",
         paragraphs: [
           "Make the top of the workspace useful at a glance. Add the session name, schedule, links, and a short note explaining which files are available. Upload slides, starter code, a PDF, or a small exercise file, keeping each upload within the 500 MB limit.",
-          "Use a clear slug for a public event or a random slug for a smaller group. A slug is not a permission system: anyone who learns the URL can open an unprotected workspace. If access should be limited, set a password and distribute it only to attendees.",
+          "Pick a clear link name for a public event or a random name for a smaller group. Anyone who knows the link can open an unprotected workspace, so set a password and share it only with attendees if access should stay private.",
         ],
       },
       {
@@ -552,7 +552,7 @@ export const INTENT_LANDINGS: IntentLanding[] = [
       {
         heading: "Use a link for quick collaborative drafts",
         paragraphs: [
-          "Create a workspace for a meeting outline, diagram, incident scratchpad, or small Markdown draft. Share the URL with collaborators and work in the same document. Markdown headings, lists, tables, task checkboxes, and code fences help keep a short draft readable.",
+          "Create a workspace for a meeting outline, diagram, or quick draft. Share the link with collaborators and edit in the same note. Headings, lists, tables, task checkboxes, and code snippets keep short drafts easy to read.",
           "No registration means less setup for a one-time collaborator, but it also means the service does not know who each editor is. Anyone who can access an unprotected link can read and edit the workspace. Use an optional password for an extra access check, and do not put confidential content in a service that is not end-to-end encrypted.",
         ],
       },
@@ -567,7 +567,7 @@ export const INTENT_LANDINGS: IntentLanding[] = [
         heading: "Pick the tool by the lifecycle of the document",
         paragraphs: [
           "For a short-lived collaboration, a disposable workspace can keep everyone focused on one draft and avoid establishing a new team space. For company documentation, knowledge bases, or notes that need an owner and a history, a persistent editor will generally offer more suitable governance.",
-          "At the end of a FileShare session, export Markdown and download any files that need to remain available. Treat the URL as a temporary collaboration link, not as the only copy of a specification or runbook.",
+          "At the end of a FileShare session, export your notes and download any files you want to keep. Treat the link as a temporary shared scratchpad, not as the only copy of an important specification or guide.",
         ],
       },
     ],
@@ -575,7 +575,7 @@ export const INTENT_LANDINGS: IntentLanding[] = [
       {
         title: "Create a temporary Markdown space",
         description:
-          "Choose a slug or random workspace name. The editor opens without an account or email invitation.",
+          "Pick a short link name or generate a random one. Your workspace opens without an account or email invitation.",
       },
       {
         title: "Draft and collaborate",

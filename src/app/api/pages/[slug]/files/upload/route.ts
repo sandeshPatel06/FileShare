@@ -4,9 +4,14 @@ import { rateLimit } from "@/lib/rateLimiter";
 import { ALLOWED_MIME_TYPES, MAX_FILE_SIZE } from "@/lib/validators";
 import { pageEvents } from "@/lib/events";
 import { hasB2Storage, uploadToB2 } from "@/lib/b2";
-import { isAuthorizedForPage, unauthorizedResponse } from "@/lib/apiHelpers";
+import {
+  isAuthorizedForPage,
+  unauthorizedResponse,
+  validateSlugParam,
+} from "@/lib/apiHelpers";
 import {
   ensureUploadsDir,
+  removeStoredAsset,
   resolveUploadPath,
   statLocalUpload,
   unlinkLocalFile,
@@ -38,9 +43,16 @@ export async function POST(req: NextRequest, ctx: RouteContext) {
   }
 
   const { slug } = await ctx.params;
+  const invalidSlug = validateSlugParam(slug);
+  if (invalidSlug) return invalidSlug;
+
   const page = await ensurePublicPageExists(slug);
 
-  if (!(await isAuthorizedForPage(req, slug, Boolean(page.isProtected)))) {
+  if (
+    !(await isAuthorizedForPage(req, slug, Boolean(page.isProtected), {
+      expectedTokenVersion: Number(page.tokenVersion ?? 1),
+    }))
+  ) {
     return unauthorizedResponse();
   }
 
@@ -50,6 +62,7 @@ export async function POST(req: NextRequest, ctx: RouteContext) {
   }
 
   let filePath = "";
+  let uploadedStoredName = "";
 
   try {
     await ensureUploadsDir();
@@ -175,9 +188,18 @@ export async function POST(req: NextRequest, ctx: RouteContext) {
 
     if (req.body) {
       const nodeStream = Readable.fromWeb(req.body as import("stream/web").ReadableStream);
-      nodeStream.on("error", () => {
+      const onAbort = () => {
         try {
-          bb.destroy();
+          nodeStream.destroy(new Error("Upload aborted"));
+        } catch {}
+        try {
+          bb.destroy(new Error("Upload aborted"));
+        } catch {}
+      };
+      req.signal.addEventListener("abort", onAbort, { once: true });
+      nodeStream.on("error", (err) => {
+        try {
+          bb.destroy(err instanceof Error ? err : new Error("Upload stream error"));
         } catch {}
       });
       nodeStream.pipe(bb);
@@ -186,6 +208,7 @@ export async function POST(req: NextRequest, ctx: RouteContext) {
     }
 
     const uploadedInfo = await parsePromise;
+    uploadedStoredName = uploadedInfo.storedName;
     const downloadURL = `/api/uploads/${uploadedInfo.storedName}`;
 
     if (!ALLOWED_MIME_TYPES.has(uploadedInfo.mimetype)) {
@@ -246,7 +269,11 @@ export async function POST(req: NextRequest, ctx: RouteContext) {
       { status: 201 }
     );
   } catch (err: unknown) {
-    await unlinkLocalFile(filePath);
+    if (uploadedStoredName) {
+      await removeStoredAsset(uploadedStoredName).catch(() => undefined);
+    } else {
+      await unlinkLocalFile(filePath);
+    }
     const message = err instanceof Error ? err.message : "";
     if (message === "File type not allowed") {
       return NextResponse.json({ error: message }, { status: 422 });

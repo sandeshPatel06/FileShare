@@ -1,6 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
 import type { ZodType } from "zod";
 import { verifyPageToken } from "@/lib/jwt";
+import { slugSchema } from "@/lib/validators";
+
+/** Validates route `[slug]` parameter against `slugSchema`. */
+export function validateSlugParam(slug: string): NextResponse | null {
+  const parsed = slugSchema.safeParse(slug);
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: parsed.error.issues[0]?.message ?? "Invalid slug" },
+      { status: 400 }
+    );
+  }
+  return null;
+}
 
 /** Extracts a bearer token from the Authorization header (or optional `?token=` query param). */
 export function extractRequestToken(
@@ -20,14 +33,14 @@ export function extractRequestToken(
 }
 
 /**
- * Verifies request authorization against a workspace slug when `isProtected` is true.
- * Returns `true` for public workspaces or valid slug-matched JWTs.
+ * Verifies request authorization against a workspace slug (and optional expected
+ * `tokenVersion`) when `isProtected` is true.
  */
 export async function isAuthorizedForPage(
   req: NextRequest,
   slug: string,
   isProtected: boolean,
-  options?: { allowQueryToken?: boolean }
+  options?: { allowQueryToken?: boolean; expectedTokenVersion?: number }
 ): Promise<boolean> {
   if (!isProtected) return true;
 
@@ -35,7 +48,12 @@ export async function isAuthorizedForPage(
   if (!token) return false;
 
   const payload = await verifyPageToken(token);
-  return payload?.slug === slug;
+  if (!payload || payload.slug !== slug) return false;
+
+  if (options?.expectedTokenVersion !== undefined) {
+    return (payload.tv ?? 1) === options.expectedTokenVersion;
+  }
+  return true;
 }
 
 /** Standard 401 JSON response for unauthorized workspace requests. */

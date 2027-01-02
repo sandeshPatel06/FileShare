@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   return {
     title: `${slug} | Live Workspace`,
-    description: `Collaborate live in real-time at /s/${slug}. Instant markdown editing and file sharing vault.`,
+    description: `Collaborate live at /s/${slug}. Share formatted notes and files up to 500 MB without creating an account.`,
     robots: {
       index: false,
       follow: false,
@@ -55,7 +55,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 function getDefaultStarterContent(slug: string): string {
   return `# /s/${slug}
 
-Welcome to your live workspace. Type notes here in Markdown, or drag and drop files to share.
+Welcome to your live workspace. Type notes here, or drag and drop files to share.
 `;
 }
 

@@ -899,13 +899,14 @@ details[open] > :not(summary) {
 /* ── Print Styles for Clean Document PDF Export ── */
 @media print {
   header,
+  footer,
   aside,
   button,
   input,
   textarea,
   nav,
   .no-print,
-  [aria-label="Notes markdown content editor"],
+  [aria-label="Workspace notes editor"],
   [aria-hidden="true"] {
     display: none !important;
   }

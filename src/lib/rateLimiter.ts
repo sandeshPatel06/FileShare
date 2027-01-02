@@ -17,8 +17,10 @@ const limiters =
   });
 
 function getIp(req: NextRequest): string {
-  // Never trust the leftmost X-Forwarded-For entry — proxies append the true
-  // client IP at the right, so take the rightmost entry before X-Real-IP.
+  // Prefer Cloudflare edge header when present, otherwise take the rightmost
+  // X-Forwarded-For entry appended by the trusted origin proxy.
+  const cfIp = req.headers.get("cf-connecting-ip")?.trim();
+  if (cfIp) return cfIp;
   const forwarded = req.headers.get("x-forwarded-for");
   const fromXff = forwarded?.split(",").map((s) => s.trim()).filter(Boolean).pop();
   return fromXff || req.headers.get("x-real-ip")?.trim() || "unknown";

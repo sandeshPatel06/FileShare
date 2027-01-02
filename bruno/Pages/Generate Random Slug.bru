@@ -1,0 +1,25 @@
+meta {
+  name: Generate Unused Random Slug
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{baseUrl}}/api/pages/create?new=true
+  body: none
+  auth: none
+}
+
+docs {
+  GET /api/pages/create?new=true[&prefix=notes] — generates a guaranteed unused
+  random workspace slug `{ slug, available: true }` using 1 batched database
+  `WHERE slug IN (...)` query + short-lived in-memory slug reservation.
+  General rate limit: 300 req / 60s per IP.
+}
+
+script:post-response {
+  const body = res.getBody();
+  if (body && body.slug) {
+    bru.setEnvVar("slug", body.slug);
+  }
+}

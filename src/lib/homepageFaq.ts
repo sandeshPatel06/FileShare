@@ -15,9 +15,9 @@ export const HOMEPAGE_FAQ: FaqItem[] = [
       "You can upload files up to 500 MB each. FileShare supports multi-file uploads including videos, zip archives, images, PDFs, and documents.",
   },
   {
-    question: "How does real-time synchronization work?",
+    question: "How does live syncing work?",
     answer:
-      "FileShare syncs changes across connected browsers. When anyone edits notes or uploads a file, it appears automatically without refreshing.",
+      "FileShare keeps connected screens in sync. When anyone edits notes or uploads a file, it appears automatically without refreshing.",
   },
   {
     question: "Can I protect my workspace with a password?",
@@ -36,8 +36,8 @@ export const HOMEPAGE_FAQ: FaqItem[] = [
       "Unlike Pastebin, FileShare syncs your typing live, renders rich notes and diagrams, and supports 500MB file uploads. Unlike Google Drive or WeTransfer, there is no account to create, no email addresses needed, and workspaces open instantly with a link.",
   },
   {
-    question: "Can I write Markdown and render Mermaid diagrams?",
+    question: "Can I format notes and draw visual diagrams?",
     answer:
-      "Yes. FileShare supports formatted text (headings, task lists, tables) and renders flowcharts and visual diagrams automatically in real time.",
+      "Yes. FileShare supports formatted text (headings, checklists, tables) and turns simple diagram text into clean flowcharts automatically as you type.",
   },
 ];

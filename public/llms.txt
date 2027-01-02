@@ -6,9 +6,9 @@
 
 - [Home](https://filesp.pages.dev/): Create or open an instant workspace, drop a file up to 500 MB, or compare FileShare workflows.
 - [User Guide](https://filesp.pages.dev/guide): Step-by-step manual covering live notes, one-click Markdown formatting, Mermaid diagrams, 500 MB vault uploads, QR code phone handoff, passwords, and keyboard shortcuts.
-- [Engineering Resources](https://filesp.pages.dev/resources): Long-form technical guides on real-time collaboration, Markdown best practices, and cross-device workflows.
-- [RSS Feed](https://filesp.pages.dev/feed.xml): Full RSS 2.0 feed of published guides and technical articles.
-- [About FileShare](https://filesp.pages.dev/about): Architecture overview (SSE sync, hybrid PostgreSQL/SQLite persistence, Backblaze B2 object vault) and SHP Technology publisher details.
+- [Resources & Guides](https://filesp.pages.dev/resources): Long-form guides on live collaboration, formatted notes, and cross-device workflows.
+- [RSS Feed](https://filesp.pages.dev/feed.xml): Full RSS 2.0 feed of published guides and articles.
+- [About FileShare](https://filesp.pages.dev/about): Product overview (live updates, fast saving, 500 MB sharing, optional password locks) and SHP Technology publisher details.
 - [Contact & Support](https://filesp.pages.dev/contact): Support, DPDP/GDPR privacy requests, and DMCA/abuse reporting channels.
 
 ## Use-Case Guides

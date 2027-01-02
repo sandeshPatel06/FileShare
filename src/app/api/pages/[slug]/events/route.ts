@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 import { pageEvents } from "@/lib/events";
 import { rateLimit } from "@/lib/rateLimiter";
-import { isAuthorizedForPage } from "@/lib/apiHelpers";
+import { isAuthorizedForPage, validateSlugParam } from "@/lib/apiHelpers";
 import { getPageSummary } from "@/lib/workspaceService";
 
 interface RouteContext {
@@ -22,6 +22,9 @@ export async function GET(req: NextRequest, ctx: RouteContext) {
   }
 
   const { slug } = await ctx.params;
+  const invalidSlug = validateSlugParam(slug);
+  if (invalidSlug) return invalidSlug;
+
   const page = await getPageSummary(slug);
 
   if (!page) {
@@ -31,7 +34,12 @@ export async function GET(req: NextRequest, ctx: RouteContext) {
     });
   }
 
-  if (!(await isAuthorizedForPage(req, slug, Boolean(page.isProtected), { allowQueryToken: true }))) {
+  if (
+    !(await isAuthorizedForPage(req, slug, Boolean(page.isProtected), {
+      allowQueryToken: true,
+      expectedTokenVersion: Number(page.tokenVersion ?? 1),
+    }))
+  ) {
     return new Response(JSON.stringify({ error: "Unauthorized" }), {
       status: 401,
       headers: { "Content-Type": "application/json" },
@@ -39,21 +47,24 @@ export async function GET(req: NextRequest, ctx: RouteContext) {
   }
 
   const encoder = new TextEncoder();
-  let cleanupStream = () => {};
+  let finalizeStream = () => {};
 
   const stream = new ReadableStream({
     start(controller) {
+      let finalized = false;
+
       controller.enqueue(
         encoder.encode(`event: connected\ndata: ${JSON.stringify({ slug, timestamp: Date.now() })}\n\n`)
       );
 
       const onPageEvent = (eventData: unknown) => {
+        if (finalized) return;
         try {
           controller.enqueue(
             encoder.encode(`event: message\ndata: ${JSON.stringify(eventData)}\n\n`)
           );
         } catch {
-          // Stream closed
+          finalizeStream();
         }
       };
 
@@ -70,17 +81,18 @@ export async function GET(req: NextRequest, ctx: RouteContext) {
         try {
           controller.enqueue(encoder.encode(`: ping\n\n`));
         } catch {
-          clearInterval(pingInterval);
+          finalizeStream();
         }
       }, 10000);
 
-      cleanupStream = () => {
+      const onAbort = () => finalizeStream();
+
+      finalizeStream = () => {
+        if (finalized) return;
+        finalized = true;
         pageEvents.off(slug, onPageEvent);
         clearInterval(pingInterval);
-      };
-
-      req.signal.addEventListener("abort", () => {
-        cleanupStream();
+        req.signal.removeEventListener("abort", onAbort);
         try {
           controller.close();
         } catch {}
@@ -91,10 +103,12 @@ export async function GET(req: NextRequest, ctx: RouteContext) {
           slug,
           activeCount: remaining,
         });
-      });
+      };
+
+      req.signal.addEventListener("abort", onAbort, { once: true });
     },
     cancel() {
-      cleanupStream();
+      finalizeStream();
     },
   });
 

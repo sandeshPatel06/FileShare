@@ -1094,7 +1094,7 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
         <button
           type="button"
           onClick={() => setZenMode(false)}
-          className="glass-layer-3 fixed bottom-4 right-4 z-50 px-4 py-2 rounded-full text-xs text-[var(--text-muted)] hover:text-[var(--text-main)] transition-all flex items-center gap-2 font-mono cursor-pointer"
+          className="glass-layer-3 fixed bottom-4 right-4 z-50 px-4 py-2 min-h-11 sm:min-h-9 rounded-full text-xs text-[var(--text-muted)] hover:text-[var(--text-main)] transition-all flex items-center gap-2 font-mono cursor-pointer"
           title="Exit Zen Mode (Esc)"
         >
           <Minimize2 size={12} />
@@ -1104,8 +1104,8 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
 
       {/* Sleek IDE Top Toolbar (Layer 1 Glass) */}
       <header className="glass-layer-1 relative z-30 border-x-0 border-t-0 flex flex-col lg:flex-row items-stretch lg:items-center justify-between px-2 sm:px-4 py-1.5 sm:py-2 shrink-0 gap-1.5 sm:gap-2 select-none min-h-12 w-full min-w-0 max-w-full">
-        {/* Left: Markdown Format Icons Toolbar */}
-        <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap flex-none w-full lg:w-auto lg:flex-1 min-w-0 max-w-full">
+        {/* Left: Markdown Format Icons Toolbar (single scrollable strip on narrow phones to preserve editor height) */}
+        <div className="flex items-center gap-1.5 sm:gap-2 flex-nowrap overflow-x-auto no-scrollbar sm:flex-wrap sm:overflow-visible flex-none w-full lg:w-auto lg:flex-1 min-w-0 max-w-full">
           {TOOLBAR_FORMAT_GROUPS.map((group, gIdx) => (
             <div key={group.name} className="flex items-center shrink-0">
               {gIdx > 0 && <div className="hidden sm:block w-px h-4 bg-[var(--border-color)] mx-1.5 shrink-0" />}
@@ -1297,7 +1297,7 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
           <div className="flex items-center gap-2">
             <AlertTriangle size={16} className="text-[var(--status-warning-text)] shrink-0" />
             <span className="text-[var(--text-main)] font-semibold">
-              Remote update arrived while you were editing.
+              Someone else saved newer notes while you were typing.
             </span>
           </div>
           <div className="flex items-center gap-2 shrink-0 self-end sm:self-auto flex-wrap justify-end max-w-full">
@@ -1313,14 +1313,14 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
               onClick={handleTakeRemote}
               className="px-3 py-1 min-h-11 sm:min-h-8 rounded-lg bg-[var(--status-warning-bg)] hover:brightness-110 border border-[var(--status-warning-border)] text-[var(--status-warning-text)] font-bold text-xs cursor-pointer shadow-xs transition-all"
             >
-              Accept Remote
+              Use Theirs
             </button>
             <button
               type="button"
               onClick={handleMerge}
               className="px-3 py-1 min-h-11 sm:min-h-8 rounded-lg bg-[var(--badge-bg)] hover:bg-[var(--border-color)]/60 border border-[var(--badge-border)] text-[var(--text-main)] font-semibold text-xs cursor-pointer shadow-xs transition-colors"
             >
-              Append Below
+              Keep Both
             </button>
           </div>
         </aside>
@@ -1391,7 +1391,7 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
 
             {/* Writer Pane */}
             {(viewMode === "write" || viewMode === "split") && (
-              <div className={`glass-layer-1 border-y-0 border-l-0 flex-1 h-full min-h-0 min-w-0 flex flex-col relative overflow-hidden ${viewMode === "split" ? "" : "border-r-0"}`}>
+              <div className={`no-print glass-layer-1 border-y-0 border-l-0 flex-1 h-full min-h-0 min-w-0 flex flex-col relative overflow-hidden ${viewMode === "split" ? "" : "border-r-0"}`}>
                 <div className="flex-1 min-h-0 w-full h-full flex flex-row relative overflow-hidden">
                   {/* Line Numbers Gutter */}
                   <div
@@ -1414,8 +1414,8 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
                       onChange={handleChange}
                       onKeyDown={handleKeyDown}
                       onScroll={handleScroll}
-                      placeholder="Type or paste Markdown here... (Type '/' for commands)"
-                      aria-label="Notes markdown content editor"
+                      placeholder="Type your notes here... (Type '/' to insert headings, lists, or blocks)"
+                      aria-label="Workspace notes editor"
                       className="absolute inset-0 w-full h-full resize-none bg-transparent text-[var(--text-main)] py-4 px-4 outline-none font-mono text-sm leading-6 placeholder-[var(--text-subtle)] overflow-y-auto overflow-x-hidden overscroll-contain selection:bg-[var(--accent-primary)]/20 z-10"
                       spellCheck="false"
                     />
@@ -1539,7 +1539,7 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
             ) : (
               <span className="w-1.5 h-1.5 rounded-full bg-[var(--border-color)]" />
             )}
-            <span className="hidden sm:inline">
+            <span>
               {saveStatus === "saving" ? "Saving" : saveStatus === "error" ? "Not saved" : "Saved"}
             </span>
           </div>
@@ -1550,7 +1550,7 @@ export function TextEditor({ slug, initialContent, token }: TextEditorProps) {
       <Modal
         open={showTemplateModal}
         onClose={() => setShowTemplateModal(false)}
-        title="Starter Markdown Templates"
+        title="Starter Templates"
         maxWidth="max-w-md"
         footer={
           <div className="flex justify-end w-full">

@@ -3,7 +3,6 @@ import { getAppUrl } from "@/lib/seo";
 import {
   getLatestArticleIsoDate,
   renderSitemapIndexXml,
-  STATIC_GUIDE_UPDATED_ISO,
   XML_RESPONSE_HEADERS,
 } from "@/lib/sitemaps";
 
@@ -14,7 +13,7 @@ export function GET() {
   const latestArticleIso = getLatestArticleIsoDate();
 
   const xml = renderSitemapIndexXml([
-    { loc: `${appUrl}/sitemap-pages.xml`, lastmod: STATIC_GUIDE_UPDATED_ISO },
+    { loc: `${appUrl}/sitemap-pages.xml`, lastmod: latestArticleIso },
     { loc: `${appUrl}/sitemap-posts.xml`, lastmod: latestArticleIso },
     { loc: `${appUrl}/sitemap-images.xml`, lastmod: latestArticleIso },
   ]);

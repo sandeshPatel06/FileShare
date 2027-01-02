@@ -309,7 +309,24 @@ export function SharePage({ pageData }: SharePageProps) {
         token={effectiveToken}
         open={showPwModal}
         onClose={() => setShowPwModal(false)}
-        onSuccess={(protectedState) => setIsProtected(protectedState)}
+        onSuccess={(protectedState, newToken) => {
+          setIsProtected(protectedState);
+          if (protectedState && newToken) {
+            setTokenState(newToken);
+            if (typeof window !== "undefined") {
+              sessionStorage.setItem(`token:${slug}`, newToken);
+              if (localStorage.getItem(`token:${slug}`) !== null) {
+                localStorage.setItem(`token:${slug}`, newToken);
+              }
+            }
+          } else if (!protectedState) {
+            setTokenState(null);
+            if (typeof window !== "undefined") {
+              sessionStorage.removeItem(`token:${slug}`);
+              localStorage.removeItem(`token:${slug}`);
+            }
+          }
+        }}
       />
 
     </div>

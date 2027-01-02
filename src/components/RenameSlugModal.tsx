@@ -73,7 +73,7 @@ export function RenameSlugModal({ open, onClose, slug, token }: RenameSlugModalP
 
     const parsed = slugSchema.safeParse(val);
     if (!parsed.success) {
-      setSlugError(parsed.error.issues[0]?.message ?? "Invalid slug format");
+      setSlugError(parsed.error.issues[0]?.message ?? "Use 3–48 lowercase letters, numbers, or hyphens");
       return;
     }
     if (val === slug) return;
@@ -119,7 +119,7 @@ export function RenameSlugModal({ open, onClose, slug, token }: RenameSlugModalP
       });
       const data = await res.json();
       if (!res.ok) {
-        showToast(data.error ?? "Failed to rename workspace", "error");
+        showToast("Could not update workspace link", "error");
         return;
       }
 
@@ -141,7 +141,7 @@ export function RenameSlugModal({ open, onClose, slug, token }: RenameSlugModalP
     <Modal
       open={open}
       onClose={onClose}
-      title="Rename Workspace URL"
+      title="Change Workspace Link"
       maxWidth="max-w-sm sm:max-w-md"
       footer={
         <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2 w-full">
@@ -157,7 +157,7 @@ export function RenameSlugModal({ open, onClose, slug, token }: RenameSlugModalP
             icon={available === false ? <ArrowRight size={16} /> : <Check size={16} />}
             className="font-bold w-full sm:w-auto"
           >
-            {available === false ? "Open Existing Space" : "Save New URL"}
+            {available === false ? "Open Existing Space" : "Save New Link"}
           </Button>
         </div>
       }
@@ -174,10 +174,10 @@ export function RenameSlugModal({ open, onClose, slug, token }: RenameSlugModalP
           </div>
         </div>
 
-        {/* New Slug Input */}
+        {/* New Link Input */}
         <div>
           <label htmlFor="new-slug-input" className="block text-xs font-bold text-[var(--text-muted)] mb-2 font-mono">
-            New Workspace URL
+            New Workspace Link
           </label>
           <div className="relative flex items-center">
             <span className="absolute left-3 text-xs font-mono text-[var(--text-subtle)] font-extrabold select-none">
@@ -187,7 +187,7 @@ export function RenameSlugModal({ open, onClose, slug, token }: RenameSlugModalP
               autoFocus
               id="new-slug-input"
               name="newSlug"
-              aria-label="Enter new workspace URL slug"
+              aria-label="Enter new workspace link name"
               value={newSlug}
               onChange={(e) => handleSlugChange(e.target.value.toLowerCase())}
               onKeyDown={(e) => {
@@ -262,7 +262,7 @@ export function RenameSlugModal({ open, onClose, slug, token }: RenameSlugModalP
         onConfirm={handleDelete}
         loading={deleting}
         title={`Delete /s/${slug}?`}
-        description="This action is irreversible. All Markdown notes and uploaded files in this workspace will be deleted immediately."
+        description="This action cannot be undone. All notes and uploaded files in this workspace will be deleted immediately."
         confirmText="Yes, Delete Permanently"
         variant="danger"
       />

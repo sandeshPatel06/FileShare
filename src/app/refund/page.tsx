@@ -110,9 +110,9 @@ export default function RefundPolicyPage() {
             <p className="text-[var(--text-muted)]">
               If you have any questions about this policy, voluntary contributions, or future services, please get in touch:
             </p>
-            <div className="glass-layer-1 p-4 rounded-xl text-xs font-mono space-y-1 break-all">
+            <div className="glass-layer-1 p-4 rounded-xl text-xs font-mono space-y-1 break-words [overflow-wrap:anywhere]">
               <div>Entity: SHP Technology (FileShare)</div>
-              <div>Email: sandeshpatel.sp.93@gmail.com</div>
+              <div>Email: <span className="break-all">sandeshpatel.sp.93@gmail.com</span></div>
               <div>Address: 1st floor, SHP Technology, Near Underground Bridge, Madan Mahal Station, Jabalpur, Madhya Pradesh 482001, India</div>
               <div>Response Time: Usually within 24 to 48 business hours</div>
             </div>

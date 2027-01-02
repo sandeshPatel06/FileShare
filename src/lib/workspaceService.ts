@@ -6,6 +6,7 @@ import { parseUtcSeconds } from "@/lib/apiHelpers";
 export interface PageSummary {
   slug: string;
   isProtected: number;
+  tokenVersion?: number;
 }
 
 export interface PageRecord extends PageSummary {
@@ -123,18 +124,23 @@ export async function generateAvailableSlug(rawPrefix = ""): Promise<string> {
   return fallback;
 }
 
-/** Fetches minimal workspace protection metadata (`slug`, `isProtected`) using TTL cache + single-flight. */
+/** Fetches minimal workspace protection metadata (`slug`, `isProtected`, `tokenVersion`) using TTL cache + single-flight. */
 export async function getPageSummary(slug: string): Promise<PageSummary | null> {
   return getCachedOrFetch(
     caches.pageSummary,
     slug,
     async () => {
       const row = (await db
-        .prepare("SELECT slug, isProtected FROM pages WHERE slug = ?")
+        .prepare("SELECT slug, isProtected, tokenVersion FROM pages WHERE slug = ?")
         .get(slug)) as PageSummary | undefined;
       if (!row) return null;
+      const summary: PageSummary = {
+        slug: row.slug,
+        isProtected: row.isProtected,
+        tokenVersion: Number(row.tokenVersion ?? 1),
+      };
       caches.slugExists.set(slug, true);
-      return row;
+      return summary;
     },
     { ttlMs: 15_000, shouldCache: (val) => val !== null }
   );
@@ -147,12 +153,22 @@ export async function getPageRecord(slug: string): Promise<PageRecord | null> {
     slug,
     async () => {
       const row = (await db
-        .prepare("SELECT slug, content, isProtected FROM pages WHERE slug = ?")
+        .prepare("SELECT slug, content, isProtected, tokenVersion FROM pages WHERE slug = ?")
         .get(slug)) as PageRecord | undefined;
       if (!row) return null;
+      const normalized: PageRecord = {
+        slug: row.slug,
+        content: row.content,
+        isProtected: row.isProtected,
+        tokenVersion: Number(row.tokenVersion ?? 1),
+      };
       caches.slugExists.set(slug, true);
-      caches.pageSummary.set(slug, { slug: row.slug, isProtected: row.isProtected });
-      return row;
+      caches.pageSummary.set(slug, {
+        slug: normalized.slug,
+        isProtected: normalized.isProtected,
+        tokenVersion: normalized.tokenVersion,
+      });
+      return normalized;
     },
     { ttlMs: 10_000, shouldCache: (val) => val !== null }
   );
@@ -168,10 +184,17 @@ export async function ensurePublicPageExists(slug: string, starterContent = ""):
     if (again) return again;
 
     await db
-      .prepare("INSERT OR IGNORE INTO pages (slug, content, isProtected) VALUES (?, ?, 0)")
+      .prepare("INSERT OR IGNORE INTO pages (slug, content, isProtected, tokenVersion) VALUES (?, ?, 0, 1)")
       .run(slug, starterContent);
 
-    const record = { slug, isProtected: 0 };
+    const fresh = (await db
+      .prepare("SELECT slug, isProtected, tokenVersion FROM pages WHERE slug = ?")
+      .get(slug)) as PageSummary | undefined;
+    const record: PageSummary = {
+      slug,
+      isProtected: fresh ? Number(fresh.isProtected) : 0,
+      tokenVersion: fresh ? Number(fresh.tokenVersion ?? 1) : 1,
+    };
     caches.slugExists.set(slug, true);
     caches.pageSummary.set(slug, record);
     caches.pageContent.delete(slug);
@@ -237,12 +260,27 @@ export function invalidateFileListCache(slug: string): void {
   caches.fileList.delete(slug);
 }
 
-export function markSlugCreated(slug: string, isProtected: number, content = ""): void {
+export function markSlugCreated(slug: string, isProtected: number, content = "", tokenVersion = 1): void {
   caches.slugExists.set(slug, true);
   caches.reservedSlugs.delete(slug);
   caches.redirects.delete(slug);
-  caches.pageSummary.set(slug, { slug, isProtected });
-  caches.pageContent.set(slug, { slug, content, isProtected });
+  caches.pageSummary.set(slug, { slug, isProtected, tokenVersion });
+  caches.pageContent.set(slug, { slug, content, isProtected, tokenVersion });
+}
+
+/** Refreshes cached note content without clobbering concurrent protection updates. */
+export function updateCachedPageContent(slug: string, content: string): void {
+  const currentSummary = caches.pageSummary.get(slug);
+  if (currentSummary) {
+    caches.pageContent.set(slug, {
+      slug,
+      content,
+      isProtected: currentSummary.isProtected,
+      tokenVersion: currentSummary.tokenVersion,
+    });
+  } else {
+    caches.pageContent.delete(slug);
+  }
 }
 
 export function recordSlugRenameCaches(oldSlug: string, newSlug: string): void {

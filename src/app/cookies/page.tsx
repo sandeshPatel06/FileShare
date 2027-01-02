@@ -85,7 +85,7 @@ export default function CookiePolicyPage() {
             </p>
             <ul className="list-disc pl-6 space-y-2 text-xs text-[var(--text-muted)]">
               <li>
-                <strong>Local &amp; Session Storage:</strong> Saved directly in your browser. Unlike cookies, this data is not sent with every HTTP request. We use it solely to keep password-protected workspaces unlocked for your session and to remember your theme.
+                <strong>Browser Storage (Local &amp; Tab Storage):</strong> Saved directly inside your browser so it stays on your device instead of being sent on every page visit. We use it only to keep password-protected spaces unlocked while your tab is open and to remember your dark/light theme.
               </li>
               <li>
                 <strong>Cookies:</strong> Small text files placed in your browser. We use cookies only for anonymous aggregate analytics and non-intrusive ads, both of which require your explicit consent.
@@ -192,10 +192,10 @@ export default function CookiePolicyPage() {
             <p className="text-[var(--text-muted)]">
               If you have questions about our cookie policy or privacy practices, reach out to us:
             </p>
-            <div className="glass-layer-1 p-4 rounded-xl text-xs font-mono space-y-1 break-all">
+            <div className="glass-layer-1 p-4 rounded-xl text-xs font-mono space-y-1 break-words [overflow-wrap:anywhere]">
               <div>Entity: SHP Technology</div>
               <div>Contact: Sandesh Patel</div>
-              <div>Email: sandeshpatel.sp.93@gmail.com</div>
+              <div>Email: <span className="break-all">sandeshpatel.sp.93@gmail.com</span></div>
               <div>Address: Jabalpur, Madhya Pradesh 482001, India</div>
             </div>
           </section>

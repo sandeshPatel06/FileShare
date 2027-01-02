@@ -47,17 +47,25 @@ export async function GET(req: NextRequest, ctx: RouteContext) {
     }
 
     const page = await getPageSummary(fileRecord.slug);
-    const isProtected = Boolean(page?.isProtected);
+    if (!page) {
+      return NextResponse.json({ error: "File not found" }, { status: 404 });
+    }
+
+    const isProtected = Boolean(page.isProtected);
     if (
       isProtected &&
-      !(await isAuthorizedForPage(req, fileRecord.slug, true, { allowQueryToken: true }))
+      !(await isAuthorizedForPage(req, fileRecord.slug, true, {
+        allowQueryToken: true,
+        expectedTokenVersion: Number(page.tokenVersion ?? 1),
+      }))
     ) {
       return unauthorizedResponse();
     }
 
+    // Keep public caching brief so files remain protected promptly if the workspace is later locked.
     const cacheControl = isProtected
       ? "private, no-store"
-      : "public, max-age=31536000, immutable";
+      : "public, max-age=60, must-revalidate";
 
     const asciiFallback =
       (fileRecord.originalName || safeFilename)
@@ -122,7 +130,7 @@ export async function GET(req: NextRequest, ctx: RouteContext) {
       let end = match[2] === "" ? fileSize - 1 : parseInt(match[2], 10);
       if (end >= fileSize) end = fileSize - 1;
 
-      if (start >= fileSize || start > end) {
+      if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || start >= fileSize || start > end) {
         return new NextResponse(null, {
           status: 416,
           headers: { "Content-Range": `bytes */${fileSize}` },

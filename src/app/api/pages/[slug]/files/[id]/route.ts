@@ -2,7 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 import db from "@/lib/db";
 import { rateLimit } from "@/lib/rateLimiter";
 import { pageEvents } from "@/lib/events";
-import { isAuthorizedForPage, unauthorizedResponse } from "@/lib/apiHelpers";
+import {
+  isAuthorizedForPage,
+  unauthorizedResponse,
+  validateSlugParam,
+} from "@/lib/apiHelpers";
 import { removeStoredAsset } from "@/lib/storage";
 import { getPageSummary, invalidateFileListCache } from "@/lib/workspaceService";
 
@@ -20,13 +24,19 @@ export async function DELETE(req: NextRequest, ctx: RouteContext) {
   if (limited) return limited;
 
   const { slug, id } = await ctx.params;
+  const invalidSlug = validateSlugParam(slug);
+  if (invalidSlug) return invalidSlug;
 
   const page = await getPageSummary(slug);
   if (!page) {
     return NextResponse.json({ error: "Page not found" }, { status: 404 });
   }
 
-  if (!(await isAuthorizedForPage(req, slug, Boolean(page.isProtected)))) {
+  if (
+    !(await isAuthorizedForPage(req, slug, Boolean(page.isProtected), {
+      expectedTokenVersion: Number(page.tokenVersion ?? 1),
+    }))
+  ) {
     return unauthorizedResponse();
   }
 
@@ -37,14 +47,14 @@ export async function DELETE(req: NextRequest, ctx: RouteContext) {
     return NextResponse.json({ error: "File not found" }, { status: 404 });
   }
 
+  await db.prepare("DELETE FROM files WHERE fileId = ? AND slug = ?").run(id, slug);
+  invalidateFileListCache(slug);
+
   try {
     await removeStoredAsset(fileRecord.storedName);
   } catch (err) {
     console.error("Failed to delete file asset:", err);
   }
-
-  await db.prepare("DELETE FROM files WHERE fileId = ? AND slug = ?").run(id, slug);
-  invalidateFileListCache(slug);
 
   pageEvents.emit(slug, {
     type: "files_updated",

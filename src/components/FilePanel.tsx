@@ -389,7 +389,7 @@ export function FilePanel({ slug, token }: FilePanelProps) {
             Drop files to upload
           </p>
           <p className="text-xs font-mono text-[var(--text-muted)]">
-            ≤ 500 MB per file · Streamed direct
+            Up to 500 MB per file · Starts uploading right away
           </p>
         </div>
       )}
@@ -413,7 +413,7 @@ export function FilePanel({ slug, token }: FilePanelProps) {
               type="button"
               onClick={handleDownloadAllZip}
               disabled={downloadingZip}
-              aria-label={downloadingZip ? (zipStatus || "Archiving files") : "Download all files as ZIP archive"}
+              aria-label={downloadingZip ? (zipStatus || "Preparing ZIP download") : "Download all files as ZIP archive"}
               className={`relative overflow-hidden flex items-center justify-center gap-1.5 min-h-11 sm:min-h-8 border text-xs font-semibold cursor-pointer disabled:cursor-wait transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] ${
                 downloadingZip
                   ? "w-28 px-3 py-1 rounded-full bg-[var(--input-bg)] border-[var(--accent-primary)] text-[var(--text-main)]"
@@ -475,7 +475,7 @@ export function FilePanel({ slug, token }: FilePanelProps) {
               ariaLabel="Search files"
             />
 
-            <div className="min-w-[min(14rem,100%)] flex-1">
+            <div className="min-w-[min(10rem,100%)] flex-1">
               <GlidingTabs
                 value={activeCategory}
                 onChange={setActiveCategory}
@@ -620,7 +620,7 @@ export function FilePanel({ slug, token }: FilePanelProps) {
                 {dragging ? "Release to drop files" : "Drop files to upload"}
               </p>
               <p className="text-xs text-[var(--text-muted)] mt-2 font-mono">
-                Max 500 MB per file · Streamed direct
+                Up to 500 MB per file · Fast direct upload
               </p>
               <div className="mt-4 flex flex-col items-center gap-2">
                 <button
@@ -646,7 +646,7 @@ export function FilePanel({ slug, token }: FilePanelProps) {
               <FolderOpen size={20} className="mx-auto text-[var(--text-muted)] mb-2" />
               <p className="text-sm font-semibold text-[var(--text-main)]">No matching files found</p>
               <p className="text-xs text-[var(--text-muted)] mt-2 font-mono">
-                Try adjusting search query or category filter
+                Try a different search word or file type filter
               </p>
               {(searchQuery || activeCategory !== "all") && (
                 <button

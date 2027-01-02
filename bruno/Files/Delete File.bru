@@ -16,7 +16,8 @@ headers {
 
 docs {
   DELETE /api/pages/:slug/files/:fileId — deletes one file scoped to the
-  workspace (fileId + slug), cleans B2/local objects, emits `files_updated`.
+  workspace (fileId + slug), cleans B2/local objects asynchronously, invalidates
+  the file-list cache, and emits `files_updated`.
   `{{fileId}}` is auto-filled by the Upload request script (or paste one from
   List Files). Bearer token required when the page is password-protected.
 }

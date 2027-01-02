@@ -106,12 +106,14 @@ if (hasPg) {
             content TEXT DEFAULT '',
             "isProtected" INTEGER DEFAULT 0,
             "passwordHash" TEXT DEFAULT NULL,
+            "tokenVersion" INTEGER DEFAULT 1,
             "createdAt" TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             "updatedAt" TIMESTAMP DEFAULT CURRENT_TIMESTAMP
           );
         `);
         await pgPool.query(`ALTER TABLE pages ADD COLUMN IF NOT EXISTS "isProtected" INTEGER DEFAULT 0;`);
         await pgPool.query(`ALTER TABLE pages ADD COLUMN IF NOT EXISTS "passwordHash" TEXT DEFAULT NULL;`);
+        await pgPool.query(`ALTER TABLE pages ADD COLUMN IF NOT EXISTS "tokenVersion" INTEGER DEFAULT 1;`);
         await pgPool.query(`ALTER TABLE pages ADD COLUMN IF NOT EXISTS "createdAt" TIMESTAMP DEFAULT CURRENT_TIMESTAMP;`);
         await pgPool.query(`ALTER TABLE pages ADD COLUMN IF NOT EXISTS "updatedAt" TIMESTAMP DEFAULT CURRENT_TIMESTAMP;`);
 
@@ -183,6 +185,7 @@ if (hasPg) {
         content TEXT DEFAULT '',
         isProtected INTEGER DEFAULT 0,
         passwordHash TEXT DEFAULT NULL,
+        tokenVersion INTEGER DEFAULT 1,
         createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
         updatedAt DATETIME DEFAULT CURRENT_TIMESTAMP
       );
@@ -210,6 +213,13 @@ if (hasPg) {
       CREATE INDEX IF NOT EXISTS idx_files_storedName ON files(storedName);
       CREATE INDEX IF NOT EXISTS idx_redirects_oldSlug ON redirects(oldSlug);
     `);
+
+    // Backfill tokenVersion column on pre-existing local SQLite databases.
+    try {
+      sqliteDb?.exec(`ALTER TABLE pages ADD COLUMN tokenVersion INTEGER DEFAULT 1;`);
+    } catch {
+      // Column already exists
+    }
   } catch (err) {
     console.warn("better-sqlite3 unavailable, using in-memory fallback store:", err);
   }
@@ -245,6 +255,7 @@ function convertSqlForPg(sql: string): string {
   pgSql = pgSql
     .replace(/(?<!")\bisProtected\b(?!")/gi, '"isProtected"')
     .replace(/(?<!")\bpasswordHash\b(?!")/gi, '"passwordHash"')
+    .replace(/(?<!")\btokenVersion\b(?!")/gi, '"tokenVersion"')
     .replace(/(?<!")\bcreatedAt\b(?!")/gi, '"createdAt"')
     .replace(/(?<!")\bupdatedAt\b(?!")/gi, '"updatedAt"')
     .replace(/(?<!")\bfileId\b(?!")/gi, '"fileId"')
@@ -268,6 +279,7 @@ function normalizeRow(
     const lower = key.toLowerCase();
     if (lower === "isprotected") normalized.isProtected = Number(val);
     else if (lower === "passwordhash") normalized.passwordHash = val;
+    else if (lower === "tokenversion") normalized.tokenVersion = val != null ? Number(val) : 1;
     else if (lower === "originalname") normalized.originalName = val;
     else if (lower === "storedname") normalized.storedName = val;
     else if (lower === "downloadurl") normalized.downloadURL = val;
@@ -296,6 +308,7 @@ function memoryRun(sql: string, params: unknown[]) {
         content,
         isProtected,
         passwordHash,
+        tokenVersion: 1,
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
       });
@@ -306,8 +319,13 @@ function memoryRun(sql: string, params: unknown[]) {
     }
   } else if (lower.includes("update pages")) {
     if (lower.includes("content =")) {
-      const [content, slug] = params as [string, string];
-      const page = memoryStore.pages.get(slug) || { slug };
+      const content = params[0] as string;
+      const slug = params[1] as string;
+      const page = memoryStore.pages.get(slug);
+      if (!page) return { changes: 0 };
+      if (lower.includes("isprotected = 0") && Number(page.isProtected) !== 0 && params[2] !== 1) {
+        return { changes: 0 };
+      }
       page.content = content;
       page.updatedAt = new Date().toISOString();
       memoryStore.pages.set(slug, page);
@@ -316,6 +334,7 @@ function memoryRun(sql: string, params: unknown[]) {
       const page = memoryStore.pages.get(slug) || { slug };
       page.isProtected = 0;
       page.passwordHash = null;
+      page.tokenVersion = Number(page.tokenVersion ?? 1) + 1;
       page.updatedAt = new Date().toISOString();
       memoryStore.pages.set(slug, page);
     } else if (lower.includes("isprotected = 1")) {
@@ -323,6 +342,7 @@ function memoryRun(sql: string, params: unknown[]) {
       const page = memoryStore.pages.get(slug) || { slug };
       page.isProtected = 1;
       page.passwordHash = passwordHash;
+      page.tokenVersion = Number(page.tokenVersion ?? 1) + 1;
       page.updatedAt = new Date().toISOString();
       memoryStore.pages.set(slug, page);
     } else if (lower.includes("isprotected =") && lower.includes("passwordhash =")) {

@@ -101,6 +101,7 @@ const nextConfig: NextConfig = {
         "/llms-full.txt",
         "/humans.txt",
         "/ads.txt",
+        "/manifest.json",
         "/.well-known/security.txt",
       ].map((source) => ({
         source,

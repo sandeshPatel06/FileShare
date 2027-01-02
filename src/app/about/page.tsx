@@ -178,31 +178,31 @@ export default function AboutPage() {
             <div className="flex items-center gap-2">
               <Cpu className="w-5 h-5 shrink-0 text-[var(--accent-primary)]" />
               <h2 className="text-xl font-bold text-[var(--text-main)] min-w-0">
-                How It Works Under the Hood
+                How It Works
               </h2>
             </div>
             <p className="text-[var(--text-muted)]">
-              We keep the architecture lightweight and reliable so your workspaces load instantly and update without lag:
+              FileShare is designed to stay simple and fast so your workspace opens right away and keeps everyone in sync:
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-[var(--text-muted)]">
               <article className="glass-layer-1 p-4 rounded-xl">
-                <h3 className="font-bold text-sm text-[var(--text-main)] mb-2">Instant Live Sync</h3>
-                <p>When you type, updates appear instantly on connected screens without needing to refresh.</p>
+                <h3 className="font-bold text-sm text-[var(--text-main)] mb-2">Instant Live Updates</h3>
+                <p>When you type or upload a file, everyone viewing the same link sees the update right away without refreshing the page.</p>
               </article>
 
               <article className="glass-layer-1 p-4 rounded-xl">
-                <h3 className="font-bold text-sm text-[var(--text-main)] mb-2">Hybrid Database</h3>
-                <p>Powered by PostgreSQL and high-performance SQLite for dependable, lightning-fast response times.</p>
+                <h3 className="font-bold text-sm text-[var(--text-main)] mb-2">Fast Saving</h3>
+                <p>Your notes and file details save automatically in the background so your shared workspace loads quickly whenever you return.</p>
               </article>
 
               <article className="glass-layer-1 p-4 rounded-xl">
-                <h3 className="font-bold text-sm text-[var(--text-main)] mb-2">500 MB Vault Storage</h3>
-                <p>Uploads stream safely to Backblaze B2 cloud storage with local disk fallbacks, supporting partial downloads and fast resume.</p>
+                <h3 className="font-bold text-sm text-[var(--text-main)] mb-2">Up to 500 MB File Sharing</h3>
+                <p>Large files start uploading right away with a live speed and progress bar, and people can download them smoothly from any device.</p>
               </article>
 
               <article className="glass-layer-1 p-4 rounded-xl">
-                <h3 className="font-bold text-sm text-[var(--text-main)] mb-2">Passphrase Protection</h3>
-                <p>Workspaces can be protected with a custom passphrase (hashed using bcrypt). Unlocked sessions are strictly scoped to your current browser tab.</p>
+                <h3 className="font-bold text-sm text-[var(--text-main)] mb-2">Optional Password Lock</h3>
+                <p>Lock any workspace with a custom password. Once unlocked, access stays active only in that browser tab until you close it.</p>
               </article>
             </div>
           </section>

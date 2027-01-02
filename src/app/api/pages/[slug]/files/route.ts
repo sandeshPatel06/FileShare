@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { rateLimit } from "@/lib/rateLimiter";
-import { isAuthorizedForPage, unauthorizedResponse } from "@/lib/apiHelpers";
+import {
+  isAuthorizedForPage,
+  unauthorizedResponse,
+  validateSlugParam,
+} from "@/lib/apiHelpers";
 import { getPageSummary, listFilesForPage } from "@/lib/workspaceService";
 
 interface RouteContext {
@@ -13,9 +17,16 @@ export async function GET(req: NextRequest, ctx: RouteContext) {
   if (limited) return limited;
 
   const { slug } = await ctx.params;
+  const invalidSlug = validateSlugParam(slug);
+  if (invalidSlug) return invalidSlug;
 
   const page = await getPageSummary(slug);
-  if (page && !(await isAuthorizedForPage(req, slug, Boolean(page.isProtected)))) {
+  if (
+    page &&
+    !(await isAuthorizedForPage(req, slug, Boolean(page.isProtected), {
+      expectedTokenVersion: Number(page.tokenVersion ?? 1),
+    }))
+  ) {
     return unauthorizedResponse();
   }
 

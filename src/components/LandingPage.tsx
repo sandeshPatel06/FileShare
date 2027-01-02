@@ -123,7 +123,7 @@ const COMPARISON_ROWS: ComparisonRow[] = [
   },
   {
     capability: "End-to-end encrypted",
-    fileshare: "No (HTTPS)",
+    fileshare: "No (uses standard web security)",
     email: "No",
     wetransfer: "No",
     drive: "No",
@@ -1119,14 +1119,21 @@ export function LandingPage({
 
         {/* ── SPEC STRIP: Layer 1 Glass Metric Strip on 8px Grid ── */}
         <section className="glass-layer-1 border-x-0">
-          <div className="mx-auto grid max-w-[min(75rem,100%)] grid-cols-1 min-[380px]:grid-cols-2 divide-y min-[380px]:divide-x divide-[var(--hp-border)] md:grid-cols-4 md:divide-y-0">
+          <div className="mx-auto grid max-w-[min(75rem,100%)] grid-cols-1 min-[380px]:grid-cols-2 md:grid-cols-4">
             {[
               { value: "0", label: "Accounts required", note: "Open a link and start immediately" },
               { value: "500 MB", label: "Max per file", note: "Videos, PDFs, ZIPs, docs & images" },
               { value: "Live", label: "Real-time sync", note: "Updates across open browser tabs" },
               { value: "30 days", label: "Inactive cleanup", note: "Export anything you need to keep" },
-            ].map((stat) => (
-              <div key={stat.label} className="p-5 sm:p-6 md:p-8 min-w-0">
+            ].map((stat, idx) => (
+              <div
+                key={stat.label}
+                className={`p-5 sm:p-6 md:p-8 min-w-0 border-[var(--hp-border)] ${
+                  idx > 0 ? "border-t" : ""
+                } ${idx < 2 ? "min-[380px]:border-t-0" : ""} ${
+                  idx % 2 === 1 ? "min-[380px]:border-l" : ""
+                } ${idx > 0 ? "md:border-t-0 md:border-l" : ""}`}
+              >
                 <p className="text-4xl font-semibold tracking-tight text-[var(--hp-ink)] tabular-nums">
                   {stat.value}
                 </p>

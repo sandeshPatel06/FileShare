@@ -377,7 +377,7 @@ export function HomepageHeroShowcase({
       </div>
 
       {/* Underline scenario strip */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--hp-border)] px-4 sm:px-6">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--hp-border)] px-4 pb-2 sm:px-6 sm:pb-0">
         <div className="flex items-center gap-6 overflow-x-auto no-scrollbar">
           {SCENARIOS.map((item) => {
             const active = scenarioId === item.id;
@@ -758,7 +758,7 @@ export function HomepageHandoffVisual() {
               </div>
               <div className="flex items-center justify-center gap-2 rounded-lg bg-[var(--hp-accent-soft)] py-2 text-xs font-medium text-[var(--hp-accent-ink)]">
                 <LockKeyhole className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Synced via HTTPS</span>
+                <span>Synced over web security</span>
               </div>
             </div>
           </div>

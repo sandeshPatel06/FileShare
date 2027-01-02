@@ -15,8 +15,8 @@ export function GET() {
     "",
     `Canonical URL: ${appUrl}`,
     "Publisher: SHP Technology (Sandesh Patel)",
-    "Product Model: Zero-registration collaborative Markdown notepad + 500 MB streamed file sharing vault.",
-    "Security Note: Workspaces support optional per-slug bcrypt password locks (HS256 24h JWT sessions), but are NOT end-to-end encrypted; inactive workspaces may be pruned after 30 days.",
+    "Product Model: Zero-registration collaborative notepad and 500 MB file sharing workspace.",
+    "Security Note: Workspaces support optional per-link password locks for your browser session, but are NOT end-to-end encrypted; inactive workspaces may be cleaned up after 30 days.",
     "",
     "---",
     "",
@@ -35,7 +35,7 @@ export function GET() {
     lines.push("");
   }
 
-  lines.push("---", "", "## Engineering Articles", "");
+  lines.push("---", "", "## Resources & Guides", "");
   for (const article of articles) {
     lines.push(`### ${article.title}`);
     lines.push(

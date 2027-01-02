@@ -283,7 +283,7 @@ export function ProjectsClient() {
                   return (
                     <article
                       key={item.slug}
-                      className="glass-layer-1 flex items-center justify-between gap-4 p-4 rounded-xl hover:border-[var(--accent-primary)]/60 transition-colors group"
+                      className="glass-layer-1 flex items-center justify-between gap-2 sm:gap-4 p-3 sm:p-4 rounded-xl hover:border-[var(--accent-primary)]/60 transition-colors group"
                     >
                       {/* Left: Favorite + Info */}
                       <div className="flex items-center gap-2 min-w-0 flex-1">

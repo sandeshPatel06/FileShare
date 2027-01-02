@@ -74,7 +74,7 @@ export function ConfirmModal({
 
         {/* Message */}
         <div className="mt-4 min-w-0 max-w-full">
-          <h3 className="text-xl font-extrabold text-[var(--text-main)] mb-2 break-all max-w-full">{title}</h3>
+          <h3 className="text-xl font-extrabold text-[var(--text-main)] mb-2 break-words [overflow-wrap:anywhere] max-w-full">{title}</h3>
           <p className="text-sm text-[var(--text-muted)] font-medium break-words min-w-0 max-w-full">{description}</p>
           {variant === "danger" && (
             <p className="text-xs text-[var(--text-muted)] mt-2 opacity-80">

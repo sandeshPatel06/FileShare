@@ -77,11 +77,11 @@ export default function PrivacyPage() {
             <p className="text-[var(--text-muted)]">
               This notice outlines how <strong>SHP Technology</strong> (&quot;FileShare&quot;, &quot;we&quot;, &quot;our&quot;) handles your data in compliance with the <strong>EU General Data Protection Regulation (GDPR)</strong> and <strong>India&apos;s Digital Personal Data Protection Act, 2023 (DPDP Act)</strong>. Under these laws, SHP Technology acts as the Data Fiduciary (or Data Controller).
             </p>
-            <div className="glass-layer-1 p-4 rounded-xl text-xs font-mono space-y-2 break-all">
+            <div className="glass-layer-1 p-4 rounded-xl text-xs font-mono space-y-2 break-words [overflow-wrap:anywhere]">
               <div><strong>Entity:</strong> SHP Technology (Operating &quot;FileShare&quot;)</div>
               <div><strong>Address:</strong> 1st floor, SHP Technology, Near Underground Bridge, Madan Mahal Station, Jabalpur, Madhya Pradesh 482001, India</div>
-              <div><strong>Contact Email:</strong> sandeshpatel.sp.93@gmail.com</div>
-              <div><strong>Grievance Officer:</strong> Sandesh Patel (sandeshpatel.sp.93@gmail.com)</div>
+              <div><strong>Contact Email:</strong> <span className="break-all">sandeshpatel.sp.93@gmail.com</span></div>
+              <div><strong>Grievance Officer:</strong> Sandesh Patel (<span className="break-all">sandeshpatel.sp.93@gmail.com</span>)</div>
             </div>
             <p className="text-xs text-[var(--text-muted)]">
               We practice strict <strong>data minimization</strong>: we do not maintain user profiles, track identities across the web, or require personal identifiers to create or join workspaces.
@@ -101,14 +101,14 @@ export default function PrivacyPage() {
               <div className="glass-layer-1 p-4 rounded-xl space-y-2">
                 <div className="font-bold text-sm text-[var(--text-main)]">Workspace Notes &amp; Text</div>
                 <p className="text-[var(--text-muted)]">
-                  The Markdown notes and diagrams you edit in a workspace (<code className="font-mono text-[var(--accent-primary)]">/s/[slug]</code>). Notes update live for anyone with the workspace link.
+                  The notes and diagrams you write in a workspace (such as <code className="font-mono text-[var(--accent-primary)]">/s/your-link</code>). Notes update live for anyone with the link.
                 </p>
               </div>
 
               <div className="glass-layer-1 p-4 rounded-xl space-y-2">
-                <div className="font-bold text-sm text-[var(--text-main)]">Uploaded Files (Vault)</div>
+                <div className="font-bold text-sm text-[var(--text-main)]">Uploaded Files</div>
                 <p className="text-[var(--text-muted)]">
-                  Files you upload (up to 500 MB per file). Stored with encryption on Backblaze B2 cloud storage. Any participant with access can download or delete them.
+                  Files you upload (up to 500 MB per file), stored on protected cloud servers. Anyone with access to the workspace can download or delete them.
                 </p>
               </div>
 
@@ -120,14 +120,14 @@ export default function PrivacyPage() {
               </div>
 
               <div className="glass-layer-1 p-4 rounded-xl space-y-2">
-                <div className="font-bold text-sm text-[var(--text-main)]">Local &amp; Session Storage</div>
+                <div className="font-bold text-sm text-[var(--text-main)]">Browser Unlock &amp; Preferences</div>
                 <p className="text-[var(--text-muted)]">
-                  Session storage keeps short-lived tokens to keep protected workspaces unlocked during your browser session (cleared on tab close). Local storage remembers your theme and cookie choices.
+                  Your browser remembers temporary unlock access for locked spaces until you close the tab, along with your dark/light theme and cookie choices.
                 </p>
               </div>
             </div>
             <p className="text-xs text-[var(--text-muted)]">
-              <strong>Server Logs:</strong> Temporary web logs (IP address, user agent, timestamp) are kept briefly for abuse prevention, DDoS protection, and rate limiting, then discarded.
+              <strong>Temporary Security Logs:</strong> Brief connection logs (IP address, browser type, and time) are kept temporarily to stop spam, automated attacks, and abusive traffic, then deleted.
             </p>
           </section>
 
@@ -198,12 +198,12 @@ export default function PrivacyPage() {
             <p className="text-[var(--text-muted)]">
               If you have any questions, concerns, or requests regarding your personal data, reach out directly to our Grievance Redressal Officer:
             </p>
-            <div className="glass-layer-1 p-4 rounded-xl text-xs font-mono space-y-2 break-all">
+            <div className="glass-layer-1 p-4 rounded-xl text-xs font-mono space-y-2 break-words [overflow-wrap:anywhere]">
               <div><strong>Officer Name:</strong> Sandesh Patel</div>
               <div><strong>Role:</strong> Data Protection &amp; Grievance Redressal Officer</div>
               <div><strong>Organization:</strong> SHP Technology</div>
               <div><strong>Address:</strong> 1st floor, SHP Technology, Near Underground Bridge, Madan Mahal Station, Jabalpur, Madhya Pradesh 482001, India</div>
-              <div><strong>Email:</strong> sandeshpatel.sp.93@gmail.com</div>
+              <div><strong>Email:</strong> <span className="break-all">sandeshpatel.sp.93@gmail.com</span></div>
               <div><strong>Acknowledgment:</strong> Within 48 hours</div>
               <div><strong>Resolution:</strong> Within 30 calendar days</div>
             </div>
@@ -239,7 +239,7 @@ export default function PrivacyPage() {
             </p>
             <ul className="list-disc pl-6 space-y-2 text-xs text-[var(--text-muted)]">
               <li>
-                <strong>Encrypted Cloud Storage (Backblaze B2 / AWS S3):</strong> Vault files are stored in SOC 2 / ISO 27001 certified data centers with encryption at rest and transport-layer protection (TLS 1.3).
+                <strong>Protected Cloud File Storage (Backblaze B2 / AWS S3):</strong> Uploaded files are stored in certified data centers (SOC 2 / ISO 27001) and protected while moving between your browser and storage as well as while saved.
               </li>
               <li>
                 <strong>Edge Network &amp; Hosting:</strong> Cloud edge infrastructure providing DDoS filtering and low-latency delivery.

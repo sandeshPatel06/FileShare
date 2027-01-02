@@ -22,9 +22,11 @@ body:json {
 }
 
 docs {
-  PATCH /api/pages/:slug/rename — rename to `{"newSlug": "..."}`.
-  Writes a redirects row (old slug 301s to new), files stay linked via
-  ON UPDATE CASCADE, no SSE emit, no fresh token in the response.
+  PATCH /api/pages/:slug/rename — atomically renames to `{"newSlug": "..."}`
+  inside `db.transaction()`, updating `pages`, `files`, and writing a `redirects`
+  row (old slug 307-redirects to new via `/s/[slug]`). Updates/invalidates page
+  & file caches automatically; no SSE emit, no fresh token in the response.
+  If `newSlug` already exists, returns `{ newSlug, redirected: true }`.
   Bearer token required when the page is password-protected.
   The post-response script moves {{slug}} to the new slug automatically.
 }

@@ -95,11 +95,11 @@ export function SlugBar({ slug, isProtected, token, onLockClick, onToggleFilePan
   return (
     <nav aria-label="Workspace toolbar" className="flex items-center justify-between gap-1 sm:gap-2 w-full min-w-0 max-w-full h-full select-none overflow-visible flex-nowrap">
       {/* Workspace Brand & Interactive Workspace Pill */}
-      <div className="flex items-center gap-1.5 sm:gap-3 min-w-0 shrink flex-1 overflow-hidden flex-nowrap">
+      <div className="flex items-center gap-1 sm:gap-3 min-w-0 shrink flex-1 overflow-hidden flex-nowrap">
         {/* Brand Logo & Name */}
         <Link
           href="/"
-          className="group flex items-center gap-2 shrink-0 cursor-pointer no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] rounded-lg touch-manipulation flex-nowrap min-h-11 min-w-9 sm:min-h-9 sm:min-w-9 justify-center sm:justify-start"
+          className="group flex items-center gap-2 shrink-0 cursor-pointer no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] rounded-lg touch-manipulation flex-nowrap min-h-11 min-w-11 sm:min-h-9 sm:min-w-9 justify-center sm:justify-start"
           title="FileShare Home"
         >
           <div className="w-8 h-8 rounded-xl overflow-hidden p-[1.5px] bg-[var(--accent-primary)] shadow-xs transition-opacity group-hover:opacity-90 shrink-0">
@@ -127,11 +127,11 @@ export function SlugBar({ slug, isProtected, token, onLockClick, onToggleFilePan
         <button
           type="button"
           onClick={() => setShowRenameModal(true)}
-          title={`Edit workspace: ${slug}`}
-          aria-label={`Workspace slug: ${slug}. Click to rename or manage.`}
+          title={`Rename or manage workspace: ${slug}`}
+          aria-label={`Workspace link: ${slug}. Click to rename or delete.`}
           className="glass-layer-2 group/pill flex items-center gap-1.5 sm:gap-2 min-h-11 sm:min-h-9 h-11 sm:h-9 px-2 sm:px-3.5 rounded-xl hover:bg-[var(--bg-card-hover)] hover:border-[var(--accent-primary)]/50 active:scale-95 transition-colors cursor-pointer min-w-0 shrink max-w-full touch-manipulation flex-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
         >
-          <span className="text-xs sm:text-sm font-semibold text-[var(--text-main)] group-hover/pill:text-[var(--accent-primary)] truncate max-w-[3.5rem] min-[360px]:max-w-[5.5rem] min-[400px]:max-w-[8.5rem] sm:max-w-[16rem] font-mono tracking-tight transition-colors min-w-0">
+          <span className="text-xs sm:text-sm font-semibold text-[var(--text-main)] group-hover/pill:text-[var(--accent-primary)] truncate flex-1 min-w-0 sm:max-w-[16rem] font-mono tracking-tight transition-colors">
             {slug}
           </span>
           <Pencil size={12} className="text-[var(--text-muted)] group-hover/pill:text-[var(--accent-primary)] transition-colors shrink-0" aria-hidden="true" />
@@ -269,10 +269,7 @@ export function SlugBar({ slug, isProtected, token, onLockClick, onToggleFilePan
               placement="bottom-end"
               className="glass-layer-3 w-52 max-w-[calc(100vw-1rem)] rounded-xl p-2 flex flex-col gap-1 text-xs font-medium z-[62]"
             >
-                <div
-                  onClick={handleToggleFavorite}
-                  className="flex items-center justify-between px-4 py-1.5 rounded-lg hover:bg-[var(--bg-card-hover)] min-h-11 transition-colors cursor-pointer"
-                >
+                <div className="flex items-center justify-between px-4 py-1.5 rounded-lg hover:bg-[var(--bg-card-hover)] min-h-11 transition-colors">
                   <span className="text-[var(--text-main)]">{isFavorite ? "Favorited Space" : "Favorite Space"}</span>
                   <LiquidFavoriteButton
                     active={isFavorite}

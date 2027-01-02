@@ -202,7 +202,7 @@ export function FilePreviewModal({ file, token, open, onClose }: FilePreviewModa
               </div>
               <p className="text-sm font-bold text-[var(--text-main)] w-full max-w-full truncate text-center min-w-0">{file.originalName}</p>
               <p className="glass-layer-2 text-xs font-mono text-[var(--text-muted)] mt-2 px-4 py-1 rounded-full max-w-full truncate text-center">
-                {file.mimetype || "Binary File"} · {formatBytes(file.size)}
+                {file.mimetype || "Downloadable File"} · {formatBytes(file.size)}
               </p>
             </div>
           )}
@@ -230,7 +230,7 @@ export function FilePreviewModal({ file, token, open, onClose }: FilePreviewModa
         {file.uploadedAt && (
           <div className="text-xs font-mono text-[var(--text-muted)] flex flex-wrap items-center justify-between gap-2 w-full px-2">
             <span>Size: {formatBytes(file.size)}</span>
-            <span title="Converted to your local browser timezone">
+            <span title="Shown in your local time">
               Uploaded: {formatUserLocalDateTime(file.uploadedAt.seconds)}
             </span>
           </div>

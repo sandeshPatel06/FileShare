@@ -461,7 +461,7 @@ sequenceDiagram
                 <strong>Setting a Password:</strong> Click the <strong>Lock</strong> icon at the top of the screen, type a password, and click save. Anyone who visits the link will need to enter this password before they can see notes or download files.
               </p>
               <p>
-                <strong>Temporary Session:</strong> Once you enter the password, your browser tab stays unlocked while you work. When you close the tab, the workspace locks again. Your password is protected using secure one-way hashing on the server.
+                <strong>Temporary Session:</strong> Once you enter the password, your browser tab stays unlocked while you work. When you close the tab, the workspace locks again. Your password is scrambled securely before saving so nobody can read your original password.
               </p>
               <p>
                 <strong>Changing or Removing:</strong> Anyone who knows the password can change it or remove it at any time from the same lock menu.
@@ -535,7 +535,7 @@ sequenceDiagram
                   <td className="p-3 sm:p-4 font-semibold text-[var(--text-main)]">Force Save Notes</td>
                   <td className="p-3 sm:p-4 font-mono whitespace-nowrap">Cmd + S</td>
                   <td className="p-3 sm:p-4 font-mono whitespace-nowrap">Ctrl + S</td>
-                  <td className="p-3 sm:p-4">Instantly saves notes to server without waiting for debounce</td>
+                  <td className="p-3 sm:p-4">Saves your notes immediately right away</td>
                 </tr>
                 <tr>
                   <td className="p-3 sm:p-4 font-semibold text-[var(--text-main)]">Command Palette</td>

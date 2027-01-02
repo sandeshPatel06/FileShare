@@ -6,6 +6,7 @@ import {
   isAuthorizedForPage,
   parseValidatedJson,
   unauthorizedResponse,
+  validateSlugParam,
 } from "@/lib/apiHelpers";
 import { getPageSummary, recordSlugRenameCaches } from "@/lib/workspaceService";
 
@@ -19,6 +20,9 @@ export async function PATCH(req: NextRequest, ctx: RouteContext) {
   if (limited) return limited;
 
   const { slug } = await ctx.params;
+  const invalidSlug = validateSlugParam(slug);
+  if (invalidSlug) return invalidSlug;
+
   const parsed = await parseValidatedJson(req, renameSlugSchema);
   if (!parsed.ok) return parsed.response;
 
@@ -29,18 +33,27 @@ export async function PATCH(req: NextRequest, ctx: RouteContext) {
     return NextResponse.json({ error: "Page not found" }, { status: 404 });
   }
 
-  if (!(await isAuthorizedForPage(req, slug, Boolean(oldPage.isProtected)))) {
+  if (
+    !(await isAuthorizedForPage(req, slug, Boolean(oldPage.isProtected), {
+      expectedTokenVersion: Number(oldPage.tokenVersion ?? 1),
+    }))
+  ) {
     return unauthorizedResponse();
   }
 
-  // Authoritative check in DB before rename.
-  const newPage = await db.prepare("SELECT slug FROM pages WHERE slug = ?").get(newSlug);
-  if (newPage) {
-    return NextResponse.json({ newSlug, redirected: true });
+  if (newSlug === slug) {
+    return NextResponse.json({ newSlug });
   }
 
   try {
+    let redirected = false;
     await db.transaction(async (tx) => {
+      const existingTarget = await tx.prepare("SELECT slug FROM pages WHERE slug = ?").get(newSlug);
+      if (existingTarget) {
+        redirected = true;
+        return;
+      }
+
       await tx
         .prepare(`UPDATE pages SET slug = ?, updatedAt = CURRENT_TIMESTAMP WHERE slug = ?`)
         .run(newSlug, slug);
@@ -50,10 +63,17 @@ export async function PATCH(req: NextRequest, ctx: RouteContext) {
         .run(slug, newSlug);
     });
 
+    if (redirected) {
+      return NextResponse.json({ newSlug, redirected: true });
+    }
+
     recordSlugRenameCaches(slug, newSlug);
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Failed to rename slug";
-    return NextResponse.json({ error: message }, { status: 500 });
+    const msg = err instanceof Error ? err.message : "";
+    if (/unique|constraint/i.test(msg)) {
+      return NextResponse.json({ newSlug, redirected: true });
+    }
+    return NextResponse.json({ error: "Failed to rename workspace" }, { status: 500 });
   }
 
   return NextResponse.json({ newSlug });

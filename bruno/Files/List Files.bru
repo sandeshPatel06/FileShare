@@ -15,7 +15,8 @@ headers {
 }
 
 docs {
-  GET /api/pages/:slug/files — vault listing, newest first.
+  GET /api/pages/:slug/files — index-ordered vault listing, newest first.
+  Uses short-lived 10s cache + single-flight `dedupeInFlight()` coalescing.
   `uploadedAt` is `{seconds: <unix>}`. Bearer token required only when the
   page is password-protected.
 }

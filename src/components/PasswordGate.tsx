@@ -59,7 +59,7 @@ export function PasswordGate({ slug, onUnlocked }: PasswordGateProps) {
           <p title={`/s/${slug}`} className="text-xs font-mono text-[var(--accent-indigo)] font-bold mt-2 mb-4 truncate max-w-full px-2">/s/{slug}</p>
 
           <p className="text-sm text-[var(--text-muted)] mb-6 font-medium">
-            This space is encrypted with a security passphrase. Enter password to view notes and files.
+            This space is locked with a password. Enter it below to view and edit notes and files.
           </p>
 
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">

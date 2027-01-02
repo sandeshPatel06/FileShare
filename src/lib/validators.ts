@@ -60,16 +60,3 @@ export const ALLOWED_MIME_TYPES = new Set([
 ]);
 
 export const MAX_FILE_SIZE = 500 * 1024 * 1024; // 500 MB
-
-export const uploadRequestSchema = z.object({
-  filename: z.string().min(1).max(255),
-  mimetype: z.string().refine(
-    (m) => ALLOWED_MIME_TYPES.has(m),
-    "File type not allowed"
-  ),
-  size: z
-    .number()
-    .int()
-    .positive()
-    .max(MAX_FILE_SIZE, "File exceeds 500 MB limit"),
-});

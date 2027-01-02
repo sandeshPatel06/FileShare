@@ -1,0 +1,17 @@
+meta {
+  name: Health Check
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/health
+  body: none
+  auth: none
+}
+
+docs {
+  GET /api/health — liveness & database ping check.
+  Returns `{ status: "ok", timestamp, uptime, db: "pg"|"sqlite"|"memory", dbReady: boolean }`
+  with `Cache-Control: no-store`. No authentication or rate limiter.
+}

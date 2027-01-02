@@ -78,6 +78,17 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ---
 
+## Troubleshooting
+
+- **PostgreSQL connection errors (`ECONNREFUSED` or SSL failure):** Ensure `DATABASE_URL` is valid or unset it to let `src/lib/db.ts` fall back to SQLite (`./data/fileshare.db`). Managed cloud databases typically require `?sslmode=require`; SSL is automatically disabled for `localhost` / `127.0.0.1`.
+- **SQLite native build fails on Termux / Android (`better-sqlite3`):** If `node-gyp` complains about a missing Android NDK, install with `npm ci --ignore-scripts --include=dev` and start the server with `make dev` (which passes `--webpack` automatically on Android).
+- **`JWT_SECRET` warnings or tokens failing across restarts:** Always set a consistent, strong `JWT_SECRET` in production; in development only, an ephemeral or default fallback cannot survive server restarts cleanly if secrets differ.
+- **File uploads not reaching Backblaze B2:** Confirm all four B2 variables (`B2_ENDPOINT`, `B2_KEY_ID`, `B2_APPLICATION_KEY`, `B2_BUCKET_NAME`) are set. When omitted, uploads seamlessly fall back to local `<cwd>/uploads` (or `/tmp/uploads` in serverless environments).
+- **Live SSE updates not fanning out across multiple server instances:** `pageEvents` (`src/lib/events.ts`) uses a process-local `EventEmitter`. Run a single Node origin instance, or wire a shared pub/sub adapter (such as Redis) before scaling horizontally.
+- **Check backend health quickly:** Visit `/api/health` (`GET`) to confirm `{ status, db, dbReady }` without touching protected workspace routes.
+
+---
+
 ## API & Discovery Reference
 
 Base URL: `http://localhost:3000` (local) · `https://filesp.pages.dev` (prod).

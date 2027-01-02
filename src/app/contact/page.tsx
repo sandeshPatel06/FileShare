@@ -215,7 +215,7 @@ export default function ContactPage() {
             <button
               type="button"
               onClick={handleCopyEmail}
-              className="glass-layer-1 self-start sm:self-center px-4 py-2 rounded-lg hover:border-[var(--accent-primary)] text-xs font-mono text-[var(--accent-primary)] flex items-center gap-2 transition-colors cursor-pointer"
+              className="glass-layer-1 self-start sm:self-center px-4 py-2 min-h-11 sm:min-h-9 rounded-lg hover:border-[var(--accent-primary)] text-xs font-mono text-[var(--accent-primary)] flex items-center gap-2 transition-colors cursor-pointer"
             >
               {copiedEmail ? <CheckCheck className="w-4 h-4 text-[var(--status-success-text)]" /> : <Copy className="w-4 h-4" />}
               <span>{copiedEmail ? "Copied Email!" : "Copy Email"}</span>
